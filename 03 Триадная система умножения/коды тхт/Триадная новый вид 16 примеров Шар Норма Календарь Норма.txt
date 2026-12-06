@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Х`Арийская арифметика — Триадная СУ</title>
+<style>
+html,body {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    overscroll-behavior:none;
+}
+body {
+    font-family:Arial,sans-serif;
+    background-color:#2c363f;
+    margin:0;
+    padding:10px;
+    box-sizing:border-box;
+    touch-action:none;
+    -webkit-text-size-adjust:100%;
+}
+.container {
+    max-width:1400px;
+    height:calc(100vh - 20px);
+    margin:0 auto;
+    background:#d0d7de;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);
+    display:flex;
+    flex-direction:column;
+}
+.top-header {
+    display:flex;
+    align-items:center;
+    margin-bottom:12px;
+    padding:10px 20px;
+    background:linear-gradient(145deg,#fbf4db,#f4e6b5);
+    border:1px solid #e3d29b;
+    border-radius:8px;
+    box-shadow:inset 0 1px 3px rgba(255,255,255,0.6);
+}
+.top-header h1 {
+    color:#ff3333;
+    margin:0;
+    font-size:28px;
+    white-space:nowrap;
+}
+.tabs {
+    display:flex;
+    gap:8px;
+    margin:0;
+    margin-left:auto;
+}
+.tab-btn {
+    padding:6px 14px;
+    font-size:14px;
+    border:2px solid #0056b3;
+    background:white;
+    color:#0056b3;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all 0.3s ease;
+    font-weight:bold;
+}
+.tab-btn.active {
+    background:#0056b3;
+    color:white;
+}
+.main-content {
+    display:grid;
+    grid-template-columns:0.9fr 2.1fr;
+    gap:20px;
+    flex:1;
+    min-height:0;
+    height:calc(100% - 70px);
+}
+.left-panel {
+    background:linear-gradient(145deg,#fbf4db,#f4e6b5);
+    border:1px solid #e3d29b;
+    padding:12px 12px 20px 12px;
+    border-radius:6px;
+    height:100%;
+    box-sizing:border-box;
+    overscroll-behavior:contain;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+}
+.right-panel {
+    background:#223143;
+    color:white;
+    padding:15px;
+    border-radius:6px;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    box-sizing:border-box;
+    position:relative;
+}
+.system-table {
+    width:100%;
+    height:100%;
+    border-collapse:separate;
+    border-spacing:0 3px;
+    background:transparent;
+    table-layout:fixed;
+    margin-bottom:10px;
+}
+.system-table th {
+    background:#0056b3;
+    color:#ffffff;
+    padding:4px 2px;
+    font-size:11px;
+    text-align:center;
+    border:1px solid #004b9b;
+    position:sticky;
+    top:0;
+    border-radius:4px;
+    line-height:1.2;
+    z-index:10;
+    height:32px;
+    font-weight:bold;
+    box-shadow:none;
+}
+.system-table tbody {
+    height:calc(100% - 40px);
+}
+.clickable-cell {
+    background:#ffffff;
+    border:2px solid #ff3333 !important;
+    padding:1px 4px;
+    text-align:center;
+    font-size:18px;
+    color:#0056b3;
+    font-weight:bold;
+    cursor:pointer;
+    border-radius:6px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.1);
+    transition:all 0.15s ease;
+    white-space:nowrap;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100%;
+    box-sizing:border-box;
+}
+.clickable-cell:hover {
+    background:#e6f0fa;
+    transform:translateY(-1px);
+    box-shadow:0 3px 6px rgba(0,86,179,0.15);
+}
+.visualizer {
+    flex:1;
+    position:relative;
+    border:2px solid #557295;
+    border-radius:4px;
+    margin-top:10px;
+    overflow:hidden;
+    background:#dcdcdc;
+    user-select:none;
+    height:calc(100% - 45px);
+}
+#canvas3d {
+    width:100%;
+    height:100%;
+    display:block;
+    background:#dcdcdc;
+    cursor:grab;
+}
+#canvas3d:active {
+    cursor:grabbing;
+}
+#krugolet-frame {
+    width:100%;
+    height:100%;
+    border:none;
+    display:none;
+    background:white;
+    border-radius:4px;
+}
+.btn-back-krugolet {
+    display:none;
+    margin-bottom:5px;
+    background:#ff3333;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:4px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:14px;
+}
+.btn-back-krugolet:hover {
+    background-color:#cc0000;
+}
+.time-info-box {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100%;
+    font-size:20px;
+    color:#0056b3;
+    font-weight:bold;
+    text-align:center;
+    padding:10px;
+}
+</style>
+</head>
+<body>
+<div class="container" id="mainContainer">
+<div class="top-header">
+<h1>х`Арийская арифметика</h1>
+<div class="tabs">
+<button class="tab-btn" onclick="switchSystemTab(this,'harmonic')">Гармоническая с\у</button>
+<button class="tab-btn active" onclick="switchSystemTab(this,'triad')">Триадная с\у</button>
+<button class="tab-btn" onclick="switchSystemTab(this,'even')">Ровная с\у</button>
+<button class="tab-btn" onclick="switchSystemTab(this,'pyramid')">Пирамидальная с\у</button>
+<button class="tab-btn" onclick="switchSystemTab(this,'prism')">Призменная с\у</button>
+<button class="tab-btn" onclick="switchSystemTab(this,'pyad')">Пядивая с\и</button>
+<button class="tab-btn" onclick="switchSystemTab(this,'time')">Время</button>
+</div>
+</div>
+<div class="main-content">
+<div class="left-panel" id="leftPanel">
+<table class="system-table">
+<thead id="table-head">
+<tr>
+<th style="width:50%;" id="th-left">Двухмерное умножение<br>(малая триада)</th>
+<th style="width:50%;" id="th-right">Трехмерное умножение<br>(объемная триада)</th>
+</tr>
+</thead>
+<tbody id="table-body"></tbody>
+</table>
+</div>
+<div class="right-panel">
+<button class="btn-back-krugolet" id="btnBackKrugolet" onclick="resetKrugoletSrc()">↩ Вернуться к главной странице Календаря</button>
+<div id="title3d" style="font-size:20px;font-weight:bold;text-align:left;margin-bottom:5px;">Триадная система умножения</div>
+<div class="visualizer">
+<canvas id="canvas3d"></canvas>
+<iframe id="krugolet-frame" src="about:blank"></iframe>
+</div>
+</div>
+</div>
+</div>
+<script>
+const itemsData = [
+{ id:1, label2d:"3 · 2 ≡ 3", label3d:"3 × 2 ≡ 4", rows2d:2, rows3d:2, val2d:3, val3d:4, title:"Триадная система умножения" },
+{ id:2, label2d:"3 · 3 ≡ 6", label3d:"3 × 3 ≡ 10", rows2d:3, rows3d:3, val2d:6, val3d:10, title:"Триадная система умножения" },
+{ id:3, label2d:"3 · 4 ≡ 10", label3d:"3 × 4 ≡ 20", rows2d:4, rows3d:4, val2d:10, val3d:20, title:"Триадная система умножения" },
+{ id:4, label2d:"3 · 5 ≡ 15", label3d:"3 × 5 ≡ 35", rows2d:5, rows3d:5, val2d:15, val3d:35, title:"Триадная система умножения" },
+{ id:5, label2d:"3 · 6 ≡ 21", label3d:"3 × 6 ≡ 56", rows2d:6, rows3d:6, val2d:21, val3d:56, title:"Триадная система умножения" },
+{ id:6, label2d:"3 · 7 ≡ 28", label3d:"3 × 7 ≡ 84", rows2d:7, rows3d:7, val2d:28, val3d:84, title:"Триадная система умножения" },
+{ id:7, label2d:"3 · 8 ≡ 36", label3d:"3 × 8 ≡ 120", rows2d:8, rows3d:8, val2d:36, val3d:120, title:"Триадная система умножения" },
+{ id:8, label2d:"3 · 9 ≡ 45", label3d:"3 × 9 ≡ 165", rows2d:9, rows3d:9, val2d:45, val3d:165, title:"Триадная система умножения" },
+{ id:9, label2d:"3 · 10 ≡ 55", label3d:"3 × 10 ≡ 220", rows2d:10, rows3d:10, val2d:55, val3d:220, title:"Триадная система умножения" },
+{ id:10, label2d:"3 · 11 ≡ 66", label3d:"3 × 11 ≡ 286", rows2d:11, rows3d:11, val2d:66, val3d:286, title:"Триадная система умножения" },
+{ id:11, label2d:"3 · 12 ≡ 78", label3d:"3 × 12 ≡ 364", rows2d:12, rows3d:12, val2d:78, val3d:364, title:"Триадная система умножения" },
+{ id:12, label2d:"3 · 13 ≡ 91", label3d:"3 × 13 ≡ 455", rows2d:13, rows3d:13, val2d:91, val3d:455, title:"Триадная система умножения" },
+{ id:13, label2d:"3 · 14 ≡ 105", label3d:"3 × 14 ≡ 560", rows2d:14, rows3d:14, val2d:105, val3d:560, title:"Триадная система умножения" },
+{ id:14, label2d:"3 · 15 ≡ 120", label3d:"3 × 15 ≡ 680", rows2d:15, rows3d:15, val2d:120, val3d:680, title:"Триадная система умножения" },
+{ id:15, label2d:"3 · 16 ≡ 136", label3d:"3 × 16 ≡ 816", rows2d:16, rows3d:16, val2d:136, val3d:816, title:"Триадная система умножения" }
+];
+let selectedId = 1;
+let isVolumeMode = false;
+let currentSystem = 'triad';
+let points = [];
+let angleX = -0.5;
+let angleY = 0.6;
+let zoom = 1.0;
+let isDragging = false;
+let previousMousePosition = { x:0, y:0 };
+let scale3D = 1.0;
+let canvas, ctx, title3d, leftPanel, tableHead, tbody, iframe, btnBackKrugolet;
+
+function initTable() {
+    tbody.innerHTML = '';
+    itemsData.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.style.height = "calc(100% / " + itemsData.length + ")";
+        const td2d = document.createElement('td');
+        td2d.style.padding = "1px";
+        const div2d = document.createElement('div');
+        div2d.className = 'clickable-cell';
+        div2d.id = `cell-2d-${item.id}`;
+        div2d.innerText = item.label2d;
+        div2d.onclick = () => selectItem(item.id, false);
+        td2d.appendChild(div2d);
+        const td3d = document.createElement('td');
+        td3d.style.padding = "1px";
+        const div3d = document.createElement('div');
+        div3d.className = 'clickable-cell';
+        div3d.id = `cell-3d-${item.id}`;
+        div3d.innerText = item.label3d;
+        div3d.onclick = () => selectItem(item.id, true);
+        td3d.appendChild(div3d);
+        tr.appendChild(td2d);
+        tr.appendChild(td3d);
+        tbody.appendChild(tr);
+    });
+    updateSelectionVisuals();
+}
+function initTableTime() {
+    document.getElementById('th-left').innerText = "Мѣрила Времени Круголѣта";
+    document.getElementById('th-right').style.display = 'none';
+    document.getElementById('th-left').setAttribute('colspan', '2');
+    tbody.innerHTML = '';
+    const tr = document.createElement('tr');
+    tr.style.height = "100%";
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '2');
+    td.style.padding = "2px";
+    const infoBox = document.createElement('div');
+    infoBox.className = 'time-info-box';
+    infoBox.innerHTML = "Коляды Даръ<br><br>Изучайте круги времени, лет и месяцев в активном окне справа.";
+    td.appendChild(infoBox);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+}
+function switchSystemTab(btn, systemName) {
+    if (systemName !== 'triad' && systemName !== 'time') return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSystem = systemName;
+    if (systemName === 'time') {
+        canvas.style.display = 'none';
+        iframe.style.display = 'block';
+        btnBackKrugolet.style.display = 'block';
+        title3d.innerText = "Славяно-Арийский Календарь — Круголѣтъ";
+        iframe.src = 'https://krugolet-online.ru';
+        initTableTime();
+} else {
+        document.getElementById('th-right').style.display = '';
+        document.getElementById('th-left').removeAttribute('colspan');
+        document.getElementById('th-left').innerHTML = "Двухмерное умножение<br>(малая триада)";
+        document.getElementById('th-right').innerHTML = "Трехмерное умножение<br>(объемная триада)";
+        iframe.style.display = 'none';
+        btnBackKrugolet.style.display = 'none';
+        canvas.style.display = 'block';
+        title3d.innerText = "Триадная система умножения";
+        initTable();
+        generateGeometry();
+        renderScene();
+    }
+}
+function resetKrugoletSrc() {
+    iframe.src = 'about:blank';
+    setTimeout(() => { iframe.src = 'https://krugolet-online.ru'; }, 50);
+}
+function selectItem(id, isVolume) {
+    selectedId = id;
+    isVolumeMode = isVolume;
+    zoom = 1.0;
+    updateSelectionVisuals();
+    generateGeometry();
+    renderScene();
+}
+function updateSelectionVisuals() {
+    document.querySelectorAll('.clickable-cell').forEach(cell => {
+        // По ТЗ Задача-2 убрали синие плашки выделения из левого меню, оставив чистый вид
+        cell.style.background = "#ffffff";
+        cell.style.color = "#0056b3";
+    });
+}
+function generateGeometry() {
+    points = [];
+    const currentItem = itemsData.find(item => item.id === selectedId);
+    if (!currentItem) return;
+    const D = 30;
+    const H_2D = D * Math.sqrt(3) / 2;
+    const H_3D = D * Math.sqrt(2 / 3);
+    if (!isVolumeMode) {
+        let maxRows = currentItem.rows2d;
+        for (let r = 0; r < maxRows; r++) {
+            let y = r * H_2D;
+            let ballsInRow = maxRows - r;
+            let startX = -((ballsInRow - 1) / 2) * D;
+            for (let b = 0; b < ballsInRow; b++) {
+                points.push({ x: startX + b * D, y: y, z: 0 });
+         }
+     }
+} else {
+        let totalLayers = currentItem.rows3d;
+        for (let layer = 0; layer < totalLayers; layer++) {
+            let z = -layer * H_3D;
+            let sideRows = totalLayers - layer;
+            for (let r = 0; r < sideRows; r++) {
+                let y = r * H_2D + (layer * H_2D / 3);
+                let ballsInRow = sideRows - r;
+                let startX = -((ballsInRow - 1) / 2) * D;
+                for (let b = 0; b < ballsInRow; b++) {
+                    points.push({ x: startX + b * D, y: y, z: z });
+            }
+        }
+    }
+}
+    if (points.length > 0) {
+        let maxDist = 0;
+        points.forEach(p => {
+            let dist = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+            if (dist > maxDist) maxDist = dist;
+        });
+        let padding = 120;
+        let size = Math.min(canvas.width, canvas.height) - padding;
+        scale3D = maxDist > 0 ? (size / 2) / maxDist : 1.0;
+    }
+}
+function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    generateGeometry();
+    renderScene();
+}
+function rotateX(p, a) {
+    let cos = Math.cos(a);
+    let sin = Math.sin(a);
+    return { x: p.x, y: p.y * cos - p.z * sin, z: p.y * sin + p.z * cos };
+}
+function rotateY(p, a) {
+    let cos = Math.cos(a);
+    let sin = Math.sin(a);
+    return { x: p.x * cos + p.z * sin, y: p.y, z: -p.x * sin + p.z * cos };
+}
+function drawKhAryanFormula(ctx, x, y, item, isVol) {
+    ctx.save();
+    ctx.font = "300 21px Arial";
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "middle";    
+    let curX = x;
+    ctx.fillText("3", curX, y);   
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(curX - 2, y - 12);
+    ctx.lineTo(curX + 14, y - 12);
+    ctx.lineTo(curX + 14, y - 4);
+    ctx.stroke();    
+    ctx.save();
+    ctx.font = "300 11px Arial";
+    ctx.fillText("1", curX - 3, y - 18);
+    ctx.restore();    
+    curX += 24; 
+if (!isVol) {
+        // Знак НА — крупная, жирная, круглая точка по центру
+        ctx.beginPath();
+        ctx.arc(curX + 5, y, 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+} else {
+        // Знак ЖДЫ — объемный косой крестик
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(curX, y - 5);
+        ctx.lineTo(curX + 10, y + 5);
+        ctx.moveTo(curX + 10, y - 5);
+        ctx.lineTo(curX, y + 5);
+        ctx.stroke();
+}    
+    curX += 22;    
+    let nStr = String(item.id + 1);
+    ctx.fillText(nStr, curX, y);
+    curX += ctx.measureText(nStr).width + 14;   
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(curX, y - 5); ctx.lineTo(curX + 14, y - 5);
+    ctx.moveTo(curX, y);     ctx.lineTo(curX + 14, y);
+    ctx.moveTo(curX, y + 5); ctx.lineTo(curX + 14, y + 5);
+    ctx.stroke();    
+    curX += 26;   
+    ctx.fillText("3", curX, y);
+    ctx.beginPath();
+    ctx.moveTo(curX - 2, y - 12);
+    ctx.lineTo(curX + 14, y - 12);
+    ctx.lineTo(curX + 14, y - 4);
+    ctx.stroke();
+    ctx.save();
+    ctx.font = "300 11px Arial";
+    ctx.fillText("1", curX - 3, y - 18);
+    ctx.fillText(nStr, curX + 15, y - 12);
+    ctx.restore();   
+    curX += 36;   
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(curX, y - 3); ctx.lineTo(curX + 12, y - 3);
+    ctx.moveTo(curX, y + 3); ctx.lineTo(curX + 12, y + 3);
+    ctx.stroke();   
+    curX += 22;    
+    let resStr = String(!isVol ? item.val2d : item.val3d);
+    ctx.fillText(resStr, curX, y);
+    ctx.restore();
+}
+function renderScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let currentScale = scale3D * zoom;
+    let radius = 15.0 * currentScale;
+    let transformed = points.map(p => {
+        let r = rotateY(p, angleY);
+        return rotateX(r, angleX);
+});
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    transformed.forEach(p => {
+        let sx = p.x * currentScale;
+        let sy = p.y * currentScale;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+});
+    let figureCenterX = (minX + maxX) / 2;
+    let figureCenterY = (minY + maxY) / 2;
+    let cx = (canvas.width / 2) - figureCenterX;
+    let cy = (canvas.height / 2) - figureCenterY;
+    transformed.forEach(p => { p.depth = p.z; });
+    transformed.sort((a, b) => a.depth - b.depth);
+    transformed.forEach(p => {
+        let screenX = cx + p.x * currentScale;
+        let screenY = cy + p.y * currentScale;
+        let grad = ctx.createRadialGradient(screenX - radius * 0.35, screenY - radius * 0.35, radius * 0.05, screenX, screenY, radius);
+        grad.addColorStop(0, '#fff2a3');
+        grad.addColorStop(0.3, '#ff3333');
+        grad.addColorStop(1, '#800000');
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = 'rgba(128,0,0,0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+});
+    
+    const currentItem = itemsData.find(item => item.id === selectedId);
+    if (currentItem) {
+        ctx.save();
+        ctx.fillStyle = "#0056b3";       
+        ctx.beginPath();
+        ctx.roundRect(15, 15, 330, 42, 6);
+        ctx.fill();
+        ctx.font = "300 16px Arial";
+        ctx.fillStyle = "#ffffff";
+        ctx.textBaseline = "middle";
+        let txt = !isVolumeMode ? "Двухмерное умножение (малая триада)" : "Трехмерное умножение (объемная триада)";
+        ctx.fillText(txt, 30, 36);
+        ctx.beginPath();
+        ctx.roundRect(360, 15, 350, 42, 6);
+        ctx.fill();
+        drawKhAryanFormula(ctx, 375, 36, currentItem, isVolumeMode);       
+        ctx.restore();
+    }
+}
+window.addEventListener('load', () => {
+    canvas = document.getElementById('canvas3d');
+    ctx = canvas.getContext('2d');
+    title3d = document.getElementById('title3d');
+    leftPanel = document.getElementById('leftPanel');
+    tableHead = document.getElementById('table-head');
+    tbody = document.getElementById('table-body');
+    iframe = document.getElementById('krugolet-frame');
+    btnBackKrugolet = document.getElementById('btnBackKrugolet');
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || !isDragging) {
+            e.preventDefault();
+    }
+}, { passive: false });
+    document.addEventListener('gesturestart', (e) => { e.preventDefault(); }, { passive:false });
+    document.addEventListener('gesturechange', (e) => { e.preventDefault(); }, { passive:false });
+    canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+});
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        let deltaX = e.clientX - previousMousePosition.x;
+        let deltaY = e.clientY - previousMousePosition.y;
+        angleY -= deltaX * 0.01;
+        angleX -= deltaY * 0.01;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+        renderScene();
+});
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.deltaY < 0) { zoom *= 1.05; } else { zoom /= 1.05; }
+        if (zoom < 0.3) zoom = 0.3;
+        if (zoom > 3.0) zoom = 3.0;
+        renderScene();
+}, { passive: false });
+    window.addEventListener('resize', resizeCanvas);
+    initTable();
+    resizeCanvas();
+    selectItem(1, true);
+});
+</script>
+</body>
+</html>

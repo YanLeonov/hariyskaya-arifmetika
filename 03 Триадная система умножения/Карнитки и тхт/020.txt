@@ -1,0 +1,8 @@
+Если при вычислении таблиц трехмерного триадного умножения не брать в расчет таблицы двухмерного умножения, то путем нехитрых вычислений можно получить еще одну формулу:
+
+Крупная красная формула:
+\(\overset{\overset{3\phantom{n}}{\neg }\kern{1pt}{}\text{\ n}}{3}\equiv \overset{\overset{3\phantom{n-1}}{\neg }\kern{1pt}{}\text{\ n-1}}{3}-\overset{\overset{3\phantom{n-2}}{\neg }\kern{1pt}{}\text{\ n-2}}{3}+\overset{\overset{3\phantom{n-1}}{\neg }\kern{1pt}{}\text{\ n-1}}{3}+n\)
+
+Например:
+
+\(\overset{\overset{3\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}\equiv \overset{\overset{3\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}-\overset{\overset{3\phantom{3}}{\neg }\kern{1pt}{}\text{\ 3}}{3}+\overset{\overset{3\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}+5=20-10+20+5=35\)

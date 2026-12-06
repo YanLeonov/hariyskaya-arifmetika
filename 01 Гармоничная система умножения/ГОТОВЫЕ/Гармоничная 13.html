@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 5px 13px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 16px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { width: 420px; min-width: 420px; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 0.9; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1.1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 13px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+tr { border-bottom: 2px solid #334155; cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #2563eb !important; color: #ffffff !important; font-weight: bold !important; }
+td { width: 33.33%; padding: 6px 2px; text-align: center; font-size: 14px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.2s; position: relative; border-right: 2px solid #334155; }
+td:last-child { border-right: none; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+<button id="harmonic-btn" class="nav-btn active" onclick="closeTimeSystem()" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 14px; padding: 0; z-index: 10;">Гармоническая с\у</button>
+<button id="triad-btn" class="nav-btn" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 12px; padding: 0; z-index: 10;">Триадные структуры</button>
+<div style="width: 150px; flex-shrink: 0;"></div>
+<button class="nav-btn">Триадная с\у</button>
+<button class="nav-btn">Ровная с\у</button>
+<button class="nav-btn">Пирамидальная с\у</button>
+<button class="nav-btn">Призменная с\у</button>
+<button class="nav-btn">Пядивая система</button>
+<button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru/id9349572" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор программы</a>
+</header>
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%;">
+<div style="flex: 1; text-align: center; border-right: 2px solid #f43f5e; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;">Двухмерная (НА)</div>
+<div style="flex: 1; text-align: center; border-right: 2px solid #f43f5e; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;">Трёхмерная (ЖДЫ)</div>
+<div style="flex: 1; text-align: center; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;">Временная (Ю)</div>
+</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content">
+<p>Выберите любой пример из левой таблицы, чтобы увидеть каноничное образное описание х`Арийского счёта.</p>
+</div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title">Гармоническая система умножения</div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← На главную Круголета</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; background: #ef4444; color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Остановить</button>
+<button id="labels-toggle-btn" onclick="togglePointNumbers()" style="position: absolute; bottom: 15px; right: 15px; z-index: 100; background: #475569; color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Номера точек −</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+const itemsData = [
+{ id: 1, left: "2 · 2 = 4", center: "2 × 2 = 16", right: "2 ✳ 2 = 64", a: 2, b: 2, valNA: 4, valZhdi: 16, valYu: 64 },
+{ id: 2, left: "2 · 3 = 6", center: "2 × 3 = 24", right: "2 ✳ 3 = 96", a: 2, b: 3, valNA: 6, valZhdi: 24, valYu: 96 },
+{ id: 3, left: "2 · 4 = 8", center: "2 × 4 = 32", right: "2 ✳ 4 = 128", a: 2, b: 4, valNA: 8, valZhdi: 32, valYu: 128 },
+{ id: 4, left: "2 · 5 = 10", center: "2 × 5 = 40", right: "2 ✳ 5 = 160", a: 2, b: 5, valNA: 10, valZhdi: 40, valYu: 160 },
+{ id: 5, left: "2 · 6 = 12", center: "2 × 6 = 48", right: "2 ✳ 6 = 192", a: 2, b: 6, valNA: 12, valZhdi: 48, valYu: 192 },
+{ id: 6, left: "2 · 7 = 14", center: "2 × 7 = 56", right: "2 ✳ 7 = 224", a: 2, b: 7, valNA: 14, valZhdi: 56, valYu: 224 },
+{ id: 7, left: "2 · 8 = 16", center: "2 × 8 = 64", right: "2 ✳ 8 = 256", a: 2, b: 8, valNA: 16, valZhdi: 64, valYu: 256 },
+{ id: 8, left: "2 · 9 = 18", center: "2 × 9 = 72", right: "2 ✳ 9 = 288", a: 2, b: 9, valNA: 18, valZhdi: 72, valYu: 288 },
+{ id: 9, left: "2 · 10 = 20", center: "2 × 10 = 80", right: "2 ✳ 10 = 320", a: 2, b: 10, valNA: 20, valZhdi: 80, valYu: 320 },
+{ id: 10, left: "2 · 11 = 22", center: "2 × 11 = 88", right: "2 ✳ 11 = 352", a: 2, b: 11, valNA: 22, valZhdi: 88, valYu: 352 },
+{ id: 11, left: "2 · 12 = 24", center: "2 × 12 = 96", right: "2 ✳ 12 = 384", a: 2, b: 12, valNA: 24, valZhdi: 96, valYu: 384 },
+{ id: 12, left: "2 · 13 = 26", center: "2 × 13 = 104", right: "2 ✳ 13 = 416", a: 2, b: 13, valNA: 26, valZhdi: 104, valYu: 416 },
+{ id: 13, left: "2 · 14 = 28", center: "2 × 14 = 112", right: "2 ✳ 14 = 448", a: 2, b: 14, valNA: 28, valZhdi: 112, valYu: 448 },
+{ id: 14, left: "2 · 15 = 30", center: "2 × 15 = 120", right: "2 ✳ 15 = 480", a: 2, b: 15, valNA: 30, valZhdi: 120, valYu: 480 },
+{ id: 15, left: "2 · 16 = 32", center: "2 × 16 = 128", right: "2 ✳ 16 = 512", a: 2, b: 16, valNA: 32, valZhdi: 128, valYu: 512 }
+];
+let selectedId = null, selectMode = "NA";
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.4, angleY = -0.5;
+let isAnimating = true;
+let labelsOn = true;
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    if (isAnimating) {
+      btn.style.background = '#ef4444';
+      btn.textContent = 'Остановить';
+    } else {
+      btn.style.background = '#2563eb';
+      btn.textContent = 'Движение';
+    }
+  }
+}
+function initTable(){
+  const tbody = document.getElementById('table-body'); tbody.innerHTML = ''; const rowCount = itemsData.length;
+  const firstItem = itemsData.find(it => it.id === 1);
+  itemsData.forEach(item => {
+    const tr = document.createElement('tr'); tr.setAttribute('data-id', item.id); tr.style.height = `${100 / rowCount}%`;
+    // Левый столбик (НА): пример 1 переезжает на 2-ю ячейку, остальные пустые
+    const tdL = document.createElement('td'); tdL.className = 'td-left';
+    const spanL = document.createElement('span'); spanL.className = 'cell-text';
+    if (item.id === 1) {
+      spanL.textContent = '';
+      tdL.appendChild(spanL);
+      tdL.style.cursor = 'default';
+    } else if (item.id === 2) {
+      spanL.textContent = firstItem ? firstItem.left : '';
+      tdL.appendChild(spanL);
+      tdL.addEventListener('click', () => { selectItem(1, "NA"); });
+    } else {
+      spanL.textContent = '';
+      tdL.appendChild(spanL);
+      tdL.style.cursor = 'default';
+    }
+    const tdC = document.createElement('td'); tdC.className = 'td-center'; const spanC = document.createElement('span'); spanC.className = 'cell-text'; spanC.textContent = item.center; tdC.appendChild(spanC);
+    const tdR = document.createElement('td'); tdR.className = 'td-right'; const spanR = document.createElement('span'); spanR.className = 'cell-text'; spanR.textContent = item.right; tdR.appendChild(spanR);
+    tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdR);
+    tdC.addEventListener('click', () => { selectItem(item.id, "ZHDI"); }); tdR.addEventListener('click', () => { selectItem(item.id, "YU"); });
+    tbody.appendChild(tr);
+  });
+}
+function selectItem(id, mode){
+  selectedId = id; selectMode = mode; document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  let targetTd = null;
+  if(row){
+    if(mode === "NA") targetTd = row.querySelector('.td-left');
+    else if(mode === "ZHDI") targetTd = row.querySelector('.td-center');
+    else if(mode === "YU") targetTd = row.querySelector('.td-right');
+    if(targetTd) targetTd.classList.add('selected-cell');
+  }
+  const currentItem = itemsData.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if(currentItem){
+    const bVal = currentItem.b;
+    const naPoints = 2 * bVal;
+    const zhdiPoints = 8 * bVal;
+    const yuPoints = 32 * bVal;
+
+    if(mode === "NA"){
+      if(titlePanel) titlePanel.textContent = `Двухмерное умножение НА: ${currentItem.left}`;
+      if(rulesPanel){
+        rulesPanel.innerHTML = `
+          <p><b>Умножение НА (плоскостное, двухмерное):</b></p>
+          <p>Данное умножение двухмерное, плоскостное. Фигура — ${id === 1 ? "квадрат" : "прямоугольная плоскостная структура"}.</p>
+          <p><i>Две опорные точки отрезка, умноженные на число повторений в пространстве (${bVal}).</i></p>
+          <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+          <p><b>Гармоничная фигура двухмерного пространства (Из учебника):</b></p>
+          <p>Для получения гармоничной структуры двухмерного пространства необходимо провести перпендикуляр к одномерной фигуре (проекции структуры на одномерное пространство) на длину самой фигуры, т.е. одномерная фигура "двигается" на длину самой себя по вектору являющемся перпендикуляром к ней.</p>
+          <p>Оставленный при движении "след" и будет являться гармоничной фигурой двухмерного пространства.</p>
+          <p>${bVal} — длина вектора проекции одномерной фигуры (количество повторений отрезка).</p>
+          <p>Получившаяся гармоничная фигура двухмерного пространства имеет ${naPoints} опорных точек: |2|² ≡ |2|¹ ⊥ |${bVal}|¹ ≡ ${naPoints}</p>
+        `;
+      }
+    } else if(mode === "ZHDI"){
+      if(titlePanel) titlePanel.textContent = `Трёхмерное умножение ЖДЫ: ${currentItem.center}`;
+      if(rulesPanel) rulesPanel.innerHTML = `
+        <p><b>Умножение ЖДЫ (трехмерное, объемное):</b></p>
+        <p>Данное умножение объемное (пространственное), трехмерное. Фигура — кубическая объёмная форма.</p>
+        <p>При увеличении мерности пространства на единицу гармоничная фигура получается путем проекции гармоничной фигуры предыдущей мерности на её же длину по вектору являющимся перпендикуляром к ней и к векторам измерения предыдущей мерности.</p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p><b>Развёртка трёхмерного пространства:</b></p>
+        <p>Для получения гармоничной фигуры трёхмерного пространства необходимо осуществить проекцию (движение) двухмерной фигуры на длину самой себя по вектору, перпендикулярному к векторам измерения двухмерного пространства.</p>
+        <p>${bVal} — количество повторений двухмерной структуры в объёме.</p>
+        <p>Получившаяся гармоничная фигура трёхмерного пространства — кубическая объёмная форма, имеющая ${zhdiPoints} опорных точек: |2|³ ≡ |2|¹ ⊥ |${bVal}|¹ ⊥ |2|¹ ≡ ${zhdiPoints}</p>
+        <p><i>${bVal} кубов, расположенных квадратной расстановкой (${bVal} × 8 = ${zhdiPoints} опорных точек).</i></p>
+      `;
+    } else {
+      if(titlePanel) titlePanel.textContent = `Объемно-временное умножение Ю: ${currentItem.right}`;
+      if(rulesPanel) rulesPanel.innerHTML = `
+        <p><b>Умножение Ю (объемно-временное):</b></p>
+        <p>Данное умножение объемно-временное. Осуществляется проекция трёхмерной фигуры (куба) на длину самой себя по вектору, являющемуся перпендикуляром к векторам измерений трёхмерного пространства.</p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p><b>Гармоничная фигура четырёхмерного пространства:</b></p>
+        <p>Для получения гармоничной фигуры четырёхмерного пространства необходимо осуществить проекцию куба на длину самого куба по вектору, являющемуся перпендикуляром к векторам измерений трёхмерного пространства: |a|⁴ = |a|³ ⊥ |a|³</p>
+        <p>${bVal} — количество повторений четырёхмерной структуры.</p>
+        <p>${bVal} × 4 кубов = ${4 * bVal} кубов → ${yuPoints} опорных точек: |2|⁴ ≡ |2|¹ ⊥ |${bVal}|¹ ⊥ |2|¹ ⊥ |2|¹ ≡ ${yuPoints}</p>
+        <p><i>Четырёхмерная фигура видна со всех сторон сразу и изнутри одновременно (${4 * bVal} кубов, соединённых сквозными лучами через центральную точку-инверсию).</i></p>
+      `;
+    }
+  }
+  // Кнопка «Номера точек» удалена
+  resetView(); draw();
+}
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none'; 
+  document.getElementById('rules-panel').style.display = 'none'; 
+  document.getElementById('harmonic-btn').classList.remove('active'); 
+  document.getElementById('time-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'none'; 
+  document.getElementById('time-frame').style.display = 'block'; 
+  document.getElementById('back-to-main-btn').style.display = 'block'; 
+  document.getElementById('anim-toggle-btn').style.display = 'none'; 
+  document.getElementById('time-frame').src = "https://krugolet-online.ru"; 
+  document.getElementById('dynamic-panel-title').textContent = "Славянское время";
+  
+  // ТОЧЕЧНОЕ ИСПРАВЛЕНИЕ: ПРИНУДИТЕЛЬНО СКРЫВАЕМ ПЛАШКУ НА ЭКРАНЕ КАЛЕНДАРЯ
+  const plate = document.getElementById("vectorPlate");
+  if (plate) plate.style.display = "none";
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex'; 
+  document.getElementById('rules-panel').style.display = 'flex'; 
+  document.getElementById('time-btn').classList.remove('active'); 
+  document.getElementById('harmonic-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'block'; 
+  document.getElementById('time-frame').style.display = 'none'; 
+  document.getElementById('back-to-main-btn').style.display = 'none'; 
+  document.getElementById('anim-toggle-btn').style.display = 'block'; 
+  document.getElementById('time-frame').src = ""; 
+  document.getElementById('dynamic-panel-title').textContent = "Гармоническая система умножения";
+  
+  // ТОЧЕЧНОЕ ИСПРАВЛЕНИЕ: ВОЗВРАЩАЕМ ПЛАШКУ ПРИ ПЕРЕХОДЕ К ГЕОМЕТРИИ
+  const plate = document.getElementById("vectorPlate");
+  if (plate) plate.style.display = "block";
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){ if(canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight; draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => { if(selectedId !== null) { isDragging = true; previousMousePosition = { x: e.clientX, y: e.clientY }; } });
+canvas.addEventListener('mousemove', (e) => {
+const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+if (isDragging) {
+if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+else { angleY += deltaX * 0.01; angleX += deltaY * 0.01; }
+previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+}
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if(scale < 0.4) scale = 0.4;
+  if(scale > 2.0) scale = 2.0;
+  draw();
+}, { passive: false });
+
+function resetView() { scale = 1.0; offsetX = 0; offsetY = 0; angleX = 0.4; angleY = -0.5; }
+
+function project(x, y, z, cx, cy, baseUnit){
+let cosY = Math.cos(angleY), sinY = Math.sin(angleY), cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+let x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+let y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+let baseSize = baseUnit * scale;
+return { x: cx + x1 * baseSize + offsetX, y: cy + y2 * baseSize + offsetY, depth: z2 };
+}
+
+function generateGeometry() {
+  const item = itemsData.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [] };
+  const points = [], lines = [], sizeA = item.a, sizeB = item.b;
+  const hA = sizeA / 2;
+
+  if (selectMode === "NA") {
+    const hB = sizeB / 2;
+    const layersCount = item.id + 1;
+    for (let i = 0; i < layersCount; i++) {
+      const currentY = -hB + (sizeB * (i / (layersCount - 1 || 1)));
+      points.push({ x: -hA, y: currentY, z: 0 });
+      points.push({ x: hA, y: currentY, z: 0 });
+      lines.push({ p1: i * 2, p2: i * 2 + 1, type: "base" });
+    }
+    if (window.currentDimensionMode !== "1D") {
+      const lastIdx = points.length - 1;
+      lines.push({ p1: 0, p2: lastIdx - 1, type: "vector" });
+      lines.push({ p1: 1, p2: lastIdx, type: "vector" });
+    }
+  } else if (selectMode === "ZHDI") {
+    // ЖДЫ: b кубов в квадратной расстановке + центр + лучи
+    const cubeCount = item.b;
+    const cols = Math.ceil(Math.sqrt(cubeCount));
+    const rows = Math.ceil(cubeCount / cols);
+    const halfSize = hA * 0.5;
+    const gap = halfSize * 4; // центр-центр: зазор = размер одного куба
+    const halfW = (cols - 1) * gap / 2;
+    const halfH = (rows - 1) * gap / 2;
+    const lV = [
+      {x:-halfSize,y:-halfSize,z:-halfSize},{x:halfSize,y:-halfSize,z:-halfSize},
+      {x:halfSize,y:halfSize,z:-halfSize},{x:-halfSize,y:halfSize,z:-halfSize},
+      {x:-halfSize,y:-halfSize,z:halfSize},{x:halfSize,y:-halfSize,z:halfSize},
+      {x:halfSize,y:halfSize,z:halfSize},{x:-halfSize,y:halfSize,z:halfSize}
+    ];
+    points.push({ x: 0, y: 0, z: 0 }); // центр
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r * cols + c) >= cubeCount) break;
+        const cx = -halfW + c * gap;
+        const cy = -halfH + r * gap;
+        const start = points.length;
+        lV.forEach(v => { points.push({ x: cx + v.x, y: cy + v.y, z: v.z }); });
+        const edges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+        for (let e = 0; e < edges.length; e += 2) {
+          lines.push({ p1: start + edges[e], p2: start + edges[e + 1], type: e % 4 === 0 ? "base" : "vector" });
+        }
+      }
+    }
+    // Лучи из центра ко всем вершинам всех кубов
+    for (let i = 1; i < points.length; i++) {
+      lines.push({ p1: 0, p2: i, type: "4d-ray" });
+    }
+  } else {
+    // Ю: 4*b кубов в 3D-сетке + центр + лучи
+    const cubeCount = item.b * 4;
+    const dim = Math.ceil(Math.cbrt(cubeCount));
+    const halfSize = hA * 0.3;
+    const gap = halfSize * 4;
+    const halfDim = (dim - 1) * gap / 2;
+    const lV = [
+      {x:-halfSize,y:-halfSize,z:-halfSize},{x:halfSize,y:-halfSize,z:-halfSize},
+      {x:halfSize,y:halfSize,z:-halfSize},{x:-halfSize,y:halfSize,z:-halfSize},
+      {x:-halfSize,y:-halfSize,z:halfSize},{x:halfSize,y:-halfSize,z:halfSize},
+      {x:halfSize,y:halfSize,z:halfSize},{x:-halfSize,y:halfSize,z:halfSize}
+    ];
+    points.push({ x: 0, y: 0, z: 0 }); // центр
+    for (let iz = 0; iz < dim; iz++) {
+      for (let iy = 0; iy < dim; iy++) {
+        for (let ix = 0; ix < dim; ix++) {
+          const idx = iz * dim * dim + iy * dim + ix;
+          if (idx >= cubeCount) break;
+          const cx = -halfDim + ix * gap;
+          const cy = -halfDim + iy * gap;
+          const cz = -halfDim + iz * gap;
+          const start = points.length;
+          lV.forEach(v => { points.push({ x: cx + v.x, y: cy + v.y, z: cz + v.z }); });
+          const edges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+          for (let e = 0; e < edges.length; e += 2) {
+            lines.push({ p1: start + edges[e], p2: start + edges[e + 1], type: e % 4 === 0 ? "base" : "vector" });
+          }
+        }
+        if ((iz * dim * dim + iy * dim + 0) >= cubeCount) break;
+      }
+      if ((iz * dim * dim) >= cubeCount) break;
+    }
+    // Лучи из центра ко всем вершинам
+    for (let i = 1; i < points.length; i++) {
+      lines.push({ p1: 0, p2: i, type: "4d-ray" });
+    }
+  }
+  return { points, lines };
+}
+
+function drawVectorPlate() {
+  let plate = document.getElementById("vectorPlate");
+  
+  if (!plate) {
+    const container = document.getElementById("canvas-container");
+    if (!container) return;
+    plate = document.createElement("div");
+    plate.id = "vectorPlate";
+    plate.style.cssText = "position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 10; background: rgba(37, 99, 235, 0.85); color: #fff; padding: 8px 25px; border-radius: 6px; font-weight: bold; font-size: 18px; border: 2px solid #ef4444; box-shadow: 0 4px 6px rgba(0,0,0,0.3); white-space: nowrap;";
+    container.appendChild(plate);
+  }
+  
+  const item = itemsData.find(i => i.id === selectedId);
+  if (!item) return;
+
+  // Извлечение текущего множителя b из строки таблицы (id: 1 => b=2, id: 2 => b=3, id: 3 => b=4 и т.д.)
+  const currentB = item.id + 1; 
+
+  let text = "";
+  if (selectMode === "NA") {
+    text = `|2|² ≡ |2|¹ ⊥ |${currentB}|¹ ≡ ${item.valNA}`;
+  } else if (selectMode === "ZHDI") {
+    text = `|2|³ ≡ |2|¹ ⊥ |${currentB}|¹ ⊥ |2|¹ ≡ ${item.valZhdi}`;
+  } else if (selectMode === "YU") {
+    text = `|2|⁴ ≡ |2|¹ ⊥ |${currentB}|¹ ⊥ |2|¹ ⊥ |2|¹ ≡ ${item.valYu}`;
+  }
+  
+  plate.innerText = text;
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const item = itemsData.find(i => i.id === selectedId);
+  const geo = generateGeometry();
+  if (!geo.points.length) { drawVectorPlate(); return; }
+  
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY), cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  
+  // Центрирование по центроиду (среднее всех точек) — фигура не уезжает при вращении
+  let cx3 = 0, cy3 = 0, cz3 = 0;
+  geo.points.forEach(p => { cx3 += p.x; cy3 += p.y; cz3 += p.z; });
+  cx3 /= geo.points.length; cy3 /= geo.points.length; cz3 /= geo.points.length;
+  let centered = geo.points.map(p => ({ x: p.x - cx3, y: p.y - cy3, z: p.z - cz3 }));
+  
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let size = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.7) / size, (canvas.height * 0.7) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+  
+  const projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - p.z * sinY;
+    let z1 = p.x * sinY + p.z * cosY;
+    let y2 = p.y * cosX - z1 * sinX;
+    let z2 = p.y * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });  
+  
+  geo.lines.forEach(line => {
+    if (line.p1 >= projectedPoints.length || line.p2 >= projectedPoints.length) return;
+    const pt1 = projectedPoints[ line.p1 ], pt2 = projectedPoints[ line.p2 ];
+    if (!pt1 || !pt2) return;    
+    ctx.beginPath(); 
+    ctx.moveTo(pt1.x, pt1.y); 
+    ctx.lineTo(pt2.x, pt2.y);    
+    if (line.type === "base") { 
+      ctx.strokeStyle = "#ef4444"; 
+      ctx.lineWidth = 2.5; 
+    } else if (line.type === "4d-ray") { 
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; 
+      ctx.lineWidth = 1; 
+    } else { 
+      ctx.strokeStyle = "#3b82f6"; 
+      ctx.lineWidth = 2; 
+    }    
+    ctx.stroke();
+    // Синие вектора — простые линии, без наконечников (стрелок)
+  });
+
+  // ==================== УНИВЕРСАЛЬНЫЙ АВТОМАТИЧЕСКИЙ БЛОК ДЛЯ ВСЕЙ КОЛОНКИ НА ====================
+  if (selectMode === "NA" && projectedPoints.length >= 4) {
+    ctx.save();
+    ctx.font = "italic bold 16px sans-serif";
+    
+    const currentBValue = selectedId + 1; 
+    const totalPoints = projectedPoints.length;
+
+    // Из-за перевернутого геометрического канона низ всегда в конце массива, а верх в начале
+    const ptBottom0 = projectedPoints[totalPoints - 2]; 
+    const ptBottom1 = projectedPoints[totalPoints - 1];
+    const ptTop0 = projectedPoints[0]; 
+    const ptTop1 = projectedPoints[1];
+
+    if (ptBottom0 && ptBottom1) { ctx.fillStyle = "#ef4444"; ctx.textAlign = "center"; ctx.fillText("2¹", (ptBottom0.x + ptBottom1.x) / 2, Math.max(ptBottom0.y, ptBottom1.y) + 20); }
+    if (ptTop0 && ptTop1) { ctx.fillStyle = "#ef4444"; ctx.textAlign = "center"; ctx.fillText("2¹", (ptTop0.x + ptTop1.x) / 2, Math.min(ptTop0.y, ptTop1.y) - 12); }
+
+    // Синий вектор шага вращается строго вместе с левой синей вертикалью фигуры
+    if (ptBottom0 && ptTop0) { ctx.fillStyle = "#3b82f6"; ctx.textAlign = "right"; ctx.fillText(`${currentBValue}¹`, (ptBottom0.x + ptTop0.x) / 2 - 15, (ptBottom0.y + ptTop0.y) / 2); }
+
+    // Боковые стрелки границ пространства на экране
+    const midCanvasX = canvas.width / 2; const midCanvasY = canvas.height / 2;
+    const arrowLength = 8; const angle = -Math.PI / 2;
+    const leftX = midCanvasX - 120, rightX = midCanvasX + 120; const startY = midCanvasY + 90, endY = midCanvasY - 90;
+    
+    ctx.strokeStyle = "#4b5563"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(leftX, startY); ctx.lineTo(leftX, endY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(leftX, endY); ctx.lineTo(leftX - arrowLength * Math.cos(angle - Math.PI / 6), endY - arrowLength * Math.sin(angle - Math.PI / 6)); ctx.moveTo(leftX, endY); ctx.lineTo(leftX - arrowLength * Math.cos(angle + Math.PI / 6), endY - arrowLength * Math.sin(angle + Math.PI / 6)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rightX, startY); ctx.lineTo(rightX, endY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rightX, endY); ctx.lineTo(rightX - arrowLength * Math.cos(angle - Math.PI / 6), endY - arrowLength * Math.sin(angle - Math.PI / 6)); ctx.moveTo(rightX, endY); ctx.lineTo(rightX - arrowLength * Math.cos(angle + Math.PI / 6), endY - arrowLength * Math.sin(angle + Math.PI / 6)); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ==================== ОПОРНЫЕ ТОЧКИ ====================
+  // Подписи вершин: НА — рисует спец-блок выше; Ю — отключены (слишком много точек); ЖДЫ — отдельный блок ниже.
+  const showLabels = selectMode === "ZHDI";
+  let maxCircles = projectedPoints.length;
+  if (selectMode === "ZHDI") maxCircles = Math.min(8 * item.b + 1, projectedPoints.length);
+
+  // Точки уменьшены до размера чуть толще линий (линии 1–2.5px). 
+  // Базовая — самая малая. Крупная (ЖДЫ/Ю) немного больше, красная — на 10% меньше крупной.
+  const baseRadius = 1.8;
+  const bigRadius = selectMode === "ZHDI" || selectMode === "YU" ? baseRadius * 1.25 : baseRadius;
+  const centerRadius = bigRadius * 0.9;
+
+  for (let i = 0; i < Math.min(maxCircles, projectedPoints.length); i++) {
+    const pt = projectedPoints[i];
+    if (!pt) continue;
+
+    const isCenter = (selectMode === "ZHDI" || selectMode === "YU") && i === 0;
+    const r = isCenter ? centerRadius : bigRadius;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = isCenter ? "#f43f5e" : "#000000";
+    ctx.fill();
+  }
+
+  // Нумерация вершин ЖДЫ удалена вместе с кнопкой «Номера точек»
+  drawVectorPlate();
+}
+
+function animate() { if (isAnimating && !isDragging && selectedId !== null) { angleY += 0.005; draw(); } requestAnimationFrame(animate); }
+initTable(); setTimeout(() => { resizeCanvas(); selectItem(1, "NA"); animate(); }, 50);
+</script>
+</body>
+</html>

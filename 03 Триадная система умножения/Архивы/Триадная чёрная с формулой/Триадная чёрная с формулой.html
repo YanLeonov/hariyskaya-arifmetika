@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика</title>
+<style>
+* { box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; }
+body { font-family: sans-serif; 
+    background: #0f172a; 
+    color: #f8fafc; 
+    height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+}
+
+header { 
+    background: #cdefb4 !important; 
+    padding: 12px 20px; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 12px; 
+    border: 4px solid #f43f5e !important; 
+}
+
+h1 {
+    font-size: 30px !important;
+    color: #f43f5e !important; 
+    text-align: center !important; 
+    font-weight: 900 !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0.9px !important;
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important;
+    margin: 0 auto !important; 
+    padding: 0 !important;
+    display: block !important;
+    width: 100% !important; 
+}
+
+.nav-container {
+    display: flex;
+    flex-wrap: nowrap; 
+    justify-content: space-between; 
+    gap: 6px; 
+    width: 100%; 
+}
+
+.nav-btn {
+    background: #475569;
+    color: #f8fafc;
+    border: 1.5px solid #ff0000;
+    padding: 5px 13px; 
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap; 
+    font-size: 16px; 
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    flex: 1; 
+    text-align: center; 
+}
+
+.nav-btn:hover {
+    background: #475569;
+    transform: scale(1.05);
+}
+
+.nav-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.main-content { flex: 1; 
+    display: flex; 
+    overflow: hidden; 
+    padding: 15px; 
+    gap: 15px; 
+    background: #fff9c4; 
+}
+
+#multiplication-table td, 
+#left-panel td,
+.matrix-table td {
+    font-size: 18px !important;
+    color: #1e293b !important;
+    font-weight: bold !important;
+}
+
+#multiplication-table td:hover {
+    transform: scale(1.05);
+    z-index: 10;
+}
+
+#left-panel { width: 300px; 
+    min-width: 300px;
+    background: #1e293b; 
+    border-radius: 8px; 
+    border: 2px solid #334155; 
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+}
+
+#right-panel { 
+    flex: 1; /* Позволяет правой панели с 3D занимать вторую половину места и растягивать Круголет */
+    background: #1e293b; 
+    border-radius: 8px; 
+    border: 2px solid #334155; 
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+}
+
+.panel-title {
+    background: #cdefb4 !important;
+    padding: 0 12px !important;
+    font-weight: bold;
+    font-size: 16px;
+    color: #1e293b;
+    text-align: center;
+    height: 46px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 3px solid #f43f5e !important;
+    border-radius: 4px;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+#rules-panel h3 {
+    background: #cdefb4 !important;
+    padding: 0 12px !important;
+    font-weight: bold;
+    font-size: 16px;
+    color: #1e293b;
+    text-align: center;
+    height: 46px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 2px solid #f43f5e !important;
+    border-radius: 4px;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+.table-container { flex: 1; 
+    overflow-y: auto; 
+    overflow-x: hidden !important; /* Намертво убирает нижний горизонтальный скролл */
+    position: relative; 
+    background: #f1f5f9; 
+}
+
+table { width: 100%; border-collapse: collapse; 
+    table-layout: fixed; 
+}
+
+tr { border-bottom: 2px solid #334155; 
+    cursor: pointer; 
+    transition: background 0.2s; 
+}
+
+.selected-cell {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+}
+
+td { width: 50%; padding: 10px; 
+    text-align: center; 
+    font-size: 15px; 
+    font-weight: bold; 
+    transition: all 0.2s; position: relative; 
+}
+
+.td-left { border-right: 3px solid #334155; 
+    color: #f8fafc; 
+}
+
+.td-right { color: #f8fafc; }
+.cell-text { display: block; 
+    width: 99%; height: 99%; 
+}
+
+#rules-panel {
+    flex: 1; /* Позволяет панели гибко занимать половину свободного места */
+    background: #fdfbf7;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+    border: 2px solid #334155;
+}
+
+.rules-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #334155;
+    background: #f1f5f9 !important;
+}
+
+.rules-content p {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+#canvas-container { 
+    flex: 1; 
+    position: relative; 
+    background: #f1f5f9; 
+    overflow: hidden; 
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: move;
+}
+
+.rules-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.rules-content::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.rules-content::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.rules-content::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container">
+<button class="nav-btn">Гармоническая с\у</button>
+<button id="triad-btn" class="nav-btn active" onclick="closeTimeSystem()">Триадная с\у</button>
+<button class="nav-btn">Ровная с\у</button>
+<button class="nav-btn">Пирамидальная с\у</button>
+<button class="nav-btn">Призменная с\у</button>
+<button class="nav-btn">Пядивая система</button>
+<button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+</header>
+<div class="main-content">
+    <div id="left-panel">
+        <div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%;">
+            <div style="flex: 1; text-align: center; border-right: 3px solid #f43f5e;">Умножение НА</div>
+            <div style="flex: 1; text-align: center;">Умножение ЖДЫ</div>
+        </div>
+        <div class="table-container">
+
+                    <table id="multiplication-table">
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="rules-panel">
+        <h3>Правила х`Арийской арифметики</h3>
+        <div class="rules-content">
+            <p>Здесь будут располагаться правила и подсказки для детей по х`Арийской арифметике.</p>
+            <p>Этот блок имеет автоматическую вертикальную прокрутку, поэтому text может быть любой длины.</p>
+            <p>Ребёнок сможет легко листать правила пожеланию мышки или пальцем.</p>
+        </div>
+    </div>
+
+    <div id="right-panel">
+        <div class="panel-title" id="dynamic-panel-title">Триадная система умножения</div>
+        <div id="canvas-container">
+            <canvas id="renderCanvas"></canvas>
+            <button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; 
+            position: absolute; 
+            top: 15px; 
+            left: 15px; 
+            z-index: 100; 
+            background: #2563eb; 
+            color: #fff; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+                ← На главную Круголета
+            </button>
+            <iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </div>
+</div>
+<script>
+const itemsData=[
+{id:1,left:"3 · 2 ≡ 3",right:"3 × 2 ≡ 4",rows2d:2,rows3d:2,f2d:"3·2≡3",f3d:"3×2≡4"},
+{id:2,left:"3 · 3 ≡ 6",right:"3 × 3 ≡ 10",rows2d:3,rows3d:3,f2d:"3·3≡6",f3d:"3×3≡10"},
+{id:3,left:"3 · 4 ≡ 10",right:"3 × 4 ≡ 20",rows2d:4,rows3d:4,f2d:"3·4≡10",f3d:"3×4≡20"},
+{id:4,left:"3 · 5 ≡ 15",right:"3 × 5 ≡ 35",rows2d:5,rows3d:5,f2d:"3·5≡15",f3d:"3×5≡35"},
+{id:5,left:"3 · 6 ≡ 21",right:"3 × 6 ≡ 56",rows2d:6,rows3d:6,f2d:"3·6≡21",f3d:"3×6≡56"},
+{id:6,left:"3 · 7 ≡ 28",right:"3 × 7 ≡ 84",rows2d:7,rows3d:7,f2d:"3·7≡28",f3d:"3×7≡84"},
+{id:7,left:"3 · 8 ≡ 36",right:"3 × 8 ≡ 120",rows2d:8,rows3d:8,f2d:"3·8≡36",f3d:"3×8≡120"},
+{id:8,left:"3 · 9 ≡ 45",right:"3 × 9 ≡ 165",rows2d:9,rows3d:9,f2d:"3·9≡45",f3d:"3×9≡165"},
+{id:9,left:"3 · 10 ≡ 55",right:"3 × 10 ≡ 220",rows2d:10,rows3d:10,f2d:"3·10≡55",f3d:"3×10≡220"}
+];
+const extraItems=[
+{id:10,left:"3 · 11 ≡ 66",right:"3 × 11 ≡ 286",rows2d:11,rows3d:11,f2d:"3·11≡66",f3d:"3×11≡286"},
+{id:11,left:"3 · 12 ≡ 78",right:"3 × 12 ≡ 364",rows2d:12,rows3d:12,f2d:"3·12≡78",f3d:"3×12≡364"},
+{id:12,left:"3 · 13 ≡ 91",right:"3 × 13 ≡ 455",rows2d:13,rows3d:13,f2d:"3·13≡91",f3d:"3×13≡455"},
+{id:13,left:"3 · 14 ≡ 105",right:"3 × 14 ≡ 560",rows2d:14,rows3d:14,f2d:"3·14≡105",f3d:"3×14≡560"},
+{id:14,left:"3 · 15 ≡ 120",right:"3 × 15 ≡ 680",rows2d:15,rows3d:15,f2d:"3·15≡120",f3d:"3×15≡680"},
+{id:15,left:"3 · 16 ≡ 136",right:"3 × 16 ≡ 816",rows2d:16,rows3d:16,f2d:"3·16≡136",f3d:"3×16≡816"}
+];itemsData.push(...extraItems);
+let selectedId=null;
+let is3DMode=true;
+const canvas=document.getElementById('renderCanvas');
+const ctx=canvas.getContext('2d');
+let scale=1.0;
+let offsetX=0;
+let offsetY=0;
+let isDragging=false;
+let previousMousePosition={x:0,y:0};
+let angleX=0.55;
+let angleY=-0.75;
+function initTable(){
+const tbody=document.getElementById('table-body');
+tbody.innerHTML='';
+const rowCount=itemsData.length;
+itemsData.forEach(item=>{
+const tr=document.createElement('tr');
+tr.setAttribute('data-id',item.id);
+tr.style.height=`${100/rowCount}%`;
+const tdL=document.createElement('td');
+tdL.className='td-left';
+const spanL=document.createElement('span');
+spanL.className='cell-text';
+spanL.textContent=item.left;
+tdL.appendChild(spanL);
+const tdR=document.createElement('td');
+tdR.className='td-right';
+const spanR=document.createElement('span');
+spanR.className='cell-text';
+spanR.textContent=item.right;
+tdR.appendChild(spanR);
+tr.appendChild(tdL);
+tr.appendChild(tdR);
+tdL.addEventListener('click',()=>{selectItem(item.id,false);});
+tdR.addEventListener('click',()=>{selectItem(item.id,true);});
+tbody.appendChild(tr);
+});
+}
+
+function selectItem(id, mode3D){
+    document.getElementById('left-panel').style.display = 'flex';
+    document.getElementById('rules-panel').style.display = 'flex';
+    document.getElementById('time-btn').classList.remove('active');
+    document.getElementById('triad-btn').classList.add('active');
+
+    document.getElementById('renderCanvas').style.display = 'block';
+    document.getElementById('time-frame').style.display = 'none';
+    document.getElementById('back-to-main-btn').style.display = 'none';
+    document.getElementById('time-frame').src = "";
+    selectedId=id; is3DMode=mode3D;
+    
+    document.querySelectorAll('#multiplication-table td').forEach(td=>{
+        td.classList.remove('selected-cell');
+        td.style.background='';
+        td.style.color='';
+        td.style.fontWeight='';
+    });
+    
+    const activeRow=document.querySelector(`#multiplication-table tr[data-id="${id}"]`);
+    if(activeRow){
+        const activeCell=mode3D?activeRow.querySelector('.td-right'):activeRow.querySelector('.td-left');
+        if(activeCell){
+            activeCell.classList.add('selected-cell');
+        }
+    }
+
+    // ВСТАВКА ДИНАМИЧЕСКИХ ТЕКСТОВ ПРАВИЛ
+    const rulesContent = document.querySelector('.rules-content');
+    if (mode3D) {
+        rulesContent.innerHTML = `
+            <p><b>⚙️ Трёхмерное триадное умножение:</b></p>
+            <p>При умножении ЖДЫ (в правой колонке) под каждым примером отображается объёмная трёхмерная триада.</p>
+            <p>В её основании всегда лежит структура из 4 шаров.</p>
+        `;
+    } else {
+        rulesContent.innerHTML = `
+            <p><b>📐 Двухмерное триадное умножение</b></p>
+            <p>Знак точки <b>·</b> означает умножение <b>НА</b> — двухмерное, плоскостное.</p>
+            <p>Первый множитель указывает на базовую структуру формы (Малая триада, в основании которой лежит 3 шара).</p>
+            <p>Второй множитель определяет количество рядов в этой триаде.</p>
+            <p>Итоговое значение после знака соответствия <b>≡</b> показывает общее количество точек (шаров) в получившейся фигуре.</p>
+        `;
+    }
+
+    resetView(); draw();
+}
+
+function openTimeSystem() {
+    document.getElementById('left-panel').style.display = 'none';
+    document.getElementById('rules-panel').style.display = 'none';
+    document.getElementById('triad-btn').classList.remove('active');
+    document.getElementById('time-btn').classList.add('active');
+
+    document.getElementById('renderCanvas').style.display = 'none';
+    document.getElementById('time-frame').style.display = 'block';
+    document.getElementById('back-to-main-btn').style.display = 'block';
+    document.getElementById('time-frame').src = "https://krugolet-online.ru";
+}
+
+function closeTimeSystem() {
+    document.getElementById('left-panel').style.display = 'flex';
+    document.getElementById('rules-panel').style.display = 'flex';
+    document.getElementById('time-btn').classList.remove('active');
+    document.getElementById('triad-btn').classList.add('active');
+
+    document.getElementById('renderCanvas').style.display = 'block';
+    document.getElementById('time-frame').style.display = 'none';
+    document.getElementById('back-to-main-btn').style.display = 'none';
+    document.getElementById('time-frame').src = "";
+    if (typeof resizeCanvas === 'function') resizeCanvas();
+}
+
+function resetKrugolet() {
+    document.getElementById('time-frame').src = "https://krugolet-online.ru";
+}
+
+function resetView(){
+    offsetX = 0;
+    offsetY = 0;
+    angleX = 0.55;
+    angleY = -0.75;
+    if (selectedId === null) { scale = 1.0; return; }
+    
+    // Вытаскиваем текущую строчку, чтобы узнать, сколько в ней слоёв шаров
+    const currentItem = itemsData.find(item => item.id === selectedId);
+    if (!currentItem) return;
+    
+    const layers = is3DMode ? currentItem.rows3d : currentItem.rows2d;
+    
+    // Формула жесткого удержания масштаба, чтобы модель не гуляла по размеру
+    scale = 3.3 / (layers + 2.0);
+}
+
+function resizeCanvas(){
+    if(canvas.parentElement) {
+        canvas.width=canvas.parentElement.clientWidth;
+        canvas.height=canvas.parentElement.clientHeight;
+        draw();
+    }
+}
+window.addEventListener('resize',resizeCanvas);
+
+canvas.addEventListener('mousedown',(e)=>{if(selectedId!==null){isDragging=true;previousMousePosition={x:e.clientX,y:e.clientY};}});
+canvas.addEventListener('mousemove',(e)=>{
+if(!isDragging||selectedId===null)return;
+const deltaX=e.clientX-previousMousePosition.x;const deltaY=e.clientY-previousMousePosition.y;
+angleY+=deltaX*0.01;angleX+=deltaY*0.01;
+previousMousePosition={x:e.clientX,y:e.clientY};draw();
+});
+window.addEventListener('mouseup',()=>{isDragging=false;});
+canvas.addEventListener('wheel',(e)=>{if(selectedId===null)return;
+e.preventDefault();
+const zF=1.1;let nextScale=scale;if(e.deltaY<0){nextScale*=zF;}else{nextScale/=zF;}
+const currentItem=itemsData.find(item=>item.id===selectedId);
+if(currentItem){const layers=is3DMode?currentItem.rows3d:currentItem.rows2d;const baseScale=3.3/(layers+2.0);
+if(nextScale>=baseScale*0.5&&nextScale<=baseScale*2.5){scale=nextScale;draw();}}
+},{passive:false});
+
+function drawVectorText(text,startX,startY,size) { const currentItem=itemsData[selectedId-1];
+    if(!currentItem)return;
+    ctx.save();
+    ctx.font="bold 22px Arial";
+    ctx.fillStyle="#ffffff";
+    ctx.textBaseline="middle";
+    let yPos=16+29;
+    let curX=startX;
+    ctx.fillText("3",curX,yPos);
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=1.5;
+ctx.beginPath();
+    ctx.moveTo(curX-2,yPos-12);
+    ctx.lineTo(curX+14,yPos-12);
+    ctx.lineTo(curX+14,yPos-4);
+ctx.stroke();
+    ctx.font="bold 11px Arial";
+    ctx.fillText("1",curX-3,yPos-18);
+    curX+=26;ctx.font="bold 22px Arial";
+if(!is3DMode){ctx.beginPath();
+    ctx.arc(curX+6,yPos,3,0,Math.PI*2);
+    ctx.fillStyle="#ffffff";
+ctx.fill();
+}else{
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=3;
+ctx.beginPath();
+    ctx.moveTo(curX,yPos-5);
+    ctx.lineTo(curX+10,yPos+5);
+    ctx.moveTo(curX+10,yPos-5);
+    ctx.lineTo(curX,yPos+5);
+ctx.stroke();
+}
+    curX+=22;
+    let nStr=String(is3DMode?currentItem.rows3d:currentItem.rows2d);
+    ctx.fillText(nStr,curX,yPos);
+    curX+=ctx.measureText(nStr).width+8;
+    ctx.lineWidth=2.5;
+ctx.beginPath();
+    ctx.moveTo(curX,yPos-5);
+    ctx.lineTo(curX+14,yPos-5);
+    ctx.moveTo(curX,yPos);
+    ctx.lineTo(curX+14,yPos);
+    ctx.moveTo(curX,yPos+5);
+    ctx.lineTo(curX+14,yPos+5);
+ctx.stroke();
+    curX+=24;
+    ctx.fillText("3",curX,yPos);
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=1.5;
+ctx.beginPath();
+    ctx.moveTo(curX-2,yPos-12);
+    ctx.lineTo(curX+14,yPos-12);
+    ctx.lineTo(curX+14,yPos-4);
+ctx.stroke();
+    ctx.font="bold 11px Arial";
+    ctx.fillText("1",curX-3,yPos-18);
+    ctx.fillText(nStr,curX+16,yPos-14);
+    curX+=ctx.measureText(nStr).width+26;
+    ctx.font="bold 22px Arial";
+    ctx.lineWidth=2.5;
+ctx.beginPath();
+    ctx.moveTo(curX,yPos-3);
+    ctx.lineTo(curX+12,yPos-3);
+    ctx.moveTo(curX,yPos+3);
+    ctx.lineTo(curX+12,yPos+3);
+ctx.stroke();
+    curX+=22;
+    let fullStr=is3DMode?currentItem.right:currentItem.left;
+    let parts=fullStr.split('≡');
+    let finalRes=parts[1]?parts[1].trim():"";
+    ctx.fillText(finalRes,curX,yPos);
+ctx.restore();
+}
+
+function project(x,y,z,cx,cy){
+    let cosY=Math.cos(angleY),sinY=Math.sin(angleY);
+    let cosX=Math.cos(angleX),sinX=Math.sin(angleX);
+    let x1=x * cosY - z * sinY;let z1=x * sinY + z * cosY;
+    let y2=y * cosX - z1 * sinX;let z2=y * sinX + z1 * cosX;
+    let baseSize = 65 * scale;
+    return {
+        x: cx + x1 * baseSize + offsetX,y: cy + y2 * baseSize + offsetY,
+        r: baseSize * 0.42,depth: z2
+    };
+}
+
+function generateSpheres() {
+    let list=[];if(selectedId===null)return list;const currentItem=itemsData[selectedId-1];if(!currentItem)return list;
+    let dist=0.84;if(!is3DMode) {
+        let limitRows=currentItem.rows2d;for(let row=1;row<=limitRows;row++) {
+            let currentCount=limitRows-row+1;let y=(row-1)*dist*Math.sqrt(3)/2;let startX=-(currentCount-1)*dist/2;for(let col=0;col<currentCount;col++) {
+                let x=startX+col*dist;let isMain=(row===limitRows);list.push({x:x,y:-y+(limitRows*dist*0.25),z:0,isMain:isMain});
+            }
+        }
+    } else {
+        let limitLayers = currentItem.rows3d;let h_row = dist * Math.sqrt(3) / 2;let h_layer = dist * Math.sqrt(6) / 3;
+        let totalHeight = (limitLayers - 1) * h_layer;let halfHeight = totalHeight / 2;
+        for (let layer = 1; layer <= limitLayers; layer++) {
+            let y = (layer - 1) * h_layer;let localCentroidZ = -(layer - 1) * h_row / 3;
+            for (let row = 1; row <= layer; row++) {
+                let currentRowCount = layer - row + 1;let z = -(row - 1) * h_row;let startX = -(currentRowCount - 1) * dist / 2;
+                for (let col = 0; col < currentRowCount; col++) {
+                    let x = startX + col * dist;let isMain = (layer === 1);
+                    list.push({x: x,y: y - halfHeight,z: z - localCentroidZ,isMain: isMain});
+                }
+            }
+        }
+    }
+    return list;
+}
+
+function drawSphere(ctx,sx,sy,radius,isMain){
+    if(radius<=0)return;ctx.save();let grad=ctx.createRadialGradient(sx-radius*0.3,sy-radius*0.3,radius*0.1,sx,sy,radius);
+    if(isMain){grad.addColorStop(0,'#e0f2fe');grad.addColorStop(0.2,'#38bdf8');grad.addColorStop(0.8,'#0369a1');grad.addColorStop(1,'#0c4a6e');
+    }else{grad.addColorStop(0,'#ff9999');grad.addColorStop(0.2,'#ff0000');grad.addColorStop(0.8,'#990000');grad.addColorStop(1,'#4a0000');}
+    ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();ctx.restore();
+}
+
+function drawPlacards(){
+    if(selectedId===null)return;const currentItem=itemsData[selectedId-1];if(!currentItem)return;
+    
+    // Разделяем текст на две отдельные строки для двух рядов
+    let line1 = is3DMode ? "Трёхмерная триада" : "Малая триада";
+    let line2 = is3DMode ? "(основание 4)" : "(основание 3)";
+    
+    ctx.font = "bold 14px sans-serif"; 
+    let rectH = 46; let x1 = 15; let y1 = 15;
+    
+    ctx.save();
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    let wMode = (canvas.width / 2) - 15;
+    ctx.roundRect(x1, y1, wMode, rectH, 6);
+    ctx.fill();
+    
+    // Выводим строки друг под другом с выравниванием
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(line1, x1 + 15, y1 + 14);
+    ctx.fillText(line2, x1 + 15, y1 + 32);
+    ctx.restore();
+    
+    // Правая плашка с формулой (пока остаётся старой, её поправим следующим шагом)
+    let formulaStr=is3DMode?currentItem.f3d:currentItem.f2d;let size=36;
+    let x2 = (canvas.width / 2) + 10;
+    let wForm = (canvas.width / 2) - 25;
+    let y2 = 15;
+    ctx.save();ctx.fillStyle='#2563eb';ctx.beginPath();ctx.roundRect(x2,y2,wForm,rectH,6);ctx.fill();
+    drawVectorText(formulaStr,x2+20,y2+rectH-8,size);ctx.restore();
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);if(selectedId===null)return;let cx=canvas.width/2;let cy=canvas.height/2;let spheres=generateSpheres();let projected=spheres.map(p=>{return {proj:project(p.x,p.y,p.z,cx,cy),raw:p};});projected.sort((a,b)=>b.proj.depth-a.proj.depth);projected.forEach(item=>{drawSphere(ctx,item.proj.x,item.proj.y,item.proj.r,item.raw.isMain);});drawPlacards();}initTable();setTimeout(()=>{resizeCanvas();},50);
+</script>
+</body>
+</html>

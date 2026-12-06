@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 0 10px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 15px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; height: 36px; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { width: 420px; min-width: 420px; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 0.9; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1.1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 14px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#dynamic-panel-title { font-size: 17px; letter-spacing: 0.3px; white-space: nowrap; gap: 10px; padding: 0 8px !important; }
+#dynamic-panel-title .dim { font-size: 12px; font-weight: bold; color: #475569; white-space: nowrap; }
+#right-panel.hide-title .panel-title { display: none !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; }
+tr { cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #0056b3 !important; color: #ffffff !important; font-weight: bold !important; border: 2px solid #0056b3 !important; }
+td { width: 33.33%; padding: 6px 2px; text-align: center; font-size: 14px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.15s ease; position: relative; }
+#multiplication-table td {
+  background: #ffffff;
+  border: 2px solid #0056b3;
+  padding: 6px 6px;
+  color: #0056b3;
+  cursor: pointer;
+  border-radius: 6px;
+  box-shadow: 0 3px 6px rgba(0, 86, 179, 0.15);
+}
+#multiplication-table td:hover { background: #e6f0fa; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 86, 179, 0.25); }
+#multiplication-table td.selected-cell { background: #0056b3 !important; color: #ffffff !important; border-color: #0056b3 !important; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+  <button id="harmonic-btn" class="nav-btn" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 14px; padding: 0; z-index: 10;">Гармоническая с/у</button>
+  <button id="triad-btn" class="nav-btn active" onclick="switchSystem('TRIADIC')" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 12px; padding: 0; z-index: 10;">Триадные структуры</button>
+  <div style="width: 150px; flex-shrink: 0;"></div>
+  <button id="triad-calc-btn" class="nav-btn">Триадная с/у</button>
+  <button class="nav-btn">Ровная с\у</button>
+  <button class="nav-btn">Пирамидальная с\у</button>
+  <button class="nav-btn">Призменная с\у</button>
+  <button class="nav-btn">Пядивая система</button>
+  <button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru/id9349572" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор программы</a>
+</header>
+
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%; font-size: 16px; font-weight: bold; align-items: center; justify-content: center;">Триадные системы</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content"></div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title"></div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← На главную Круголета</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(239, 68, 68, 0.55); color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 0.85;">Остановить</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+let currentSystem = "TRIADIC";
+
+const triadicData = [
+  { id: 1, text: "|3|² ≡ 3",  dimension: 2, pointsCount: 3,  label: "Двухмерная структура (НА)" },
+  { id: 2, text: "|3|³ ≡ 4",  dimension: 3, pointsCount: 4,  label: "Трёхмерная структура (ЖДЫ)" },
+  { id: 3, text: "|3|⁴ ≡ 5",  dimension: 4, pointsCount: 5,  label: "Временная структура (Ю)" },
+  { id: 4, text: "|3|⁵ ≡ 9",  dimension: 5, pointsCount: 9,  label: "Пятимерная структура (Проекция)" },
+  { id: 5, text: "|3|⁶ ≡ 16", dimension: 6, pointsCount: 16, label: "Шестимерная структура (Сетка)" },
+  { id: 6, text: "|3|⁷ ≡ 28", dimension: 7, pointsCount: 28, label: "Семимерная структура (Сеть)" },
+  { id: 7, text: "|3|⁸ ≡ 48", dimension: 8, pointsCount: 48, label: "Восьмимерная структура (Рёберное сращение)" },
+  { id: 8, text: "|3|⁹ ≡ 80", dimension: 9, pointsCount: 80, label: "Девятимерная структура (Фрактал)" },
+  { id: 9,  text: "|3|¹⁰ ≡ 128", dimension: 10, pointsCount: 128, label: "Десятимерная структура (Сеть)" },
+  { id: 10, text: "|3|¹¹ ≡ 192", dimension: 11, pointsCount: 192, label: "Одиннадцатимерная структура (Сеть)" },
+  { id: 11, text: "|3|¹² ≡ 256", dimension: 12, pointsCount: 256, label: "Двенадцатимерная структура (Сеть)" }
+];
+
+let selectedId = null;
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.32, angleY = -0.55;
+let isAnimating = false;
+
+function switchSystem(type) {
+  currentSystem = type;
+  document.getElementById('harmonic-btn').classList.toggle('active', type === 'HARMONIC');
+  document.getElementById('triad-btn').classList.toggle('active', type === 'TRIADIC');
+  const panelTitle = document.getElementById('dynamic-panel-title');
+  panelTitle.textContent = type === 'HARMONIC' ? "Гармоническая система умножения" : "Триадные системы ";
+  closeTimeSystem(); initTable(); selectItem(1);
+}
+
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    btn.style.background = isAnimating ? 'rgba(239, 68, 68, 0.55)' : 'rgba(37, 99, 235, 0.55)';
+    btn.textContent = isAnimating ? 'Остановить' : 'Движение';
+  }
+}
+
+function initTable(){
+  const tbody = document.getElementById('table-body'); 
+  tbody.innerHTML = '';
+  const data = triadicData;
+  const rowCount = data.length;
+
+  data.forEach(item => {
+    const tr = document.createElement('tr'); 
+    tr.setAttribute('data-id', item.id); 
+    tr.style.height = `${100 / rowCount}%`;
+    
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '3');
+    td.style.width = '100%';
+    td.style.textAlign = 'center';
+    td.className = 'td-mono-cell';
+    
+    const span = document.createElement('span');
+    span.className = 'cell-text';
+    span.innerHTML = `<b>${item.text}</b> — ${item.label}`;
+    
+    td.appendChild(span);
+    tr.appendChild(td);
+    
+    tr.addEventListener('click', () => { 
+      selectItem(item.id); 
+    });
+    
+    tbody.appendChild(tr);
+  });
+}
+
+const DIM_WORDS = { 2: 'вторая', 3: 'третья', 4: 'четвёртая', 5: 'пятая', 6: 'шестая', 7: 'седьмая', 8: 'восьмая', 9: 'девятая', 10: 'десятая', 11: 'одиннадцатая', 12: 'двенадцатая' };
+let lastFormula = "";
+function selectItem(id){
+  selectedId = id; 
+  
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if(row) {
+    const td = row.querySelector('td');
+    if(td) td.classList.add('selected-cell');
+  }
+
+  const data = triadicData;
+  const currentItem = data.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+
+  if(currentItem){
+    titlePanel.innerHTML = `<span>${currentItem.text}</span><span class="dim">${DIM_WORDS[currentItem.dimension] || (currentItem.dimension + '-я')} мерность · ${currentItem.pointsCount} опорных точек</span>`;
+
+    if(id === 1){
+      rulesPanel.innerHTML = `
+        <p><b>Двухмерная структура (Мерность пространства НА) — |3|² ≡ 3</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Структура, в основании которой лежит число три, имеет три опорные точки в двухмерном пространстве и является равносторонним треугольником.</p>
+        <p>Плоскостная модель служит базовой неделимой матрицей распределения векторов и первокирпичиком для построения всех последующих многомерных триадных образов.</p>`;
+    } else if(id === 2){
+      rulesPanel.innerHTML = `
+        <p><b>Трёхмерная структура (Мерность пространства ЖДЫ) — |3|³ ≡ 4</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения трехмерной получившейся пространственной структуры необходимо спроецировать двухмерную структуру (треугольник) по всем ее сторонам сразу.</p>
+        <p>Каждая из three вершин базового треугольника проецируется во внешнее пространство, образуя объемную форму — правильный тетраэдр (треугольную пирамиду), имеющую 4 опорные точки.</p>`;
+    } else if(id === 3){
+      rulesPanel.innerHTML = `
+        <p><b>Четырёхмерная структура (Объемно-временная мерность Ю) — |3|⁴ ≡ 5</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Чтобы получить четырехмерную структуру, необходимо заставить трехмерную объемную форму вращаться во времени, т.е. осуществить ее проекцию по вектору времени.</p>
+        <p>В результате этого движения образуется двойная треугольная пирамида (объемно-временная бипирамида). Получившаяся фигура имеет строго пять опорных точек ограничения.</p>`;
+    } else if(id === 4){
+      rulesPanel.innerHTML = `
+        <p><b>Пятимерная структура (Пространственная проекция) — |3|⁵ ≡ 9</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение пятимерной структуры осуществляется через пространственную проекцию четырехмерного образа (для удобства восприятия углы на исходных чертежах обозначаются цифрами).</p>
+        <p>Конструкция формируется путем смещения объемно-временных бипирамид, при котором точка №1 становится связующей осью (центральным узлом пересечения) для обеих проекций.</p>
+        <p>Пространственный образ визуализируется как два последовательно соединенных ромбоэдра с общим центром, дающие в сумме 9 опорных точек.</p>`;
+    } else if(id === 5){
+      rulesPanel.innerHTML = `
+        <p><b>Шестимерная структура (Пространственная сетка) — |3|⁶ ≡ 16</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение структур в следующих по мерности пространствах достигается путем проекции структур предыдущих мерностей через общие точки.</p>
+        <p>Шестимерная структура формируется как монолитная фрактальная сеть из двух объединенных пятимерных образов. Согласно закону объемно-временного сложения, они входят в жесткое зацепление друг с другом строго через две общие точки.</p>
+        <p>Итоговое количество опорных точек рассчитывается по каноничной формуле:<br><b>|3|⁶ ≡ |3|⁵ ⊥ |3|⁵ - 2(общие точки) ≡ 16</b></p>`;
+    } else if(id === 6){
+      rulesPanel.innerHTML = `
+        <p><b>Семимерная структура (Фрактальная триадная сеть) — |3|⁷ ≡ 28</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения семимерной структуры необходимо к шестимерной «прицепить» точно такую же шестимерную структуру так, чтобы между ними были четыре общие точки.</p>
+        <p>За счет глубокого взаимопроникновения и жесткого сцепления блоков, 4 вершины их средних поясов сливаются. Конструкция замыкается в единый кристалл, давая 28 уникальных опорных точек ограничения:<br><b>|3|⁷ ≡ |3|⁶ ⊥ |3|⁶ ≡ 16 + 16 - 4(общие точки) ≡ 28</b></p>`;
+    } else if(id === 7){
+      rulesPanel.innerHTML = `
+        <p><b>Восьмимерная структура (Рёберное сращение) — |3|⁸ ≡ 48</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения восьмимерной структуры необходимо сцепить две семимерные так, чтобы между ними срослись 8 общих точек. По логике роста зацепление уже не «по грани», а по рёберной оболочке получившихся фигур.</p>
+        <p>Общие точки удваиваются с каждой мерностью. Это рёберное сращение двух сетей дает:<br><b>|3|⁸ ≡ |3|⁷ ⊥ |3|⁷ ≡ 28 + 28 - 8(общие точки) ≡ 48</b></p>`;
+    } else if(id === 8){
+      rulesPanel.innerHTML = `
+        <p><b>Девятимерная структура (Фрактальная сеть) — |3|⁹ ≡ 80</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения девятимерной структуры две восьмимерные сращиваются по 16 общим точкам — ложе зацепления охватывает уже целый пояс рёбер.</p>
+        <p>Рост идёт по тому же канону удвоения общих точек:<br><b>|3|⁹ ≡ |3|⁸ ⊥ |3|⁸ ≡ 48 + 48 - 16(общие точки) ≡ 80</b></p>`;
+    } else if (id >= 9) {
+      const prev = triadicData.find(x => x.id === id - 1);
+      const shared = prev ? (prev.pointsCount * 2 - currentItem.pointsCount) : 0;
+      const prevWord = prev ? (DIM_WORDS[prev.dimension] || (prev.dimension + '-я')) : '';
+      rulesPanel.innerHTML = `
+        <p><b>${currentItem.label} — ${currentItem.text}</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Структура собирается из двух ${prevWord}мерных: они срастаются через ${shared} общих точек. По канону триадного срастания число общих точек на каждом шаге удваивается: 2 → 4 → 8 → 16 → 32 → 64 → 128.</p>
+        <p>Расчёт:<br><b>${currentItem.text} ≡ ${prev.pointsCount} + ${prev.pointsCount} − ${shared}(общие точки) ≡ ${currentItem.pointsCount}</b></p>`;
+    }
+  }
+
+  resetView(); 
+  draw();
+}
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none'; document.getElementById('rules-panel').style.display = 'none'; 
+  document.getElementById('harmonic-btn').classList.remove('active'); document.getElementById('triad-btn').classList.remove('active'); 
+  document.getElementById('time-btn').classList.add('active'); document.getElementById('renderCanvas').style.display = 'none'; 
+  document.getElementById('time-frame').style.display = 'block'; document.getElementById('back-to-main-btn').style.display = 'block'; 
+  document.getElementById('anim-toggle-btn').style.display = 'none'; 
+  document.getElementById('time-frame').src = "https://krugolet-online.ru"; document.getElementById('right-panel').classList.add('hide-title');
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "none";
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex'; document.getElementById('rules-panel').style.display = 'flex'; 
+  document.getElementById('time-btn').classList.remove('active'); document.getElementById(currentSystem === 'HARMONIC' ? 'harmonic-btn' : 'triad-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'block'; document.getElementById('time-frame').style.display = 'none'; 
+  document.getElementById('back-to-main-btn').style.display = 'none'; document.getElementById('anim-toggle-btn').style.display = 'block'; document.getElementById('time-frame').src = ""; 
+  document.getElementById('right-panel').classList.remove('hide-title');
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "block";
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){ if(canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; 
+canvas.height = canvas.parentElement.clientHeight; draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => {
+  if (selectedId !== null) {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  }});
+
+canvas.addEventListener('mousemove', (e) => {
+  const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+  if (isDragging) {
+    if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+    else { angleY += deltaX * 0.01; angleX += deltaY * 0.01; }
+    previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+  }
+});
+
+window.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault(); scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if(scale < 0.4) scale = 0.4; if(scale > 2.5) scale = 2.5; draw();
+}, { passive: false });
+
+function resetView() { scale = 1.0; offsetX = 0; offsetY = 0; angleX = 0.32; angleY = -0.55; }
+
+// Рекурсивный генератор N-мерной триадной структуры:
+// каждая следующая мерность = две предыдущие, сросшиеся через K общих точек (K удваивается)
+const beltSizeRef = [0, 0, 2, 3, 1, 2, 4, 8, 16, 32, 64, 128];
+function genTriadRec(d) {
+  const cache = [];
+  function rec(dd) {
+    if (cache[dd]) return cache[dd];
+    if (dd === 2) {
+      const r = 1.0;
+      const pts = [
+        { x: -r, y: 0, z: 0 },
+        { x:  r, y: 0, z: 0 },
+        { x: 0, y: r * Math.sqrt(3), z: 0 }
+      ];
+      const lines = [
+        { p1: 0, p2: 1, color: "red" },
+        { p1: 1, p2: 2, color: "red" },
+        { p1: 2, p2: 0, color: "blue" }
+      ];
+      const K = beltSizeRef[2];
+      const belt = [];
+      for (let i = pts.length - K; i < pts.length; i++) belt.push(i);
+      cache[dd] = { pts, lines, belt };
+      return cache[dd];
+    }
+    const A = rec(dd - 1);
+    const K = beltSizeRef[dd - 1];          // общих точек при срастании двух (dd-1)
+    const Ab = A.pts;
+    // Срастание двух копий:
+    //  - если родитель плоский, выйти из плоскости можно только сворачиванием (как тетраэдр из треугольника);
+    //  - если родитель объёмный, вторая копия — ЗЕРКАЛЬНАЯ, как на чертежах книги.
+    const nA = Ab.length;
+    const bIndexMap = new Array(nA);
+    A.belt.forEach(i2 => bIndexMap[i2] = i2);
+    const beltPts = A.belt.map(i2 => Ab[i2]);
+    const numB = beltPts.length;
+    const othersIdx = [];
+    for (let i2 = 0; i2 < nA; i2++) if (A.belt.indexOf(i2) < 0) othersIdx.push(i2);
+
+    // центроиды и оценка «плоскости» родителя
+    let cAx = 0, cAy = 0, cAz = 0;
+    for (let i2 = 0; i2 < nA; i2++) { cAx += Ab[i2].x; cAy += Ab[i2].y; cAz += Ab[i2].z; }
+    cAx /= nA; cAy /= nA; cAz /= nA;
+    let nx = 0, ny = 0, nz = 0, r2max = 1e-9;
+    for (let i2 = 0; i2 < nA; i2++) {
+      const a = Ab[i2], b = Ab[(i2 + 1) % nA];
+      const ax = a.x - cAx, ay = a.y - cAy, az = a.z - cAz;
+      const bx = b.x - cAx, by = b.y - cAy, bz = b.z - cAz;
+      nx += ay * bz - az * by; ny += az * bx - ax * bz; nz += ax * by - ay * bx;
+      const rr = ax * ax + ay * ay + az * az;
+      if (rr > r2max) r2max = rr;
+    }
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    const size = Math.sqrt(r2max);
+    const flatParent = nl < 1e-4 * nA * size * size;
+
+    let cBx = 0, cBy = 0, cBz = 0;
+    A.belt.forEach(i2 => { cBx += Ab[i2].x; cBy += Ab[i2].y; cBz += Ab[i2].z; });
+    cBx /= K; cBy /= K; cBz /= K;
+
+    let bPoints = [], bCount = 0;
+    const addPoint = (i2, x, y, z) => { bIndexMap[i2] = nA + bCount; bPoints.push({ x, y, z }); bCount++; };
+
+    if (flatParent) {
+      // выводим копию из плоскости: поворот на 90° вокруг оси срастания
+      const p0 = beltPts[0];
+      const p1 = numB > 1 ? beltPts[1] : { x: p0.x + 1, y: p0.y, z: p0.z };
+      let axx = p1.x - p0.x, axy = p1.y - p0.y, axz = p1.z - p0.z;
+      const axl = Math.sqrt(axx * axx + axy * axy + axz * axz) || 1;
+      axx /= axl; axy /= axl; axz /= axl;
+      const ca = Math.cos(Math.PI / 2), sa = Math.sin(Math.PI / 2);
+      othersIdx.forEach(i2 => {
+        const p = Ab[i2];
+        const vx = p.x - p0.x, vy = p.y - p0.y, vz = p.z - p0.z;
+        const vd = vx * axx + vy * axy + vz * axz;
+        const crx = axy * vz - axz * vy, cry = axz * vx - axx * vz, crz = axx * vy - axy * vx;
+        addPoint(i2,
+          p0.x + vx * ca + crx * sa + axx * vd * (1 - ca),
+          p0.y + vy * ca + cry * sa + axy * vd * (1 - ca),
+          p0.z + vz * ca + crz * sa + axz * vd * (1 - ca));
+      });
+    } else {
+      // зеркало: плоскость через пояс
+      let mx = 0, my = 0, mz = 0;
+      if (numB >= 3) {
+        const q0 = beltPts[0], q1 = beltPts[1], q2 = beltPts[2];
+        const ux = q1.x - q0.x, uy = q1.y - q0.y, uz = q1.z - q0.z;
+        const vx = q2.x - q0.x, vy = q2.y - q0.y, vz = q2.z - q0.z;
+        mx = uy * vz - uz * vy; my = uz * vx - ux * vz; mz = ux * vy - uy * vx;
+      } else {
+        let ccx = 0, ccy = 0, ccz = 0;
+        othersIdx.forEach(i2 => { ccx += Ab[i2].x; ccy += Ab[i2].y; ccz += Ab[i2].z; });
+        ccx /= othersIdx.length; ccy /= othersIdx.length; ccz /= othersIdx.length;
+        mx = ccx - cBx; my = ccy - cBy; mz = ccz - cBz;
+        if (numB === 2) {
+          let ux = beltPts[1].x - beltPts[0].x, uy = beltPts[1].y - beltPts[0].y, uz = beltPts[1].z - beltPts[0].z;
+          const ul = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1;
+          ux /= ul; uy /= ul; uz /= ul;
+          const d1 = mx * ux + my * uy + mz * uz;
+          mx -= d1 * ux; my -= d1 * uy; mz -= d1 * uz;
+        }
+      }
+      let ml = Math.sqrt(mx * mx + my * my + mz * mz);
+      if (ml < 1e-9) { mx = 0; my = 0; mz = 1; ml = 1; }
+      mx /= ml; my /= ml; mz /= ml;
+      othersIdx.forEach(i2 => {
+        const p = Ab[i2];
+        const d = (p.x - cBx) * mx + (p.y - cBy) * my + (p.z - cBz) * mz;
+        addPoint(i2, p.x - 2 * d * mx, p.y - 2 * d * my, p.z - 2 * d * mz);
+      });
+    }
+
+    const pts = Ab.concat(bPoints);
+    const lines = A.lines.map(l => ({ p1: l.p1, p2: l.p2, color: l.color }));
+    const colB = (dd % 2 === 0) ? "blue" : "red";
+    A.lines.forEach(l => {
+      const p1i = bIndexMap[l.p1], p2i = bIndexMap[l.p2];
+      if (p1i === undefined || p2i === undefined) return;
+      lines.push({ p1: p1i, p2: p2i, color: colB });
+    });
+    // пояс для следующего срастания — крайние beltSizeRef[dd] точек
+    const Nb = beltSizeRef[dd] || 0;
+    const belt = [];
+    for (let i = Math.max(0, pts.length - Nb); i < pts.length; i++) belt.push(i);
+    cache[dd] = { pts, lines, belt };
+    return cache[dd];
+  }
+  return rec(d);
+}
+
+function generateGeometry() {
+  const data = triadicData;
+  const item = data.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [] };
+  const points = [], lines = [], faces = [];
+
+  let r = 1.1;
+  let dx = r * Math.sqrt(3) / 2;
+  let dy = 2.6; 
+
+  if (selectedId === 1) {
+    points.push(
+      { x: -r,                  y: 0,     z: 0 },  // point 1 — слева
+      { x:  0,                  y: r * Math.sqrt(3), z: 0 },  // point 2 — сверху
+      { x:  r,                  y: 0,     z: 0 }    // point 3 — справа
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" },
+      { p1: 1, p2: 2, color: "red" },
+      { p1: 2, p2: 0, color: "red" }
+    );
+  } 
+  else if (selectedId === 2) {
+    points.push(
+      { x: -r,                  y: 0,                     z: 0 },  // point 1 — слева
+      { x:  0,                  y: r * Math.sqrt(3),      z: 0 },  // point 2 — сверху
+      { x:  r,                  y: 0,                     z: 0 },  // point 3 — справа
+      { x:  0,                  y: r * Math.sqrt(3) / 3,  z: -2 * r * Math.sqrt(2 / 3) }  // point 4 — от меня (вглубь)
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" }
+    );
+    // тетраэдр: основание + три боковые грани
+    faces.push(
+      { v: [0, 1, 2], color: "blue" },
+      { v: [0, 1, 3], color: "red" }, { v: [1, 2, 3], color: "red" }, { v: [2, 0, 3], color: "red" }
+    );
+  } 
+  else if (selectedId === 3) {
+    points.push(
+      { x: -r / Math.sqrt(3),     y: 0, z:  r },  // point 1 — левый низ основания (повёрнут: ушёл вглубь)
+      { x:  2 * r / Math.sqrt(3), y: 0, z:  0 },  // point 2 — правый низ основания
+      { x: -r / Math.sqrt(3),     y: 0, z: -r },  // point 3 — верх основания (бывш. «на меня» → от меня)
+      { x:  0,                    y: -2 * r * Math.sqrt(2 / 3), z: 0 },  // point 4 — низ (бывш. верх)
+      { x:  0,                    y:  2 * r * Math.sqrt(2 / 3), z: 0 }   // point 5 — верх (бывш. низ)
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" }
+    );
+    // две треугольные пирамиды с общим основанием (бипирамида): 6 граней
+    faces.push(
+      { v: [0, 1, 3], color: "red" }, { v: [1, 2, 3], color: "red" }, { v: [2, 0, 3], color: "blue" },
+      { v: [0, 1, 4], color: "red" }, { v: [1, 2, 4], color: "red" }, { v: [2, 0, 4], color: "blue" }
+    );
+  } 
+  else if (selectedId === 4) {
+    // |3|^5 = 9: две половины соприкасаются в общей точке 1,
+    // вторая половина — первая, ПОВЁРНУТАЯ на 180° (одна влево-вверх, другая вправо-вниз)
+    let a = r * 0.92;      // половина ШИРИНЫ ромба (по 018 половина вытянута вверх)
+    let h = r * 1.55;      // половина ВЫСОТЫ ромба
+    let d = r * 0.85;      // глубина внутренней точки
+    points.push(
+      { x: 0, y: 0, z: 0 },        // 0 — ОБЩАЯ ТОЧКА (1)
+      // левая половина
+      { x: -a, y:  h, z: 0 },      // 1 — верх
+      { x: -2 * a, y: 0, z: 0 },   // 2 — дальний угол
+      { x: -a, y: -h, z: 0 },      // 3 — низ
+      { x: -a, y: 0.26 * r, z: -d }, // 4 — внутренняя точка (смещена с диагонали)
+      // правая половина = левая, повёрнутая на 180° вокруг общей точки
+      { x:  a, y: -h, z: 0 },      // 5 — низ (был верх)
+      { x:  2 * a, y: 0, z: 0 },   // 6 — дальний угол
+      { x:  a, y:  h, z: 0 },      // 7 — верх (был низ)
+      { x:  a, y: -0.26 * r, z:  d } // 8 — внутренняя точка (повёрнута на 180°)
+    );
+    lines.push(
+      // левая половина: контур и диагональ — сплошные
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" },
+      { p1: 2, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" },
+      // лучи к внутренней точке — скрытые
+      { p1: 0, p2: 4, color: "red", hidden: true }, { p1: 1, p2: 4, color: "red", hidden: true },
+      { p1: 2, p2: 4, color: "red", hidden: true }, { p1: 3, p2: 4, color: "red", hidden: true },
+      // правая половина
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" },
+      { p1: 6, p2: 7, color: "blue" }, { p1: 7, p2: 0, color: "blue" },
+      { p1: 0, p2: 6, color: "blue" },
+      { p1: 0, p2: 8, color: "blue", hidden: true }, { p1: 5, p2: 8, color: "blue", hidden: true },
+      { p1: 6, p2: 8, color: "blue", hidden: true }, { p1: 7, p2: 8, color: "blue", hidden: true }
+    );
+    faces.push(
+      { v: [0, 1, 2], color: "red" }, { v: [0, 2, 3], color: "red" },
+      { v: [0, 1, 4], color: "red" }, { v: [1, 2, 4], color: "red" },
+      { v: [2, 3, 4], color: "red" }, { v: [3, 0, 4], color: "red" },
+      { v: [0, 5, 6], color: "blue" }, { v: [0, 6, 7], color: "blue" },
+      { v: [0, 5, 8], color: "blue" }, { v: [5, 6, 8], color: "blue" },
+      { v: [6, 7, 8], color: "blue" }, { v: [7, 0, 8], color: "blue" }
+    );
+  }
+  else if (selectedId === 5) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    points.push(
+      { x: 0,          y: 0,     z: 0 },                // point 1 (index 0) — общий центр нижнего яруса
+      { x: -2 * r,     y: 0,     z: 0 },                // point 2 (index 1)
+      { x: -r,         y: 0,     z: -r * Math.sqrt(3) },// point 3 (index 2)
+      { x: -r,         y:  h,    z: -r * Math.sqrt(3) / 3 }, // point 4 (index 3) — верх левой (общая)
+      { x: -r,         y: -h,    z: -r * Math.sqrt(3) / 3 }, // point 5 (index 4) — низ левой
+      { x:  2 * r,     y: 0,     z: 0 },                // point 6 (index 5)
+      { x:  r,         y: 0,     z: -r * Math.sqrt(3) },// point 7 (index 6) — правой основание (от меня)
+      { x:  r,         y:  h,    z: -r * Math.sqrt(3) / 3 }, // point 8 (index 7) — верх правой (общая, от меня)
+      { x:  r,         y: -h,    z: -r * Math.sqrt(3) / 3 }, // point 9 (index 8) — низ правой (от меня)
+      { x: 0,          y: 2 * h, z: 0 },                // point 10 (index 9) — центр верхнего яруса
+      { x: -2 * r,     y: 2 * h, z: 0 },                // point 11 (index 10)
+      { x: -r,         y: 2 * h, z: -r * Math.sqrt(3) },// point 12 (index 11)
+      { x: -r,         y: 3 * h, z: -r * Math.sqrt(3) / 3 }, // point 13 (index 12) — верх левый верхний
+      { x:  2 * r,     y: 2 * h, z: 0 },                // point 14 (index 13)
+      { x:  r,         y: 2 * h, z: -r * Math.sqrt(3) },// point 15 (index 14) — правой верхний основание (от меня)
+      { x:  r,         y: 3 * h, z: -r * Math.sqrt(3) / 3 }  // point 16 (index 15) — верх правый верхний (от меня)
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" }, { p1: 6, p2: 0, color: "blue" },
+      { p1: 0, p2: 7, color: "blue" }, { p1: 5, p2: 7, color: "blue" }, { p1: 6, p2: 7, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" },
+      { p1: 9, p2: 10, color: "blue" }, { p1: 10, p2: 11, color: "blue" }, { p1: 11, p2: 9, color: "blue" },
+      { p1: 9, p2: 3, color: "blue" }, { p1: 10, p2: 3, color: "blue" }, { p1: 11, p2: 3, color: "blue" },
+      { p1: 9, p2: 12, color: "blue" }, { p1: 10, p2: 12, color: "blue" }, { p1: 11, p2: 12, color: "blue" },
+      { p1: 9, p2: 13, color: "red" }, { p1: 13, p2: 14, color: "red" }, { p1: 14, p2: 9, color: "red" },
+      { p1: 9, p2: 7, color: "red" }, { p1: 13, p2: 7, color: "red" }, { p1: 14, p2: 7, color: "red" },
+      { p1: 9, p2: 15, color: "red" }, { p1: 13, p2: 15, color: "red" }, { p1: 14, p2: 15, color: "red" }
+    );
+  }
+    else if (selectedId === 6) {
+    // ВАРИАНТ 082: ближняя фигура (0..15) + ДАЛЬНЯЯ (16..31) — ЗЕРКАЛЬНАЯ копия ближней,
+    // того же размера, стоит прямо за ней (глубже по z). Все точки пронумерованы.
+    let h = 2 * r * Math.sqrt(2 / 3);
+    const near = [
+      { x: 0, y: 0, z: 0 }, { x: -2*r, y: 0, z: 0 }, { x: -r, y: 0, z: -r*Math.sqrt(3) },
+      { x: -r, y: h, z: -r*Math.sqrt(3)/3 }, { x: -r, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 2*r, y: 0, z: 0 }, { x: r, y: 0, z: -r*Math.sqrt(3) }, { x: r, y: h, z: -r*Math.sqrt(3)/3 }, { x: r, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 0, y: 2*h, z: 0 }, { x: -2*r, y: 2*h, z: 0 }, { x: -r, y: 2*h, z: -r*Math.sqrt(3) },
+      { x: -r, y: 3*h, z: -r*Math.sqrt(3)/3 }, { x: 2*r, y: 2*h, z: 0 }, { x: r, y: 2*h, z: -r*Math.sqrt(3) }, { x: r, y: 3*h, z: -r*Math.sqrt(3)/3 }
+    ];
+    const far = near.map(p => ({ x: p.x, y: p.y, z: -p.z - 2 * r * Math.sqrt(3) }));
+    near.forEach(p => points.push(p));
+    far.forEach(p => points.push(p));
+    const blockLines = (o) => {
+      lines.push(
+        {p1:o+0,p2:o+1,color:"red"},{p1:o+1,p2:o+2,color:"red"},{p1:o+2,p2:o+0,color:"red"},
+        {p1:o+0,p2:o+3,color:"red"},{p1:o+1,p2:o+3,color:"red"},{p1:o+2,p2:o+3,color:"red"},
+        {p1:o+0,p2:o+4,color:"red"},{p1:o+1,p2:o+4,color:"red"},{p1:o+2,p2:o+4,color:"red"},
+        {p1:o+0,p2:o+5,color:"blue"},{p1:o+5,p2:o+6,color:"blue"},{p1:o+6,p2:o+0,color:"blue"},
+        {p1:o+0,p2:o+7,color:"blue"},{p1:o+5,p2:o+7,color:"blue"},{p1:o+6,p2:o+7,color:"blue"},
+        {p1:o+0,p2:o+8,color:"blue"},{p1:o+5,p2:o+8,color:"blue"},{p1:o+6,p2:o+8,color:"blue"},
+        {p1:o+9,p2:o+10,color:"blue"},{p1:o+10,p2:o+11,color:"blue"},{p1:o+11,p2:o+9,color:"blue"},
+        {p1:o+9,p2:o+3,color:"blue"},{p1:o+10,p2:o+3,color:"blue"},{p1:o+11,p2:o+3,color:"blue"},
+        {p1:o+9,p2:o+12,color:"blue"},{p1:o+10,p2:o+12,color:"blue"},{p1:o+11,p2:o+12,color:"blue"},
+        {p1:o+9,p2:o+13,color:"red"},{p1:o+13,p2:o+14,color:"red"},{p1:o+14,p2:o+9,color:"red"},
+        {p1:o+9,p2:o+7,color:"red"},{p1:o+13,p2:o+7,color:"red"},{p1:o+14,p2:o+7,color:"red"},
+        {p1:o+9,p2:o+15,color:"red"},{p1:o+13,p2:o+15,color:"red"},{p1:o+14,p2:o+15,color:"red"}
+      );
+    };
+    blockLines(0);
+    blockLines(16);
+  }
+  else if (selectedId >= 7) {
+    // Примеры с 7-го и дальше: фигура строится рекурсивно по канону триадного срастания
+    const g = genTriadRec(item.dimension);
+    g.pts.forEach(p => points.push({ x: p.x, y: p.y, z: p.z }));
+    g.lines.forEach(l => lines.push({ p1: l.p1, p2: l.p2, color: l.color }));
+  }
+  return { points, lines, faces };
+}
+
+function drawVectorPlate() {
+  // Плашка формулы больше не рисуется: формула прописана в правилах.
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Горизонтальная пунктирная линия — ровно по середине поля (для всех примеров)
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+
+  // Вертикальная пунктирная линия — ровно по центру поля (для всех примеров)
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const geo = generateGeometry(); if (!geo.points.length) { drawVectorPlate(); return; }
+
+  // 1) Центр фигуры в 3D-координатах — центроид (среднее всех точек)
+  let cx3 = 0, cy3 = 0, cz3 = 0;
+  geo.points.forEach(p => { cx3 += p.x; cy3 += p.y; cz3 += p.z; });
+  cx3 /= geo.points.length; cy3 /= geo.points.length; cz3 /= geo.points.length;
+
+  // 2) Сдвигаем все точки так, чтобы центр фигуры был в начале координат
+  let centered = geo.points.map(p => ({ x: p.x - cx3, y: p.y - cy3, z: p.z - cz3 }));
+
+  // 3) Вращение вокруг центра + проекция строго в центр канваса
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+  // Масштаб по габаритам фигуры ДО вращения (стабилен при любом угле)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let sizeX = maxX - minX, sizeY = maxY - minY, sizeZ = maxZ - minZ;
+  let size = Math.max(sizeX, sizeY, sizeZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.7) / size, (canvas.height * 0.7) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+
+  let projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - (-p.z) * sinY;
+    let z1 = p.x * sinY + (-p.z) * cosY;
+    let y2 = (-p.y) * cosX - z1 * sinX;
+    let z2 = (-p.y) * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });
+
+  // 4) Рисуем линии (сортировка по глубине для корректного перекрытия)
+  let lineEntries = geo.lines.map(line => {
+    const pt1 = safeGetPoint(projectedPoints, line.p1); const pt2 = safeGetPoint(projectedPoints, line.p2);
+    if (!pt1 || !pt2) return null;
+    return { line, pt1, pt2, depth: Math.min(pt1.depth, pt2.depth) };
+  }).filter(Boolean);
+  // Штриховые (скрытые) линии рисуем последними, поверх сплошных:
+  // иначе совпадающая с диагональю штриховая линия закрывается сплошной и пропадает.
+  const isHiddenLine = e => e.line.hidden === true;
+  lineEntries.sort((a, b) => {
+    const ha = isHiddenLine(a) ? 1 : 0, hb = isHiddenLine(b) ? 1 : 0;
+    if (ha !== hb) return ha - hb;
+    return a.depth - b.depth;
+  });
+
+  if (geo.faces && geo.faces.length) {
+    // Книжный способ: грань, смотрящая на зрителя, рисуется сплошной и перекрывает дальние.
+    // Дальние (обратные) грани идут пунктиром и оказываются скрыты там, где их закрывают ближние.
+    const items = geo.faces.map(f => {
+      const ps = f.v.map(k => projectedPoints[k]);
+      if (ps.length < 3 || ps.some(x => !x)) return null;
+      const s = (ps[1].x - ps[0].x) * (ps[2].y - ps[0].y) - (ps[2].x - ps[0].x) * (ps[1].y - ps[0].y);
+      const depth = (ps[0].depth + ps[1].depth + ps[2].depth) / 3;
+      return { f, ps, s, depth, front: s < 0 };
+    }).filter(Boolean);
+
+    // грани только заливаем: рёбра рисует отдельный проход ниже,
+    // иначе сплошная обводка грани перекрывает пунктир скрытых рёбер
+    const drawFace = (it, fill) => {
+      ctx.beginPath();
+      ctx.moveTo(it.ps[0].x, it.ps[0].y);
+      for (let k = 1; k < it.ps.length; k++) ctx.lineTo(it.ps[k].x, it.ps[k].y);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+
+    // заливаем грани от дальней к ближней: ближняя перекрывает дальнюю
+    const ordered = items.slice().sort((a, b) => a.depth - b.depth);
+    ordered.forEach(it => drawFace(it, "#f1f5f9"));
+
+    // Скрытые рёбра: пунктиром идёт ребро целиком, если хотя бы один его конец
+    // уходит за передние грани (скрытая вершина). Так на чертежах дают скрытую грань.
+    const frontTris = items.map(it => ({ a: it.ps[0], b: it.ps[1], c: it.ps[2], depth: it.depth }));
+    const inTri = (px, py, a, b, c) => {
+      const d1 = (px - b.x) * (a.y - b.y) - (a.x - b.x) * (py - b.y);
+      const d2 = (px - c.x) * (b.y - c.y) - (b.x - c.x) * (py - c.y);
+      const d3 = (px - a.x) * (c.y - a.y) - (c.x - a.x) * (py - a.y);
+      const neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(neg && pos);
+    };
+    const pointHidden = (pt, eps) => {
+      for (const tri of frontTris) {
+        if (pt.depth > tri.depth + (eps || 1e-6) && inTri(pt.x, pt.y, tri.a, tri.b, tri.c)) return true;
+      }
+      return false;
+    };
+    // самая дальняя вершина: все рёбра, сходящиеся в ней, — скрытые (пунктир)
+    // Ребро рисуется по участкам. Участок скрыт, если он лежит ВНУТРИ проекции
+    // передней грани и глубже её поверхности (глубина интерполируется по грани).
+    const SEGMENTS = 24;
+    const triDepthAt = (tri, px, py) => {
+      const a = tri.a, b = tri.b, c = tri.c;
+      const d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+      if (Math.abs(d) < 1e-9) return null;
+      const w1 = ((b.y - c.y) * (px - c.x) + (c.x - b.x) * (py - c.y)) / d;
+      const w2 = ((c.y - a.y) * (px - c.x) + (a.x - c.x) * (py - c.y)) / d;
+      const w3 = 1 - w1 - w2;
+      if (w1 < -0.001 || w2 < -0.001 || w3 < -0.001) return null;   // вне треугольника
+      return w1 * a.depth + w2 * b.depth + w3 * c.depth;
+    };
+    // Ребро рисуется целыми прогонами: одинаковые по видимости участки склеиваются,
+    // иначе штриховка начинается заново на каждом микро-отрезке и слипается в сплошную линию.
+    lineEntries.forEach(entry => {
+      const p1 = entry.pt1, p2 = entry.pt2;
+      if (!p1 || !p2) return;
+      const flags = [];
+      for (let s = 0; s < SEGMENTS; s++) {
+        const tm = (s + 0.5) / SEGMENTS;
+        const mx = p1.x + (p2.x - p1.x) * tm;
+        const my = p1.y + (p2.y - p1.y) * tm;
+        const md = p1.depth + (p2.depth - p1.depth) * tm;
+        let hid = !!entry.line.hidden;
+        if (!hid) {
+          for (const tri of frontTris) {
+            const fd = triDepthAt(tri, mx, my);
+            if (fd !== null && md > fd + 1e-6) { hid = true; break; }
+          }
+        }
+        flags.push(hid);
+      }
+      let s0 = 0;
+      while (s0 < SEGMENTS) {
+        const state = flags[s0];
+        let s1 = s0;
+        while (s1 + 1 < SEGMENTS && flags[s1 + 1] === state) s1++;
+        const t0 = s0 / SEGMENTS, t1 = (s1 + 1) / SEGMENTS;
+        const forced = state && entry.line.hidden === true;   // скрытая линия, заданная в геометрии
+        ctx.setLineDash(state ? (forced ? [9, 6] : [7, 5]) : []);
+        ctx.lineWidth = state ? (forced ? 2.0 : 1.5) : 2.0;
+        ctx.strokeStyle = state
+          ? (forced ? "#475569" : "#64748b")
+          : (entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444");
+        ctx.beginPath();
+        ctx.moveTo(p1.x + (p2.x - p1.x) * t0, p1.y + (p2.y - p1.y) * t0);
+        ctx.lineTo(p1.x + (p2.x - p1.x) * t1, p1.y + (p2.y - p1.y) * t1);
+        ctx.stroke();
+        s0 = s1 + 1;
+      }
+    });
+    ctx.setLineDash([]);
+  } else {
+    ctx.lineWidth = 2.5;
+    lineEntries.forEach(entry => {
+      ctx.beginPath(); ctx.moveTo(entry.pt1.x, entry.pt1.y); ctx.lineTo(entry.pt2.x, entry.pt2.y);
+      ctx.strokeStyle = entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444";
+      ctx.stroke();
+    });
+  }
+
+  // 5) Точки
+  projectedPoints.forEach((pt) => {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.4, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
+  });
+
+  
+  drawVectorPlate();
+}
+
+function safeGetPoint(arr, idx) { return (idx >= 0 && idx < arr.length) ? arr[idx] : null; }
+
+function animate() { if (isAnimating && !isDragging && selectedId !== null) { angleY += 0.005; draw(); } requestAnimationFrame(animate); }
+
+initTable(); 
+setTimeout(() => { 
+  resizeCanvas(); 
+  selectItem(1); 
+  
+  isAnimating = false; 
+  const allButtons = Array.from(document.querySelectorAll("button"));
+  const targetBtn = allButtons.find(b => b.innerText.trim() === "Остановить");
+  
+  if (targetBtn) {
+    targetBtn.innerText = "Движение";
+    targetBtn.style.backgroundColor = "#2563eb";
+    targetBtn.style.background = "#2563eb";
+  }
+  
+  animate(); 
+}, 50);
+</script>
+</body>
+</html>

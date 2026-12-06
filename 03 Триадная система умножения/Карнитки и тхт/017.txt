@@ -1,0 +1,95 @@
+Двухмерное триадное умножение.
+Малая триада при данном умножении указывает на структуру, построение формы которой используется при вычислении.
+При двухмерных триадных вычислениях, в качестве первого множителя, используется знак двухмерной триады - 
+
+\(\overset{2}{\neg}3\) (большая тройка со знаком \(\neg \) и двойкой мерности над ним слева). 
+
+Второй множитель указывает на количество рядов в триаде. 
+Результатом же является количество точек в получившейся триаде.
+
+На изображении представлены графические схемы и формулы двухмерного триадного умножения для 2 и 3 рядов с указанием взаимосвязей элементов.
+
+Первая формула (для 2 рядов):
+\(\overset{\overset{1}{\neg }}{3}\kern{-1pt}{}^{{}^{2}}\cdot 2\equiv \overset{\overset{1}{\neg }}{3}\kern{-1pt}{}^{{}^{2}}=3\)
+
+Справа от формулы изображена малая триада из 3 шаров (1 шар вверху, 2 в основании).
+
+Пояснительный текст со стрелками-указателями: 
+
+Всего: 2 ряда, 3 точки
+
+Вторая формула (для 3 рядов):
+\(\overset{\overset{1}{\neg }}{3}\kern{-1pt}{}^{{}^{3}}\cdot 3\equiv \overset{\overset{1}{\neg }}{3}\kern{-1pt}{}^{{}^{3}}=6\)
+
+Справа от формулы изображена треугольная структура из 6 шаров (послойно сверху вниз: 1, 2, 3 шара).
+
+Пояснительный текст со стрелками-указателями: 
+Всего: 3 ряда, 6 точек(Примечание: 
+
+На данном скане в формулах над знаком \(\neg \) указан индекс мерности 1).
+-----------------------------------------------------------------------------
+Вот идеальный вариант:
+Первая формула (для 2 рядов):
+\(\overset{\overset{1}{\neg }\kern{2pt}{}\text{\ 2}}{3}\cdot 2\equiv \overset{\overset{1}{\neg }\kern{2pt}{}\text{\ 2}}{3}=3\)
+Вторая формула (для 3 рядов):
+\(\overset{\overset{1}{\neg }\kern{2pt}{}\text{\ 3}}{3}\cdot 3\equiv \overset{\overset{1}{\neg }\kern{2pt}{}\text{\ 3}}{3}=6\)
+------------------------
+по моему мнению(автора) вот это самый лучший )
+Вот итоговый каноничный вариант записи:Первая формула (для 2 рядов):\(\overset{\overset{1}{\neg }}{3}\cdot 2\equiv \overset{\overset{1}{\neg }}{3}{}^{2}=3\)Вторая формула (для 3 рядов):\(\overset{\overset{1}{\neg }}{3}\cdot 3\equiv \overset{\overset{1}{\neg }}{3}{}^{3}=6\)
+--------------------------------------
+Первая формула (для 2 рядов):\(\overset{\overset{1}{\neg }}{3}\cdot 2\equiv \overset{\overset{1\phantom{2}}{\neg }\kern{1pt}{}\text{\ 2}}{3}=3\)Вторая формула (для 3 рядов):\(\overset{\overset{1}{\neg }}{3}\cdot 3\equiv \overset{\overset{1\phantom{3}}{\neg }\kern{1pt}{}\text{\ 3}}{3}=6\)
+---------------------------------------
+Зная результат предыдущего умножения, следующий результат вычисляется по формуле:
+
+Формула для 4 рядов:
+\(\overset{\overset{1}{\neg }}{3}\cdot 4\equiv \overset{\overset{1\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}=10\)
+-------------------------------------------------------------
+например:
+\(\overset{\overset{1\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}=\overset{\overset{1\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}+5=10+5=15\)
+
+\(\overset{\overset{1\phantom{6}}{\neg }\kern{1pt}{}\text{\ 6}}{3}=\overset{\overset{1\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}+6=15+6=21\)
+
+\(\overset{\overset{1\phantom{7}}{\neg }\kern{1pt}{}\text{\ 7}}{3}=\overset{\overset{1\phantom{6}}{\neg }\kern{1pt}{}\text{\ 6}}{3}+7=21+7=28\)
+
+и т.д.
+или можно сказать, что разница между результатами соседних умножений увеличивается на единицу при каждом шаге и равна численному значению второго множителя (количество рядов в малой триаде), например:
+
+\(\overset{\overset{1\phantom{3}}{\neg }\kern{1pt}{}\text{\ 3}}{3}-\overset{\overset{1\phantom{2}}{\neg }\kern{1pt}{}\text{\ 2}}{3}=3\)
+
+\(\overset{\overset{1\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}-\overset{\overset{1\phantom{3}}{\neg }\kern{1pt}{}\text{\ 3}}{3}=4\)
+
+\(\overset{\overset{1\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}-\overset{\overset{1\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}=5\)
+
+\(\overset{\overset{1\phantom{6}}{\neg }\kern{1pt}{}\text{\ 6}}{3}-\overset{\overset{1\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}=6\)
+
+\(\overset{\overset{1\phantom{7}}{\neg }\kern{1pt}{}\text{\ 7}}{3}-\overset{\overset{1\phantom{6}}{\neg }\kern{1pt}{}\text{\ 6}}{3}=7\)
+------------------------------------------------
+Таблица двухмерного триадного умножения до 16 рядов в каноничном начертании:
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 4\equiv \overset{\overset{1\phantom{4}}{\neg }\kern{1pt}{}\text{\ 4}}{3}=10\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 5\equiv \overset{\overset{1\phantom{5}}{\neg }\kern{1pt}{}\text{\ 5}}{3}=15\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 6\equiv \overset{\overset{1\phantom{6}}{\neg }\kern{1pt}{}\text{\ 6}}{3}=21\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 7\equiv \overset{\overset{1\phantom{7}}{\neg }\kern{1pt}{}\text{\ 7}}{3}=28\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 8\equiv \overset{\overset{1\phantom{8}}{\neg }\kern{1pt}{}\text{\ 8}}{3}=36\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 9\equiv \overset{\overset{1\phantom{9}}{\neg }\kern{1pt}{}\text{\ 9}}{3}=45\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 10\equiv \overset{\overset{1\phantom{10}}{\neg }\kern{1pt}{}\text{\ 10}}{3}=55\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 11\equiv \overset{\overset{1\phantom{11}}{\neg }\kern{1pt}{}\text{\ 11}}{3}=66\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 12\equiv \overset{\overset{1\phantom{12}}{\neg }\kern{1pt}{}\text{\ 12}}{3}=78\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 13\equiv \overset{\overset{1\phantom{13}}{\neg }\kern{1pt}{}\text{\ 13}}{3}=91\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 14\equiv \overset{\overset{1\phantom{14}}{\neg }\kern{1pt}{}\text{\ 14}}{3}=105\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 15\equiv \overset{\overset{1\phantom{15}}{\neg }\kern{1pt}{}\text{\ 15}}{3}=120\)
+
+\(\overset{\overset{1}{\neg }}{3}\cdot 16\equiv \overset{\overset{1\phantom{16}}{\neg }\kern{1pt}{}\text{\ 16}}{3}=136\)
+----------------------------------------------------------------
+

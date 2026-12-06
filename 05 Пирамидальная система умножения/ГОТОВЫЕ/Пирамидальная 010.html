@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика — Пирамидальная система умножения</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 5px 13px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 16px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { flex: 1; min-width: 0; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 1; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+tr { border-bottom: 2px solid #334155; cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #2563eb !important; color: #ffffff !important; font-weight: bold !important; }
+td { padding: 6px 2px; text-align: center; font-size: 13px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.2s; position: relative; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+<button id="harmonic-btn" class="nav-btn" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 14px; padding: 0; z-index: 10;">Гармоничная с\у</button>
+<button id="triad-btn" class="nav-btn" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 12px; padding: 0; z-index: 10;">Триадные структуры</button>
+<div style="width: 150px; flex-shrink: 0;"></div>
+<button class="nav-btn">Триадная с\у</button>
+<button class="nav-btn">Ровная с\у</button>
+<button id="pyramid-btn" class="nav-btn active" onclick="openPyramid()">Пирамидальная с\у</button>
+<button class="nav-btn">Призменная с\у</button>
+<button class="nav-btn">Пядивая система</button>
+<button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru/id9349572" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор программы</a>
+</header>
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%;">
+<div style="flex: 1; text-align: center; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;">Пирамидальная система умножения</div>
+</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content">
+<p>Выберите любой пример из левой таблицы, чтобы увидеть описание пирамидального умножения из учебника.</p>
+</div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title">П × 2 ≡ П² = 5</div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← На главную Круголета</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(37, 99, 235, 0.55); color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 0.85;">Движение</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function supNum(num) {
+  return String(num).split('').map(ch => SUP[Number(ch)] || ch).join('');
+}
+const pyramidData = [];
+let acc = 1;
+for (let n = 2; n <= 16; n++) {
+  acc += n * n;
+  pyramidData.push({ n: n, val: acc, layers: n });
+}
+let selectedIndex = 0;
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.4, angleY = -0.5;
+let isAnimating = false;
+let currentPoints = [];
+
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    if (isAnimating) {
+      btn.style.background = 'rgba(239, 68, 68, 0.55)';
+      btn.textContent = 'Остановить';
+    } else {
+      btn.style.background = 'rgba(37, 99, 235, 0.55)';
+      btn.textContent = 'Движение';
+    }
+  }
+}
+function initTable() {
+  const tbody = document.getElementById('table-body'); tbody.innerHTML = '';
+  const rowHeight = `${100 / pyramidData.length}%`;
+  pyramidData.forEach((d, i) => {
+    const tr = document.createElement('tr'); tr.setAttribute('data-id', i); tr.style.height = rowHeight;
+    const tdC = document.createElement('td'); tdC.className = 'td-center';
+    const spanC = document.createElement('span'); spanC.className = 'cell-text';
+    spanC.textContent = `П × ${d.n} ≡ П${supNum(d.n)} = ${d.val}`;
+    tdC.appendChild(spanC);
+    tdC.addEventListener('click', () => { selectItem(i); });
+    tr.appendChild(tdC);
+    tbody.appendChild(tr);
+  });
+}
+function selectItem(index) {
+  selectedIndex = index;
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${index}"]`);
+  if (row) {
+    const targetTd = row.querySelector('.td-center');
+    if (targetTd) targetTd.classList.add('selected-cell');
+  }
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const d = pyramidData[index];
+  if (d) {
+    const prevVal = index > 0 ? pyramidData[index - 1].val : 1;
+    if (titlePanel) titlePanel.textContent = 'П × ' + d.n + ' ≡ П' + supNum(d.n) + ' = ' + d.val;
+    if (rulesPanel) rulesPanel.innerHTML = `
+      <p><b>Система Пирамидального Умножения.</b></p>
+      <p>Пирамидальная система умножения изначально охватывает трёхмерные производные (длина, ширина, высота), соответственно двумерного (плоскостного) умножения не содержит.</p>
+      <p>При пирамидальном умножении множитель указывает на количество мерных точек (количество рядов) по всем трём направлениям в пирамидальной структуре.</p>
+      <p>Изначальной структурой данного умножения является Малая Пирамида. Знак пирамидального умножения — <b>Π</b>.</p>
+      <p>Данная система умножения используется для вычисления количественных объёмов. В древние времена её использовали при строительстве пирамид, храмов, зекуратов и капищ.</p>
+      <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+      <p><b>Расчёт для П × ${d.n}:</b></p>
+      <p>Формула: <b>Π${supNum(d.n)} = Π${supNum(d.n - 1)} + ${d.n}²</b> = ${prevVal} + ${d.n * d.n} = <b>${d.val}</b></p>
+      <p>Или через сумму квадратов рядов: Π${supNum(d.n)} = 1² + 2² + … + ${d.n}² = <b>${d.val}</b></p>
+      <p>Всего ${d.val} точек, ${d.n} рядов по всем трём направлениям.</p>
+      <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+      <p><i>При подсчёте количества точек в пирамидах следует учесть тот факт, что их «горизонтальные ряды» есть не что иное, как Ровны.</i></p>
+    `;
+  }
+  generateGeometry(d.n);
+  draw();
+}
+function generateGeometry(rows) {
+  currentPoints = [];
+  let step = 30;
+  for (let h = 0; h < rows; h++) {
+    const sideCount = h + 1;
+    const yPos = h * step * (1 / Math.sqrt(2));
+    const startOffset = -(sideCount - 1) * step * 0.5;
+    for (let r = 0; r < sideCount; r++) {
+      for (let c = 0; c < sideCount; c++) {
+        currentPoints.push({ x: startOffset + c * step, y: yPos, z: startOffset + r * step });
+      }
+    }
+  }
+  let minY = currentPoints[0].y, maxY = currentPoints[0].y;
+  currentPoints.forEach(p => {
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  });
+  const midY = (minY + maxY) / 2;
+  currentPoints.forEach(p => { p.y = -(p.y - midY); });
+}
+let ballSprite = null;
+function getBallSprite() {
+  if (ballSprite) return ballSprite;
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const grad = g.createRadialGradient(r - r * 0.3, r - r * 0.3, r * 0.1, r, r, r);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  ballSprite = c;
+  return ballSprite;
+}
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Перекрестье по центру поля
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  if (!currentPoints.length) return;
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const step = 30;
+  const rot = currentPoints.map(p => {
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
+    return { x1: x1, y2: y2, z2: z2 };
+  });
+  let maxAbsX = 1, maxAbsY = 1;
+  rot.forEach(r => {
+    const ax = Math.abs(r.x1), ay = Math.abs(r.y2);
+    if (ax > maxAbsX) maxAbsX = ax;
+    if (ay > maxAbsY) maxAbsY = ay;
+  });
+  const margin = 16;
+  const halfW = Math.max(20, canvas.width / 2 - margin);
+  const halfH = Math.max(20, canvas.height / 2 - margin);
+  const ballHalf = step * 0.5;
+  const fitScale = Math.min(halfW / (maxAbsX + ballHalf), halfH / (maxAbsY + ballHalf));
+  const baseScale = fitScale * scale;
+  const radius = Math.max(1.2, step * baseScale * 0.5);
+  const projected = rot.map(r => {
+    return { x: cx + r.x1 * baseScale + offsetX, y: cy - r.y2 * baseScale + offsetY, z: r.z2 };
+  });
+  const order = projected.map((p, i) => i).sort((a, b) => projected[a].z - projected[b].z);
+  const sprite = getBallSprite();
+  order.forEach(i => {
+    const p = projected[i];
+    ctx.drawImage(sprite, p.x - radius, p.y - radius, radius * 2, radius * 2);
+  });
+}
+function animate() {
+  if (isAnimating && !isDragging) { angleY += 0.005; draw(); }
+  requestAnimationFrame(animate);
+}
+function resizeCanvas() { if (canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight; draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => { isDragging = true; previousMousePosition = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+  if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+  else { angleY -= deltaX * 0.01; angleX += deltaY * 0.01; }
+  previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if (scale < 0.4) scale = 0.4;
+  if (scale > 2.0) scale = 2.0;
+  draw();
+}, { passive: false });
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none';
+  document.getElementById('rules-panel').style.display = 'none';
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('time-btn').classList.add('active');
+  document.getElementById('renderCanvas').style.display = 'none';
+  document.getElementById('time-frame').style.display = 'block';
+  document.getElementById('back-to-main-btn').style.display = 'block';
+  document.getElementById('anim-toggle-btn').style.display = 'none';
+  document.getElementById('time-frame').src = "https://krugolet-online.ru";
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('time-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.add('active');
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('time-frame').src = "";
+  const d = pyramidData[selectedIndex] || pyramidData[0];
+  const tp = document.getElementById('dynamic-panel-title');
+  if (tp && d) tp.textContent = 'П × ' + d.n + ' ≡ П' + supNum(d.n) + ' = ' + d.val;
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function openPyramid() {
+  closeTimeSystem();
+  selectItem(0);
+}
+
+initTable(); setTimeout(() => { resizeCanvas(); selectItem(0); animate(); }, 50);
+</script>
+</body>
+</html>

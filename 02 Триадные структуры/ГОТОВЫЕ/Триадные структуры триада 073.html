@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 0 10px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 15px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; height: 36px; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { width: 420px; min-width: 420px; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 0.9; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1.1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 13px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+tr { border-bottom: 2px solid #334155; cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #2563eb !important; color: #ffffff !important; font-weight: bold !important; }
+td { width: 33.33%; padding: 6px 2px; text-align: center; font-size: 14px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.2s; position: relative; border-right: 2px solid #334155; }
+td:last-child { border-right: none; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+  <button id="harmonic-btn" class="nav-btn" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 15px; padding: 0; z-index: 10;">Гармоническая с/у</button>
+  <button id="triad-btn" class="nav-btn active" onclick="switchSystem('TRIADIC')" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 15px; padding: 0; z-index: 10;">Триадные системы</button>
+  <div style="width: 150px; flex-shrink: 0;"></div>
+  <button id="triad-calc-btn" class="nav-btn">Триадная с/у</button>
+  <button class="nav-btn">Ровная с\у</button>
+  <button class="nav-btn">Пирамидальная с\у</button>
+  <button class="nav-btn">Призменная с\у</button>
+  <button class="nav-btn">Пядивая система</button>
+  <button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор программы</a>
+</header>
+
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%; font-size: 16px; font-weight: bold; align-items: center; justify-content: center;">Триадные системы</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content"></div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title">Триадные структуры</div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="closeTimeSystem()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← Домой</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 15px; z-index: 100; background: #ef4444; color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">Остановить</button>
+<button id="rotate-left-btn" onclick="rotateSegment('left')" title="Сменить цвета (влево — красная с синей стрелкой)" style="display: none; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 100; width: 17px; height: 17px; background: #ef4444; color: #3b82f6; border: 1px solid #b91c1c; border-radius: 0; font-size: 10px; font-weight: bold; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">◀</button>
+<button id="rotate-right-btn" onclick="rotateSegment('right')" title="Сменить цвета (вправо — синяя с красной стрелкой)" style="display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 100; width: 17px; height: 17px; background: #3b82f6; color: #ef4444; border: 1px solid #1e40af; border-radius: 0; font-size: 10px; font-weight: bold; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">▶</button>
+<button id="rotate-up-btn" onclick="rotateVertical('up')" title="Развернуть фигуру вверх" style="display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100; width: 17px; height: 17px; background: #808080; color: #fff; border: 1px solid #5a5a5a; border-radius: 0; font-size: 10px; font-weight: bold; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">▲</button>
+<button id="rotate-down-btn" onclick="rotateVertical('down')" title="Развернуть фигуру вниз" style="display: none; position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; width: 17px; height: 17px; background: #808080; color: #fff; border: 1px solid #5a5a5a; border-radius: 0; font-size: 10px; font-weight: bold; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">▼</button>
+<button id="split-btn" onclick="toggleSplit()" title="Расстыковать/состыковать фигуру" style="display: none; position: absolute; top: 14px; left: 14px; z-index: 100; width: 17px; height: 17px; background: #808080; color: #fff; border: 1px solid #5a5a5a; border-radius: 0; font-size: 9px; font-weight: bold; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">◄►</button>
+<button id="depth-near-btn" onclick="moveEx5('z','+')" title="Приблизить (на меня)" style="display: none; position: absolute; bottom: 15px; right: 118px; z-index: 100; height: 17px; background: #725c2e; color: #fff; border: 1px solid #52421f; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">На меня</button>
+<button id="depth-far-btn" onclick="moveEx5('z','-')" title="Отодвинуть (от меня)" style="display: none; position: absolute; bottom: 15px; right: 40px; z-index: 100; height: 17px; background: #725c2e; color: #fff; border: 1px solid #52421f; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">От меня</button>
+<button id="vert-up-btn" onclick="moveEx5('y','+')" title="Сдвинуть вверх (не переворот)" style="display: none; position: absolute; bottom: 15px; right: 274px; z-index: 100; height: 17px; background: #068051; color: #fff; border: 1px solid #055c39; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">Вверх</button>
+<button id="vert-down-btn" onclick="moveEx5('y','-')" title="Сдвинуть вниз (не переворот)" style="display: none; position: absolute; bottom: 15px; right: 196px; z-index: 100; height: 17px; background: #068051; color: #fff; border: 1px solid #055c39; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">Вниз</button>
+<button id="horiz-left-btn" onclick="moveEx5('x','-')" title="Сдвинуть влево" style="display: none; position: absolute; left: 12px; top: calc(50% - 38px); z-index: 100; height: 17px; background: #805405; color: #fff; border: 1px solid #5c3d04; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">Влево</button>
+<button id="horiz-right-btn" onclick="moveEx5('x','+')" title="Сдвинуть вправо" style="display: none; position: absolute; right: 12px; top: calc(50% - 38px); z-index: 100; height: 17px; background: #805405; color: #fff; border: 1px solid #5c3d04; border-radius: 0; font-size: 8px; font-weight: bold; line-height: 1; padding: 0 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">Вправо</button>
+<button id="fix-btn" onclick="fixEx5()" title="Зафиксировать/расфиксировать активную фигуру" style="display: none; position: absolute; bottom: 44px; right: 40px; z-index: 100; background: #2563eb; color: #fff; border: 1px solid #1e40af; border-radius: 6px; font-size: 9px; font-weight: bold; line-height: 1; padding: 6px 10px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">Зафиксировать</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+let currentSystem = "TRIADIC";
+
+const triadicData = [
+  { id: 1, text: "|3|² ≡ 3",  dimension: 2, pointsCount: 3,  label: "Двухмерная структура (НА)" },
+  { id: 2, text: "|3|³ ≡ 4",  dimension: 3, pointsCount: 4,  label: "Трёхмерная структура (ЖДЫ)" },
+  { id: 3, text: "|3|⁴ ≡ 5",  dimension: 4, pointsCount: 5,  label: "Временная структура (Ю)" },
+  { id: 4, text: "|3|⁵ ≡ 9",  dimension: 5, pointsCount: 9,  label: "Пятимерная структура (Проекция)" },
+  { id: 5, text: "|3|⁶ ≡ 16", dimension: 6, pointsCount: 16, label: "Шестимерная структура (Сетка)" },
+  { id: 6, text: "|3|⁷ ≡ 28", dimension: 7, pointsCount: 28, label: "Семимерная структура (Сеть)" },
+  { id: 7, text: "|3|⁸ ≡ 48", dimension: 8, pointsCount: 48, label: "Восьмимерная структура (Рёберное сращение)" },
+  { id: 8, text: "|3|⁹ ≡ 80", dimension: 9, pointsCount: 80, label: "Девятимерная структура (Фрактал)" }
+];
+
+let selectedId = null;
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.4, angleY = -0.5;
+let isAnimating = false;
+let triFlipH = false;
+let triFlipV = false;
+let detachState = false;
+let detFlipH = false;
+let detFlipV = false;
+let triColorSwap = false;
+let ex5Det = [false, false, false, false];
+let ex5Fix = [false, false, false, false];
+let ex5Active = -1;
+let ex5TX = [0,0,0,0], ex5TY = [0,0,0,0], ex5TZ = [0,0,0,0];
+let ex5FH = [false,false,false,false], ex5FV = [false,false,false,false];
+let ex6Det = [false,false,false,false,false,false,false,false];
+let ex6Fix = [false,false,false,false,false,false,false,false];
+let ex6Active = -1;
+let ex6TX = [0,0,0,0,0,0,0,0], ex6TY = [0,0,0,0,0,0,0,0], ex6TZ = [0,0,0,0,0,0,0,0];
+let ex6FH = [false,false,false,false,false,false,false,false], ex6FV = [false,false,false,false,false,false,false,false];
+let detDepthZ = 0;
+let detTransY = 0;
+let detTransX = 0;
+
+function switchSystem(type) {
+  currentSystem = type;
+  document.getElementById('harmonic-btn').classList.toggle('active', type === 'HARMONIC');
+  document.getElementById('triad-btn').classList.toggle('active', type === 'TRIADIC');
+  const panelTitle = document.getElementById('dynamic-panel-title');
+  panelTitle.textContent = type === 'HARMONIC' ? "Гармоническая система умножения" : "Триадные системы ";
+  closeTimeSystem(); initTable(); selectItem(1);
+}
+
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    btn.style.background = isAnimating ? '#ef4444' : '#2563eb';
+    btn.textContent = isAnimating ? 'Остановить' : 'Движение';
+  }
+}
+
+function initTable(){
+  const tbody = document.getElementById('table-body'); 
+  tbody.innerHTML = '';
+  const data = triadicData;
+  const rowCount = data.length;
+
+  data.forEach(item => {
+    const tr = document.createElement('tr'); 
+    tr.setAttribute('data-id', item.id); 
+    tr.style.height = `${100 / rowCount}%`;
+    
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '3');
+    td.style.width = '100%';
+    td.style.textAlign = 'center';
+    td.className = 'td-mono-cell';
+    
+    const span = document.createElement('span');
+    span.className = 'cell-text';
+    span.innerHTML = `<b>${item.text}</b> — ${item.label}`;
+    
+    td.appendChild(span);
+    tr.appendChild(td);
+    
+    tr.addEventListener('click', () => { 
+      selectItem(item.id); 
+    });
+    
+    tbody.appendChild(tr);
+  });
+}
+
+function selectItem(id){
+  selectedId = id; 
+  
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if(row) {
+    const td = row.querySelector('td');
+    if(td) td.classList.add('selected-cell');
+  }
+
+  const data = triadicData;
+  const currentItem = data.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+
+  if(currentItem){
+    titlePanel.textContent = `Триадная структура: Пространственная проекция ${currentItem.text}`;
+
+    if(id === 1){
+      rulesPanel.innerHTML = `
+        <p><b>Двухмерная структура (Мерность пространства НА) — |3|² ≡ 3</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Структура, в основании которой лежит число три, имеет три опорные точки в двухмерном пространстве и является равносторонним треугольником.</p>
+        <p>Плоскостная модель служит базовой неделимой матрицей распределения векторов и первокирпичиком для построения всех последующих многомерных триадных образов.</p>`;
+    } else if(id === 2){
+      rulesPanel.innerHTML = `
+        <p><b>Трёхмерная структура (Мерность пространства ЖДЫ) — |3|³ ≡ 4</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения трехмерной получившейся пространственной структуры необходимо спроецировать двухмерную структуру (треугольник) по всем ее сторонам сразу.</p>
+        <p>Каждая из three вершин базового треугольника проецируется во внешнее пространство, образуя объемную форму — правильный тетраэдр (треугольную пирамиду), имеющую 4 опорные точки.</p>`;
+    } else if(id === 3){
+      rulesPanel.innerHTML = `
+        <p><b>Четырёхмерная структура (Объемно-временная мерность Ю) — |3|⁴ ≡ 5</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Чтобы получить четырехмерную структуру, необходимо заставить трехмерную объемную форму вращаться во времени, т.е. осуществить ее проекцию по вектору времени.</p>
+        <p>В результате этого движения образуется двойная треугольная пирамида (объемно-временная бипирамида). Получившаяся фигура имеет строго пять опорных точек ограничения.</p>`;
+    } else if(id === 4){
+      rulesPanel.innerHTML = `
+        <p><b>Пятимерная структура (Пространственная проекция) — |3|⁵ ≡ 9</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение пятимерной структуры осуществляется через пространственную проекцию четырехмерного образа (для удобства восприятия углы на исходных чертежах обозначаются цифрами).</p>
+        <p>Конструкция формируется путем смещения объемно-временных бипирамид, при котором точка №1 становится связующей осью (центральным узлом пересечения) для обеих проекций.</p>
+        <p>Пространственный образ визуализируется как два последовательно соединенных ромбоэдра с общим центром, дающие в сумме 9 опорных точек.</p>`;
+    } else if(id === 5){
+      rulesPanel.innerHTML = `
+        <p><b>Шестимерная структура (Пространственная сетка) — |3|⁶ ≡ 16</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение структур в следующих по мерности пространствах достигается путем проекции структур предыдущих мерностей через общие точки.</p>
+        <p>Шестимерная структура формируется как монолитная фрактальная сеть из двух объединенных пятимерных образов. Согласно закону объемно-временного сложения, они входят в жесткое зацепление друг с другом строго через две общие точки.</p>
+        <p>Итоговое количество опорных точек рассчитывается по каноничной формуле:<br><b>|3|⁶ ≡ |3|⁵ ⊥ |3|⁵ - 2(общие точки) ≡ 16</b></p>`;
+    } else if(id === 6){
+      rulesPanel.innerHTML = `
+        <p><b>Семимерная структура (Фрактальная триадная сеть) — |3|⁷ ≡ 28</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения семимерной структуры необходимо к шестимерной «прицепить» точно такую же шестимерную структуру так, чтобы между ними были четыре общие точки.</p>
+        <p>За счет глубокого взаимопроникновения и жесткого сцепления блоков, 4 вершины их средних поясов сливаются. Конструкция замыкается в единый кристалл, давая 28 уникальных опорных точек ограничения:<br><b>|3|⁷ ≡ |3|⁶ ⊥ |3|⁶ ≡ 16 + 16 - 4(общие точки) ≡ 28</b></p>`;
+    } else if(id === 7){
+      rulesPanel.innerHTML = `
+        <p><b>Восьмимерная структура (Рёберное сращение) — |3|⁸ ≡ 48</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения восьмимерной структуры необходимо сцепить две семимерные так, чтобы между ними срослись 8 общих точек. По логике роста зацепление уже не «по грани», а по рёберной оболочке получившихся фигур.</p>
+        <p>Общие точки удваиваются с каждой мерностью. Это рёберное сращение двух сетей дает:<br><b>|3|⁸ ≡ |3|⁷ ⊥ |3|⁷ ≡ 28 + 28 - 8(общие точки) ≡ 48</b></p>`;
+    } else if(id === 8){
+      rulesPanel.innerHTML = `
+        <p><b>Девятимерная структура (Фрактальная сеть) — |3|⁹ ≡ 80</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения девятимерной структуры две восьмимерные сращиваются по 16 общим точкам — ложе зацепления охватывает уже целый пояс рёбер.</p>
+        <p>Рост идёт по тому же канону удвоения общих точек:<br><b>|3|⁹ ≡ |3|⁸ ⊥ |3|⁸ ≡ 48 + 48 - 16(общие точки) ≡ 80</b></p>`;
+    }
+  }
+
+  // ◀▶ (влево/вправо) — только для примеров 4–6, где это перекраска цветов.
+  // У примеров 1–3 их убираем (там они просто не нужны).
+  const showArrowsUD = (id === 1 || id === 2 || id === 3 || id === 4 || id === 5 || id === 6);
+  const showArrowsLR = (id === 4 || id === 5 || id === 6);
+  const rL = document.getElementById('rotate-left-btn');
+  const rR = document.getElementById('rotate-right-btn');
+  const rU = document.getElementById('rotate-up-btn');
+  const rD = document.getElementById('rotate-down-btn');
+  if (rL) rL.style.display = showArrowsLR ? 'block' : 'none';
+  if (rR) rR.style.display = showArrowsLR ? 'block' : 'none';
+  if (rU) rU.style.display = showArrowsUD ? 'block' : 'none';
+  if (rD) rD.style.display = showArrowsUD ? 'block' : 'none';
+  const sBtn = document.getElementById('split-btn');
+  if (sBtn) sBtn.style.display = (id === 4 || id === 5 || id === 6) ? 'block' : 'none';
+  const dN = document.getElementById('depth-near-btn');
+  const dF = document.getElementById('depth-far-btn');
+  const vU = document.getElementById('vert-up-btn');
+  const vD = document.getElementById('vert-down-btn');
+  const hL = document.getElementById('horiz-left-btn');
+  const hR = document.getElementById('horiz-right-btn');
+  if (dN) dN.style.display = 'none';
+  if (dF) dF.style.display = 'none';
+  if (vU) vU.style.display = 'none';
+  if (vD) vD.style.display = 'none';
+  if (hL) hL.style.display = 'none';
+  if (hR) hR.style.display = 'none';
+  const fB = document.getElementById('fix-btn');
+  if (fB) fB.style.display = 'none';
+
+  resetView(); 
+  if (id === 5 || id === 6) {
+    restoreEx5Pos();
+    updateEx5Controls();
+  }
+  draw();
+}
+
+function openTimeSystem() {
+  // ===== КАЛЕНДАРЬ (Славянское время / Коляды Дар) =====
+  // Открывается в ОТДЕЛЬНОМ окне (window.open), потому что встраивание в iframe
+  // браузер блокирует (сайт не отдаёт себя во фрейм) — из-за этого он и «ругается».
+  // ВО ВРЕМЯ РАБОТЫ С КАЛЕНДАРЁМ из управления оставляем ТОЛЬКО кнопку «← Домой».
+  // Сюда больше ничего из управления НЕ ставить (см. hideAllOverlayControls).
+  document.getElementById('left-panel').style.display = 'none'; document.getElementById('rules-panel').style.display = 'none'; 
+  document.getElementById('harmonic-btn').classList.remove('active'); document.getElementById('triad-btn').classList.remove('active'); 
+  document.getElementById('time-btn').classList.add('active'); document.getElementById('renderCanvas').style.display = 'none'; 
+  document.getElementById('time-frame').style.display = 'none'; document.getElementById('time-frame').src = ""; 
+  document.getElementById('anim-toggle-btn').style.display = 'none'; 
+  hideAllOverlayControls();
+  document.getElementById('back-to-main-btn').style.display = 'block'; 
+  document.getElementById('dynamic-panel-title').textContent = "Славянское время";
+  try { window.open('https://krugolet-online.ru', '_blank'); } catch (e) {}
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "none";
+}
+
+// В календаре (Славянское время) разрешена ТОЛЬКО кнопка «← Домой».
+// Сюда больше ничего из управления не добавлять — прячем все кнопки фигyp.
+function hideAllOverlayControls() {
+  ['rotate-left-btn','rotate-right-btn','rotate-up-btn','rotate-down-btn','split-btn',
+   'depth-near-btn','depth-far-btn','vert-up-btn','vert-down-btn','horiz-left-btn','horiz-right-btn','fix-btn']
+   .forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex'; document.getElementById('rules-panel').style.display = 'flex'; 
+  document.getElementById('time-btn').classList.remove('active'); document.getElementById(currentSystem === 'HARMONIC' ? 'harmonic-btn' : 'triad-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'block'; document.getElementById('time-frame').style.display = 'none'; 
+  document.getElementById('back-to-main-btn').style.display = 'none'; document.getElementById('anim-toggle-btn').style.display = 'block'; document.getElementById('time-frame').src = ""; 
+  document.getElementById('dynamic-panel-title').textContent = currentSystem === 'HARMONIC' ? "Гармоническая система умножения" : "Триадные системы";
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "block";
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){ if(canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; 
+canvas.height = canvas.parentElement.clientHeight; draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => {
+  if (selectedId !== null) {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  }});
+
+canvas.addEventListener('mousemove', (e) => {
+  const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+  if (isDragging) {
+    if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+    else { angleY += deltaX * 0.01; angleX += deltaY * 0.01; }
+    previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+  }
+});
+
+window.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault(); scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if(scale < 0.4) scale = 0.4; if(scale > 2.5) scale = 2.5; draw();
+}, { passive: false });
+
+function resetView() { scale = 1.0; offsetX = 0; offsetY = 0; angleX = 0.4; angleY = -0.5; triFlipH = false; triFlipV = false; detachState = false; detFlipH = false; detFlipV = false; detDepthZ = 0; detTransY = 0; detTransX = 0; triColorSwap = false;
+  ex5Det = [false,false,false,false]; ex5Fix = [false,false,false,false]; ex5Active = -1; ex5TX = [0,0,0,0]; ex5TY = [0,0,0,0]; ex5TZ = [0,0,0,0]; ex5FH = [false,false,false,false]; ex5FV = [false,false,false,false];
+  ex6Det = [false,false,false,false,false,false,false,false]; ex6Fix = [false,false,false,false,false,false,false,false]; ex6Active = -1; ex6TX = [0,0,0,0,0,0,0,0]; ex6TY = [0,0,0,0,0,0,0,0]; ex6TZ = [0,0,0,0,0,0,0,0]; ex6FH = [false,false,false,false,false,false,false,false]; ex6FV = [false,false,false,false,false,false,false,false];
+}
+
+// Рекурсивный генератор N-мерной триадной структуры:
+// каждая следующая мерность = две предыдущие, сросшиеся через K общих точек (K удваивается)
+const beltSizeRef = [0, 0, 2, 3, 1, 2, 4, 8, 16];
+function genTriadRec(d) {
+  const cache = [];
+  function rec(dd) {
+    if (cache[dd]) return cache[dd];
+    if (dd === 2) {
+      const r = 1.0;
+      const pts = [
+        { x: -r, y: 0, z: 0 },
+        { x:  r, y: 0, z: 0 },
+        { x: 0, y: r * Math.sqrt(3), z: 0 }
+      ];
+      const lines = [
+        { p1: 0, p2: 1, color: "red" },
+        { p1: 1, p2: 2, color: "red" },
+        { p1: 2, p2: 0, color: "blue" }
+      ];
+      const K = beltSizeRef[2];
+      const belt = [];
+      for (let i = pts.length - K; i < pts.length; i++) belt.push(i);
+      cache[dd] = { pts, lines, belt };
+      return cache[dd];
+    }
+    const A = rec(dd - 1);
+    const K = beltSizeRef[dd - 1];          // общих точек при срастании двух (dd-1)
+    const Ab = A.pts;
+    // центроид пояса (общих точек) для отражения второй копии
+    let cx = 0, cy = 0, cz = 0;
+    A.belt.forEach(i => { cx += Ab[i].x; cy += Ab[i].y; cz += Ab[i].z; });
+    cx /= K; cy /= K; cz /= K;
+    const nA = Ab.length;
+    const bIndexMap = new Array(nA);
+    A.belt.forEach(i => bIndexMap[i] = i);   // общие точки остаются у первой копии
+    let bPoints = [], bCount = 0;
+    for (let i = 0; i < nA; i++) {
+      if (A.belt.indexOf(i) >= 0) continue;   // общие — не дублируем
+      const p = Ab[i];
+      bIndexMap[i] = nA + bCount;
+      bPoints.push({ x: 2 * cx - p.x, y: 2 * cy - p.y, z: 2 * cz - p.z });
+      bCount++;
+    }
+    const pts = Ab.concat(bPoints);
+    const lines = A.lines.map(l => ({ p1: l.p1, p2: l.p2, color: l.color }));
+    const colB = (dd % 2 === 0) ? "blue" : "red";
+    A.lines.forEach(l => {
+      const p1i = bIndexMap[l.p1], p2i = bIndexMap[l.p2];
+      if (p1i === undefined || p2i === undefined) return;
+      lines.push({ p1: p1i, p2: p2i, color: colB });
+    });
+    // пояс для следующего срастания — крайние beltSizeRef[dd] точек
+    const Nb = beltSizeRef[dd];
+    const belt = [];
+    for (let i = pts.length - Nb; i < pts.length; i++) belt.push(i);
+    cache[dd] = { pts, lines, belt };
+    return cache[dd];
+  }
+  return rec(d);
+}
+
+// Общий рендер набора бипирамид (для примеров 5 и 6):
+// те фигуры, что не отделены (det[i]=false), сливаются в единую конструкцию с общими точками;
+// отделённые рисуются каждая на своих точках со сдвигом/поворотом.
+function renderFigAssembly(P, figs, det, tx, ty, tz, fh, fv, sepX, sepY, triSwap, points, lines) {
+  const centroidOf = (arr) => { let cx=0,cy=0,cz=0,n=arr.length; arr.forEach(p=>{cx+=p.x;cy+=p.y;cz+=p.z;}); return {x:cx/n,y:cy/n,z:cz/n}; };
+  const flipAbout = (arr, aH, aV, cx, cy) => arr.map(p => { let dx=p.x-cx,dy=p.y-cy,dz=p.z; if(aH)dx=-dx; if(aV){dy=-dy;dz=-dz;} return {x:cx+dx,y:cy+dy,z:dz}; });
+  const figCol = (i) => triSwap ? (figs[i].def==="red"?"blue":"red") : figs[i].def;
+  const fuse = (idxs) => {
+    const pts=[], ln=[], map={};
+    const get=(gi)=>{ if(!(gi in map)){map[gi]=pts.length;pts.push({x:P[gi].x,y:P[gi].y,z:P[gi].z});} return map[gi]; };
+    idxs.forEach(i => { const f=figs[i], col=figCol(i); const C=get(f.C),S1=get(f.S1),S2=get(f.S2),U=get(f.U),D=get(f.D);
+      ln.push({p1:C,p2:S1,color:col},{p1:S1,p2:S2,color:col},{p1:S2,p2:C,color:col},{p1:C,p2:U,color:col},{p1:S1,p2:U,color:col},{p1:S2,p2:U,color:col},{p1:C,p2:D,color:col},{p1:S1,p2:D,color:col},{p1:S2,p2:D,color:col}); });
+    return { pts, lines: ln };
+  };
+  const fusedIdx = figs.map((_,i)=>i).filter(i => !det[i]);
+  const F = fuse(fusedIdx);
+  F.pts.forEach(p => points.push(p));
+  F.lines.forEach(l => lines.push(l));
+  for (let i = 0; i < figs.length; i++) {
+    if (!det[i]) continue;
+    const f = figs[i];
+    const own = [f.C, f.S1, f.S2, f.U, f.D].map(gi => ({ x: P[gi].x, y: P[gi].y, z: P[gi].z }));
+    const c = centroidOf(own);
+    const o = flipAbout(own, fh[i], fv[i], c.x, c.y).map(p => ({ x: p.x + tx[i] + sepX[i], y: p.y + ty[i] + sepY[i], z: p.z + tz[i] }));
+    const base = points.length, col = figCol(i);
+    o.forEach(p => points.push(p));
+    lines.push({p1:base,p2:base+1,color:col},{p1:base+1,p2:base+2,color:col},{p1:base+2,p2:base,color:col},{p1:base,p2:base+3,color:col},{p1:base+1,p2:base+3,color:col},{p1:base+2,p2:base+3,color:col},{p1:base,p2:base+4,color:col},{p1:base+1,p2:base+4,color:col},{p1:base+2,p2:base+4,color:col});
+  }
+}
+
+function generateGeometry() {
+  const data = triadicData;
+  const item = data.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [] };
+  const points = [], lines = [];
+
+  let r = 1.1;
+  let dx = r * Math.sqrt(3) / 2;
+  let dy = 2.6; 
+
+  if (selectedId === 1) {
+    points.push(
+      { x: -r,                  y: 0,     z: 0 },  // point 1 — слева
+      { x:  0,                  y: r * Math.sqrt(3), z: 0 },  // point 2 — сверху
+      { x:  r,                  y: 0,     z: 0 }    // point 3 — справа
+    );
+    // Разворот треугольника-монолита: влево/вправо (x→−x), вверх/вниз (y→−y)
+    if (triFlipH) { for (let k = 0; k < points.length; k++) points[k] = { x: -points[k].x, y: points[k].y, z: points[k].z }; }
+    if (triFlipV) { for (let k = 0; k < points.length; k++) points[k] = { x: points[k].x, y: -points[k].y, z: points[k].z }; }
+    lines.push(
+      { p1: 0, p2: 1, color: "red" },
+      { p1: 1, p2: 2, color: "red" },
+      { p1: 2, p2: 0, color: "red" }
+    );
+  } 
+  else if (selectedId === 2) {
+    points.push(
+      { x: -r,                  y: 0,                     z: 0 },  // point 1 — слева
+      { x:  0,                  y: r * Math.sqrt(3),      z: 0 },  // point 2 — сверху
+      { x:  r,                  y: 0,                     z: 0 },  // point 3 — справа
+      { x:  0,                  y: r * Math.sqrt(3) / 3,  z: -2 * r * Math.sqrt(2 / 3) }  // point 4 — от меня (вглубь)
+    );
+    // Разворот тетраэдра-монолита: влево/вправо (x→−x), вверх/вниз (y→−y)
+    if (triFlipH) { for (let k = 0; k < points.length; k++) points[k] = { x: -points[k].x, y: points[k].y, z: points[k].z }; }
+    if (triFlipV) { for (let k = 0; k < points.length; k++) points[k] = { x: points[k].x, y: -points[k].y, z: points[k].z }; }
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" }
+    );
+  } 
+  else if (selectedId === 3) {
+    points.push(
+      { x: -r / Math.sqrt(3),     y: 0, z:  r },  // point 1 — левый низ основания (повёрнут: ушёл вглубь)
+      { x:  2 * r / Math.sqrt(3), y: 0, z:  0 },  // point 2 — правый низ основания
+      { x: -r / Math.sqrt(3),     y: 0, z: -r },  // point 3 — верх основания (бывш. «на меня» → от меня)
+      { x:  0,                    y: -2 * r * Math.sqrt(2 / 3), z: 0 },  // point 4 — низ (бывш. верх)
+      { x:  0,                    y:  2 * r * Math.sqrt(2 / 3), z: 0 }   // point 5 — верх (бывш. низ)
+    );
+    // Разворот бипирамиды-монолита: влево/вправо (x→−x), вверх/вниз (y→−y)
+    if (triFlipH) { for (let k = 0; k < points.length; k++) points[k] = { x: -points[k].x, y: points[k].y, z: points[k].z }; }
+    if (triFlipV) { for (let k = 0; k < points.length; k++) points[k] = { x: points[k].x, y: -points[k].y, z: points[k].z }; }
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" }
+    );
+  } 
+  else if (selectedId === 4) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    let LR = r * Math.sqrt(3);
+    // Каноничные половины: точка 0 общая (точка смыкания). Левая = база, правая = пристыкованная.
+    const baseL = [
+      { x: 0,    y: 0, z: 0 },                  // общая точка
+      { x: -2*r, y: 0, z: 0 },
+      { x: -r,   y: 0, z: -LR },
+      { x: -r,   y: h, z: -LR/3 },
+      { x: -r,   y: -h, z: -LR/3 }
+    ];
+    const baseR = [
+      { x: 0,   y: 0, z: 0 },                   // наследуемая точка смыкания
+      { x: 2*r, y: 0, z: 0 },
+      { x: r,   y: 0, z: -LR },
+      { x: r,   y: h, z: -LR/3 },
+      { x: r,   y: -h, z: -LR/3 }
+    ];
+    const centroidOf = (arr) => {
+      let cx = 0, cy = 0, cz = 0, n = arr.length;
+      arr.forEach(p => { cx += p.x; cy += p.y; cz += p.z; });
+      return { x: cx / n, y: cy / n, z: cz / n };
+    };
+    const flipAbout = (arr, fH, fV, cx, cy) => arr.map(p => {
+      let dx = p.x - cx, dy = p.y - cy;
+      let dz = p.z;
+      if (fH) { dx = -dx; }   // боковой разворот (◀▶) — как был
+      if (fV) { dy = -dy; dz = -dz; }   // глубинный разворот (▲▼) вокруг оси стыка: вглубь <-> к зрителю
+      return { x: cx + dx, y: cy + dy, z: dz };
+    });
+    // Общий разворот всей сборки применяется к ОБЕИМ половинам ВМЕСТЕ —
+    // идентичность цвета (левая=красная, правая=синяя) сохраняется в любом состоянии.
+    const allC = centroidOf(baseL.concat(baseR));
+    const orient = (pts) => flipAbout(pts, triFlipH, triFlipV, allC.x, allC.y);
+    const L = orient(baseL);
+    const R = orient(baseR);
+    // ◀▶ в этом примере меняют только ЦВЕТА половин (точки и индексы не двигаются):
+    const baseCol = triColorSwap ? "blue" : "red";
+    const rightCol = triColorSwap ? "red" : "blue";
+    const sep = 2.0 * r;
+    if (!detachState) {
+      // ===== СОСТЫКОВАНО: сохраняем поворот отделённой (правой) половины detFlip ======
+      const cRj = centroidOf(R);
+      let Rr = flipAbout(R, detFlipH, detFlipV, cRj.x, cRj.y);
+      // «Прилипаем» точку смыкания правой половины обратно к точке стыка базы,
+      // но ориентация (поворот, заданный пользователем) сохраняется.
+      const sxp = L[0].x - Rr[0].x, syp = L[0].y - Rr[0].y, szp = L[0].z - Rr[0].z;
+      Rr = Rr.map(p => ({ x: p.x + sxp, y: p.y + syp, z: p.z + szp }));
+      const joined = L.concat(Rr.slice(1));
+      joined.forEach(p => points.push({ x: p.x, y: p.y, z: p.z }));
+      lines.push(
+        { p1: 0, p2: 1, color: baseCol }, { p1: 1, p2: 2, color: baseCol }, { p1: 2, p2: 0, color: baseCol },
+        { p1: 0, p2: 3, color: baseCol }, { p1: 1, p2: 3, color: baseCol }, { p1: 2, p2: 3, color: baseCol },
+        { p1: 0, p2: 4, color: baseCol }, { p1: 1, p2: 4, color: baseCol }, { p1: 2, p2: 4, color: baseCol },
+        { p1: 0, p2: 5, color: rightCol }, { p1: 5, p2: 6, color: rightCol }, { p1: 6, p2: 0, color: rightCol },
+        { p1: 0, p2: 7, color: rightCol }, { p1: 5, p2: 7, color: rightCol }, { p1: 6, p2: 7, color: rightCol },
+        { p1: 0, p2: 8, color: rightCol }, { p1: 5, p2: 8, color: rightCol }, { p1: 6, p2: 8, color: rightCol }
+      );
+    } else {
+      // ===== РАССТЫКОВАНО: симметричное разведение наружу, ориентация и цвета сохраняются ========
+      const sep = 0.8 * r;
+      const sgn = (v) => (v >= 0 ? 1 : -1);
+      // Каждую половину сдвигаем НАРУЖУ — в ту сторону, где она физически находится сейчас
+      // (по знаку её центра), чтобы после общего разворота они не сходились в одной точке.
+      const sL = sgn(centroidOf(L).x) * (sep / 2);
+      const cR = centroidOf(R);
+      const sR = sgn(cR.x) * (sep / 2);
+      const Ls = L.map(p => ({ x: p.x + sL, y: p.y, z: p.z }));           // база-красная (0..4)
+      const Rs = flipAbout(R, detFlipH, detFlipV, cR.x, cR.y).map(p => ({ x: p.x + sR, y: p.y, z: p.z }));
+      Ls.forEach(p => points.push({ x: p.x, y: p.y, z: p.z }));
+      Rs.forEach(p => points.push({ x: p.x, y: p.y, z: p.z }));           // отделённая-синяя (5..9)
+      // линии базы (красные/меняются)
+      lines.push(
+        { p1: 0, p2: 1, color: baseCol }, { p1: 1, p2: 2, color: baseCol }, { p1: 2, p2: 0, color: baseCol },
+        { p1: 0, p2: 3, color: baseCol }, { p1: 1, p2: 3, color: baseCol }, { p1: 2, p2: 3, color: baseCol },
+        { p1: 0, p2: 4, color: baseCol }, { p1: 1, p2: 4, color: baseCol }, { p1: 2, p2: 4, color: baseCol }
+      );
+      // линии отделённой правой (синие/меняются), внутренние индексы 0..4 → глобальные 5..9
+      const o = 5;
+      lines.push(
+        { p1: o+0, p2: o+1, color: rightCol }, { p1: o+1, p2: o+2, color: rightCol }, { p1: o+2, p2: o+0, color: rightCol },
+        { p1: o+0, p2: o+3, color: rightCol }, { p1: o+1, p2: o+3, color: rightCol }, { p1: o+2, p2: o+3, color: rightCol },
+        { p1: o+0, p2: o+4, color: rightCol }, { p1: o+1, p2: o+4, color: rightCol }, { p1: o+2, p2: o+4, color: rightCol }
+      );
+    }
+  } 
+    else if (selectedId === 5) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    const P = [
+      { x: 0, y: 0, z: 0 },
+      { x: -2*r, y: 0, z: 0 },
+      { x: -r, y: 0, z: -r*Math.sqrt(3) },
+      { x: -r, y: h, z: -r*Math.sqrt(3)/3 },
+      { x: -r, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 2*r, y: 0, z: 0 },
+      { x: r, y: 0, z: -r*Math.sqrt(3) },
+      { x: r, y: h, z: -r*Math.sqrt(3)/3 },
+      { x: r, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 0, y: 2*h, z: 0 },
+      { x: -2*r, y: 2*h, z: 0 },
+      { x: -r, y: 2*h, z: -r*Math.sqrt(3) },
+      { x: -r, y: 3*h, z: -r*Math.sqrt(3)/3 },
+      { x: 2*r, y: 2*h, z: 0 },
+      { x: r, y: 2*h, z: -r*Math.sqrt(3) },
+      { x: r, y: 3*h, z: -r*Math.sqrt(3)/3 }
+    ];
+    const centroidOf = (arr) => {
+      let cx = 0, cy = 0, cz = 0, n = arr.length;
+      arr.forEach(p => { cx += p.x; cy += p.y; cz += p.z; });
+      return { x: cx / n, y: cy / n, z: cz / n };
+    };
+    const flipAbout = (arr, fH, fV, cx, cy) => arr.map(p => {
+      let dx = p.x - cx, dy = p.y - cy, dz = p.z;
+      if (fH) dx = -dx;
+      if (fV) { dy = -dy; dz = -dz; }
+      return { x: cx + dx, y: cy + dy, z: dz };
+    });
+    // figure order (counter-clockwise): 0=bottom-right(blue),1=top-right(red),2=top-left(blue),3=bottom-left(red)
+    const figs = [
+      { C:0, S1:5, S2:6, U:7, D:8, def:"blue" },
+      { C:9, S1:13, S2:14, U:15, D:7, def:"red" },
+      { C:9, S1:10, S2:11, U:12, D:3, def:"blue" },
+      { C:0, S1:1, S2:2, U:3, D:4, def:"red" }
+    ];
+    const figCol = (i) => triColorSwap ? (figs[i].def === "red" ? "blue" : "red") : figs[i].def;
+    const sepX5 = [0.25, 0.3, -0.3, -0.25];
+    const sepY5 = [-0.3, 0.25, 0.25, -0.3];
+    const fuse = (idxs) => {
+      const pts = [], ln = [], map = {};
+      const get = (gi) => { if (!(gi in map)) { map[gi] = pts.length; pts.push({ x: P[gi].x, y: P[gi].y, z: P[gi].z }); } return map[gi]; };
+      idxs.forEach(i => {
+        const f = figs[i], col = figCol(i);
+        const C = get(f.C), S1 = get(f.S1), S2 = get(f.S2), U = get(f.U), D = get(f.D);
+        ln.push({p1:C,p2:S1,color:col},{p1:S1,p2:S2,color:col},{p1:S2,p2:C,color:col},{p1:C,p2:U,color:col},{p1:S1,p2:U,color:col},{p1:S2,p2:U,color:col},{p1:C,p2:D,color:col},{p1:S1,p2:D,color:col},{p1:S2,p2:D,color:col});
+      });
+      return { pts, lines: ln };
+    };
+    const fusedIdx = [0,1,2,3].filter(i => !ex5Det[i]);
+    const F = fuse(fusedIdx);
+    F.pts.forEach(p => points.push(p));
+    F.lines.forEach(l => lines.push(l));
+    for (let i = 0; i < 4; i++) {
+      if (!ex5Det[i]) continue;
+      const f = figs[i];
+      let own = [f.C, f.S1, f.S2, f.U, f.D].map(gi => ({ x: P[gi].x, y: P[gi].y, z: P[gi].z }));
+      const c = centroidOf(own);
+      let o = flipAbout(own, ex5FH[i], ex5FV[i], c.x, c.y);
+      o = o.map(p => ({ x: p.x + ex5TX[i] + sepX5[i], y: p.y + ex5TY[i] + sepY5[i], z: p.z + ex5TZ[i] }));
+      const base = points.length;
+      const col = figCol(i);
+      o.forEach(p => points.push(p));
+      lines.push({p1:base,p2:base+1,color:col},{p1:base+1,p2:base+2,color:col},{p1:base+2,p2:base,color:col},{p1:base,p2:base+3,color:col},{p1:base+1,p2:base+3,color:col},{p1:base+2,p2:base+3,color:col},{p1:base,p2:base+4,color:col},{p1:base+1,p2:base+4,color:col},{p1:base+2,p2:base+4,color:col});
+    }
+  }
+    else if (selectedId === 6) {
+    // Example 6, same as example 5: 8 bipyramids (left block 4 + right block 4), sequential detach.
+    let h = 2 * r * Math.sqrt(2 / 3);
+    let sep = 4.5 * r;
+    const mk = (sx) => [
+      { x: 0+sx, y: 0, z: 0 }, { x: -2*r+sx, y: 0, z: 0 }, { x: -r+sx, y: 0, z: -r*Math.sqrt(3) },
+      { x: -r+sx, y: h, z: -r*Math.sqrt(3)/3 }, { x: -r+sx, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 2*r+sx, y: 0, z: 0 }, { x: r+sx, y: 0, z: -r*Math.sqrt(3) }, { x: r+sx, y: h, z: -r*Math.sqrt(3)/3 }, { x: r+sx, y: -h, z: -r*Math.sqrt(3)/3 },
+      { x: 0+sx, y: 2*h, z: 0 }, { x: -2*r+sx, y: 2*h, z: 0 }, { x: -r+sx, y: 2*h, z: -r*Math.sqrt(3) },
+      { x: -r+sx, y: 3*h, z: -r*Math.sqrt(3)/3 }, { x: 2*r+sx, y: 2*h, z: 0 }, { x: r+sx, y: 2*h, z: -r*Math.sqrt(3) }, { x: r+sx, y: 3*h, z: -r*Math.sqrt(3)/3 }
+    ];
+    const P6 = mk(0).concat(mk(sep));
+    const figs6 = [
+      { C:0, S1:5, S2:6, U:7, D:8, def:"blue" },       // BR-left
+      { C:9, S1:13, S2:14, U:15, D:7, def:"red" },     // TR-left
+      { C:9, S1:10, S2:11, U:12, D:3, def:"blue" },    // TL-left
+      { C:0, S1:1, S2:2, U:3, D:4, def:"red" },        // BL-left
+      { C:16, S1:21, S2:22, U:23, D:24, def:"blue" },  // BR-right
+      { C:25, S1:29, S2:30, U:31, D:23, def:"red" },   // TR-right
+      { C:25, S1:26, S2:27, U:28, D:19, def:"blue" },  // TL-right
+      { C:16, S1:17, S2:18, U:19, D:20, def:"red" }    // BL-right
+    ];
+    const sepX6 = [0.25,0.3,-0.3,-0.25, 0.25,0.3,-0.3,-0.25];
+    const sepY6 = [-0.3,0.25,0.25,-0.3, -0.3,0.25,0.25,-0.3];
+    renderFigAssembly(P6, figs6, ex6Det, ex6TX, ex6TY, ex6TZ, ex6FH, ex6FV, sepX6, sepY6, triColorSwap, points, lines);
+  }
+  if (selectedId === 7 || selectedId === 8) {
+    const g = genTriadRec(selectedId === 7 ? 8 : 9);
+    return { points: g.pts, lines: g.lines };
+  }
+  return { points, lines };
+}
+
+function drawVectorPlate() {
+  // Плашка формулы больше не рисуется: формула прописана в правилах.
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Горизонтальная пунктирная линия — ровно по середине поля (для всех примеров)
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+
+  // Вертикальная пунктирная линия — ровно по центру поля (для всех примеров)
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const geo = generateGeometry(); if (!geo.points.length) { drawVectorPlate(); return; }
+
+  // 1) Центр фигуры в 3D-координатах — центроид (среднее всех точек)
+  let cx3 = 0, cy3 = 0, cz3 = 0;
+  geo.points.forEach(p => { cx3 += p.x; cy3 += p.y; cz3 += p.z; });
+  cx3 /= geo.points.length; cy3 /= geo.points.length; cz3 /= geo.points.length;
+
+  // 2) Сдвигаем все точки так, чтобы центр фигуры был в начале координат
+  let centered = geo.points.map(p => ({ x: p.x - cx3, y: p.y - cy3, z: p.z - cz3 }));
+
+  // 3) Вращение вокруг центра + проекция строго в центр канваса
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+  // Масштаб по габаритам фигуры ДО вращения (стабилен при любом угле)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let sizeX = maxX - minX, sizeY = maxY - minY, sizeZ = maxZ - minZ;
+  let size = Math.max(sizeX, sizeY, sizeZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.7) / size, (canvas.height * 0.7) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+
+  let projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - (-p.z) * sinY;
+    let z1 = p.x * sinY + (-p.z) * cosY;
+    let y2 = (-p.y) * cosX - z1 * sinX;
+    let z2 = (-p.y) * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });
+
+  // 4) Рисуем линии (сортировка по глубине для корректного перекрытия)
+  let lineEntries = geo.lines.map(line => {
+    const pt1 = safeGetPoint(projectedPoints, line.p1); const pt2 = safeGetPoint(projectedPoints, line.p2);
+    if (!pt1 || !pt2) return null;
+    return { line, pt1, pt2, depth: Math.min(pt1.depth, pt2.depth) };
+  }).filter(Boolean);
+  lineEntries.sort((a, b) => a.depth - b.depth);
+
+  ctx.lineWidth = 2.5;
+  lineEntries.forEach(entry => {
+    ctx.beginPath(); ctx.moveTo(entry.pt1.x, entry.pt1.y); ctx.lineTo(entry.pt2.x, entry.pt2.y);
+    ctx.strokeStyle = entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444";
+    ctx.stroke();
+  });
+
+  // 5) Точки
+  projectedPoints.forEach((pt) => {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
+  });
+
+  // Подписи точек-индексов у первого–четвёртого примеров
+  if (selectedId === 1 || selectedId === 2 || selectedId === 3 || selectedId === 4) {
+    ctx.save();
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillStyle = "#000000";
+    ctx.textAlign = "center";
+    projectedPoints.forEach((pt, i) => {
+      if (!pt) return;
+      // Прямое наследование цифр: каждая точка держит свою цифру, которая следует за ней при повороте.
+      let labelNum = i;
+      ctx.fillText(String(labelNum), pt.x + 11, pt.y - 9);
+    });
+    ctx.restore();
+  }
+
+  drawVectorPlate();
+}
+
+function safeGetPoint(arr, idx) { return (idx >= 0 && idx < arr.length) ? arr[idx] : null; }
+
+function rotateSegment(dir){
+  if (selectedId === 1 || selectedId === 2 || selectedId === 3) { triFlipH = !triFlipH; }
+  else if (selectedId === 4 || selectedId === 5 || selectedId === 6) { triColorSwap = !triColorSwap; }
+  if (selectedId === 5 || selectedId === 6) autoSaveEx5Pos();
+  draw();
+}
+
+function rotateVertical(dir){
+  if (selectedId === 1 || selectedId === 2 || selectedId === 3) { triFlipV = !triFlipV; }
+  else if (selectedId === 4) { if (detachState) { detFlipV = !detFlipV; } else { triFlipV = !triFlipV; } }
+  else if (selectedId === 5) { if (ex5Active >= 0 && !ex5Fix[ex5Active]) { ex5FV[ex5Active] = !ex5FV[ex5Active]; } }
+  else if (selectedId === 6) { if (ex6Active >= 0 && !ex6Fix[ex6Active]) { ex6FV[ex6Active] = !ex6FV[ex6Active]; } }
+  if (selectedId === 5 || selectedId === 6) autoSaveEx5Pos();
+  draw();
+}
+
+function toggleSplit(){
+  if (selectedId === 4) {
+    detachState = !detachState;
+    draw();
+    return;
+  }
+  if (selectedId === 5 || selectedId === 6) {
+    const n = selectedId === 6 ? 8 : 4;
+    const det = selectedId === 6 ? ex6Det : ex5Det;
+    const fix = selectedId === 6 ? ex6Fix : ex5Fix;
+    // ◄► отделяет СЛЕДУЮЩУЮ состыкованную фигуру (порядок по индексам). Без отделяемых —
+    // циклически переключает активную и АВТОМАТИЧЕСКИ разблокирует её, чтобы можно было двигать.
+    let fused = -1;
+    for (let k = 0; k < n; k++) if (!det[k]) { fused = k; break; }
+    if (fused >= 0) {
+      det[fused] = true; fix[fused] = false;
+      if (selectedId === 6) ex6Active = fused; else ex5Active = fused;
+    } else {
+      let a = (selectedId === 6 ? ex6Active : ex5Active);
+      do { a = (a + 1) % n; } while (!det[a]);
+      if (selectedId === 6) { ex6Active = a; ex6Fix[a] = false; } else { ex5Active = a; ex5Fix[a] = false; }
+    }
+    updateEx5Controls();
+    autoSaveEx5Pos();
+    draw();
+  }
+}
+
+function moveEx5(axis, dir){
+  if (selectedId === 5 || selectedId === 6) {
+    const is6 = selectedId === 6;
+    const a = is6 ? ex6Active : ex5Active;
+    const det = is6 ? ex6Det : ex5Det;
+    const fix = is6 ? ex6Fix : ex5Fix;
+    if (a < 0 || !det[a] || fix[a]) return;
+    const step = 0.5;
+    const dv = (dir === '+') ? step : -step;
+    if (is6) {
+      if (axis === 'x') ex6TX[a] += dv; else if (axis === 'y') ex6TY[a] += dv; else ex6TZ[a] += dv;
+      ex6TX[a] = Math.max(-6, Math.min(6, ex6TX[a]));
+      ex6TY[a] = Math.max(-6, Math.min(6, ex6TY[a]));
+      ex6TZ[a] = Math.max(-6, Math.min(6, ex6TZ[a]));
+    } else {
+      if (axis === 'x') ex5TX[a] += dv; else if (axis === 'y') ex5TY[a] += dv; else ex5TZ[a] += dv;
+      ex5TX[a] = Math.max(-6, Math.min(6, ex5TX[a]));
+      ex5TY[a] = Math.max(-6, Math.min(6, ex5TY[a]));
+      ex5TZ[a] = Math.max(-6, Math.min(6, ex5TZ[a]));
+    }
+    autoSaveEx5Pos();
+    draw();
+  }
+}
+
+function fixEx5(){
+  if (selectedId === 5 || selectedId === 6) {
+    if (selectedId === 6) {
+      const a = ex6Active;
+      if (a >= 0 && ex6Det[a]) { ex6Fix[a] = !ex6Fix[a]; updateEx5Controls(); autoSaveEx5Pos(); draw(); }
+    } else {
+      const a = ex5Active;
+      if (a >= 0 && ex5Det[a]) { ex5Fix[a] = !ex5Fix[a]; updateEx5Controls(); autoSaveEx5Pos(); draw(); }
+    }
+  }
+}
+
+function updateEx5Controls(){
+  const anyDet = (selectedId === 6 ? ex6Det : ex5Det).some(Boolean);
+  ex5MoveBtnIds().forEach(id => { const b = document.getElementById(id); if (b) b.style.display = anyDet ? 'block' : 'none'; });
+  const fb = document.getElementById('fix-btn');
+  if (fb) fb.style.display = anyDet ? 'block' : 'none';
+}
+
+const EX5_SAVE_KEY = 'triad073_ex5_pos';
+
+// ===== ВТОРОЙ ВАРИАНТ построения примера 6: точки к сращиванию (слить 4 пары по 2) =====
+// Найдены 4 самые близкие пары точек, каждая принадлежит двум РАЗНЫМ фигурам.
+// Их объединяем (каждая пара -> одна общая точка), не нарушая связи:
+//   1. g0 : BR-left[0] центр  <->  BL-left[3] центр
+//   2. g7 : BR-left[0] апекс-верх  <->  TR-left[1] апекс-низ
+//   3. g3 : TL-left[2] апекс-низ   <->  BL-left[3] апекс-верх
+//   4. g9 : TR-left[1] центр  <->  TL-left[2] центр
+// Итог: левый блок смыкается в единый монолит (канонические общие точки g0,g3,g7,g9).
+try { console.log('[073] 4 пары к сращиванию: g0(BR-left/BL-left), g7(BR-left/TR-left), g3(TL-left/BL-left), g9(TR-left/TL-left)'); } catch (e) {}
+
+function autoSaveEx5Pos(){
+  const s = { ex5Det, ex5Fix, ex5Active, ex5TX, ex5TY, ex5TZ, ex5FH, ex5FV, ex6Det, ex6Fix, ex6Active, ex6TX, ex6TY, ex6TZ, ex6FH, ex6FV, triColorSwap };
+  try { localStorage.setItem(EX5_SAVE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+function restoreEx5Pos(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(EX5_SAVE_KEY) || 'null'); } catch (e) { s = null; }
+  if (s && typeof s === 'object') {
+    if (Array.isArray(s.ex5Det)) ex5Det = s.ex5Det;
+    if (Array.isArray(s.ex5Fix)) ex5Fix = s.ex5Fix;
+    if (typeof s.ex5Active === 'number') ex5Active = s.ex5Active;
+    if (Array.isArray(s.ex5TX)) ex5TX = s.ex5TX;
+    if (Array.isArray(s.ex5TY)) ex5TY = s.ex5TY;
+    if (Array.isArray(s.ex5TZ)) ex5TZ = s.ex5TZ;
+    if (Array.isArray(s.ex5FH)) ex5FH = s.ex5FH;
+    if (Array.isArray(s.ex5FV)) ex5FV = s.ex5FV;
+    if (Array.isArray(s.ex6Det)) ex6Det = s.ex6Det;
+    if (Array.isArray(s.ex6Fix)) ex6Fix = s.ex6Fix;
+    if (typeof s.ex6Active === 'number') ex6Active = s.ex6Active;
+    if (Array.isArray(s.ex6TX)) ex6TX = s.ex6TX;
+    if (Array.isArray(s.ex6TY)) ex6TY = s.ex6TY;
+    if (Array.isArray(s.ex6TZ)) ex6TZ = s.ex6TZ;
+    if (Array.isArray(s.ex6FH)) ex6FH = s.ex6FH;
+    if (Array.isArray(s.ex6FV)) ex6FV = s.ex6FV;
+    triColorSwap = !!s.triColorSwap;
+  }
+}
+
+function ex5MoveBtnIds(){
+  return ['depth-near-btn','depth-far-btn','vert-up-btn','vert-down-btn','horiz-left-btn','horiz-right-btn','fix-btn'];
+}
+
+function animate() { if (isAnimating && !isDragging && selectedId !== null) { angleY += 0.005; draw(); } requestAnimationFrame(animate); }
+
+initTable(); 
+setTimeout(() => { 
+  resizeCanvas(); 
+  selectItem(1); 
+  
+  isAnimating = false; 
+  const allButtons = Array.from(document.querySelectorAll("button"));
+  const targetBtn = allButtons.find(b => b.innerText.trim() === "Остановить");
+  
+  if (targetBtn) {
+    targetBtn.innerText = "Движение";
+    targetBtn.style.backgroundColor = "#2563eb";
+    targetBtn.style.background = "#2563eb";
+  }
+  
+  animate(); 
+}, 50);
+</script>
+</body>
+</html>

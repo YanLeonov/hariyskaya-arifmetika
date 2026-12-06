@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>х`Арийская арифметика</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #1a1a1a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #app-container { display: flex; flex-direction: column; width: 100vw; height: 100vh; padding: 10px; background-color: #0f172a; }
+        #header-menu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 10px; background: #1e293b; border-radius: 8px; border: 1px solid #334155; }
+        .brand-title { font-size: 20px; font-weight: bold; color: #f43f5e; white-space: nowrap; }
+        .nav-buttons { display: flex; flex-wrap: wrap; gap: 6px; flex-grow: 1; justify-content: flex-end; }
+        .nav-btn { padding: 6px 14px; border: 2px solid #3b82f6; background: transparent; color: #3b82f6; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s ease; text-transform: lowercase; }
+        .nav-btn.active { background: #3b82f6; color: #fff; }
+        .nav-btn:hover { background: rgba(59,130,246,0.1); }
+        .nav-btn.active:hover { background: #2563eb; }
+        #main-content { display: flex; gap: 10px; flex-grow: 1; height: calc(100% - 70px); min-height: 0; }
+        #left-panel { width: 320px; min-width: 320px; background: #1e293b; border-radius: 8px; border: 1px solid #334155; padding: 8px; height: 100%; }
+        #table-container { width: 100%; height: 100%; overflow: hidden; }
+        #multiplication-table { width: 100%; height: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+        #multiplication-table tbody { width: 100%; height: 100%; display: table; }
+        #multiplication-table tr { display: table-row; }
+        #multiplication-table td { border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; background: #fff; transition: all 0.15s ease; text-align: center; vertical-align: middle; padding: 0; }
+        #multiplication-table td:hover { background: #fee2e2; }
+        #multiplication-table tr.selected-row td { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: bold; }
+        .cell-text { font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .td-left { color: #1e3a8a; }
+        .td-right { color: #1e3a8a; }
+        #multiplication-table tr.selected-row .td-left, #multiplication-table tr.selected-row .td-right { color: #fff; }
+        #right-panel { flex-grow: 1; background: #1e293b; border-radius: 8px; border: 1px solid #334155; position: relative; height: 100%; display: flex; flex-direction: column; min-width: 0; }
+        .panel-title { padding: 10px 14px; color: #fff; font-size: 16px; font-weight: bold; border-bottom: 1px solid #334155; background: #1e293b; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+        #canvas-container { flex-grow: 1; position: relative; min-height: 0; width: 100%; height: 100%; background: #000; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; overflow: hidden; }
+        canvas { display: block; width: 100%; height: 100%; }
+        #save-btn { position: absolute; bottom: 15px; right: 15px; padding: 8px 16px; background: #22c55e; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; z-index: 10; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: background 0.2s; }
+        #save-btn:hover { background: #16a34a; }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <div id="header-menu">
+            <div class="brand-title">х`Арийская арифметика</div>
+            <div class="nav-buttons">
+                <button class="nav-btn" data-type="harmonic">Гармоническая cly</button>
+                <button class="nav-btn active" data-type="triad">Триадная cly</button>
+                <button class="nav-btn" data-type="even">Ровная cly</button>
+                <button class="nav-btn" data-type="pyramidal">Пирамидальная cly</button>
+                <button class="nav-btn" data-type="prismatic">Призменная cly</button>
+                <button class="nav-btn" data-type="fivefold">Пядивая cly</button>
+                <button class="nav-btn" data-type="time">Время</button>
+            </div>
+        </div>
+        <div id="main-content">
+            <div id="left-panel">
+                <div id="table-container">
+                    <table id="multiplication-table">
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="right-panel">
+                <div class="panel-title" id="dynamic-panel-title">Триадная система умножения</div>
+                <div id="canvas-container">
+                    <canvas id="renderCanvas"></canvas>
+                    <button id="save-btn">Сохранить чат (AI-Lab)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const itemsData = [
+            { id: 1,  left: "3 · 2 ≡ 3",  right: "3 × 2 ≡ 4",   mode2d: 2, mode3d: 4,  f2d: "3·2≡3",  f3d: "¬¹3×2≡4" },
+            { id: 2,  left: "3 · 3 ≡ 6",  right: "3 × 3 ≡ 10",  mode2d: 3, mode3d: 10, f2d: "3·3≡6",  f3d: "¬¹3×3≡10" },
+            { id: 3,  left: "3 · 4 ≡ 10", right: "3 × 4 = 20",  mode2d: 4, mode3d: 20, f2d: "3·4≡10", f3d: "¬¹3×4≡20" },
+            { id: 4,  left: "3 · 5 ≡ 15", right: "3 × 5 = 35",  mode2d: 5, mode3d: 35, f2d: "3·5≡15", f3d: "¬¹3×5≡35" },
+            { id: 5,  left: "3 · 6 ≡ 21", right: "3 × 6 = 56",  mode2d: 6, mode3d: 56, f2d: "3·6≡21", f3d: "¬¹3×6≡56" },
+            { id: 6,  left: "3 · 7 ≡ 28", right: "3 × 7 = 84",  mode2d: 7, mode3d: 84, f2d: "3·7≡28", f3d: "¬¹3×7≡84" },
+            { id: 7,  left: "3 · 8 ≡ 36", right: "3 × 8 = 120", mode2d: 8, mode3d: 120,f2d: "3·8≡36", f3d: "¬¹3×8≡120" },
+            { id: 8,  left: "3 · 9 ≡ 45", right: "3 × 9 = 165", mode2d: 9, mode3d: 165,f2d: "3·9≡45", f3d: "¬¹3×9≡165" },
+            { id: 9,  left: "3 · 10 ≡ 55",right: "3 × 10 = 220",mode2d: 10,mode3d: 220,f2d: "3·10≡55",f3d: "¬¹3×10≡220" },
+            { id: 10, left: "3 · 11 ≡ 66",right: "3 × 11 = 286",mode2d: 11,mode3d: 286,f2d: "3·11≡66",f3d: "¬¹3×11≡286" },
+            { id: 11, left: "3 · 12 ≡ 78",right: "3 × 12 = 364",mode2d: 12,mode3d: 364,f2d: "3·12≡78",f3d: "¬¹3×12直播" },
+            { id: 12, left: "3 · 13 ≡ 91",right: "3 × 13 = 455",mode2d: 13,mode3d: 455,f2d: "3·13≡91",f3d: "¬¹3×13≡455" },
+            { id: 13, left: "3 · 14 ≡ 105",right:"3 × 14 = 560",mode2d: 14,mode3d: 560,f2d: "3·14≡105",f3d: "¬¹3×14≡560" },
+            { id: 14, left: "3 · 15 ≡ 120",right:"3 × 15 = 680",mode2d: 15,mode3d: 680,f2d: "3·15≡120",f3d: "¬¹3×15≡680" },
+            { id: 15, left: "3 · 16 ≡ 136",right:"3 × 16 = 816",mode2d: 16,mode3d: 816,f2d: "3·16≡136",f3d: "¬¹3×16≡816" }
+        ];
+
+        let selectedId = 1;
+        let is3DMode = true;
+        const canvas = document.getElementById('renderCanvas');
+        const ctx = canvas.getContext('2d');
+        let scale = 1.0;
+        let offsetX = 0;
+        let offsetY = 0;
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let angleX = 0.4;
+        let angleY = -0.5;
+
+        function initTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            const rowCount = itemsData.length;
+            itemsData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-id', item.id);
+                tr.style.height = `${100 / rowCount}%`;
+                if (item.id === selectedId) tr.classList.add('selected-row');
+                
+                const tdL = document.createElement('td');
+                tdL.className = 'td-left';
+                const spanL = document.createElement('span');
+                spanL.className = 'cell-text';
+                spanL.textContent = item.left;
+                tdL.appendChild(spanL);
+                
+                const tdR = document.createElement('td');
+                tdR.className = 'td-right';
+                const spanR = document.createElement('span');
+                spanR.className = 'cell-text';
+                spanR.textContent = item.right;
+                tdR.appendChild(spanR);
+                
+                tr.appendChild(tdL);
+                tr.appendChild(tdR);
+                
+                tdL.addEventListener('click', () => { selectItem(item.id, false); });
+                tdR.addEventListener('click', () => { selectItem(item.id, true); });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function selectItem(id, mode3D) {
+            selectedId = id;
+            is3DMode = mode3D;
+            document.querySelectorAll('#multiplication-table tr').forEach(tr => {
+                if (parseInt(tr.getAttribute('data-id')) === id) {
+                    tr.classList.add('selected-row');
+                } else {
+                    tr.classList.remove('selected-row');
+                }
+            });
+            resetView();
+            draw();
+        }
+
+        function resetView() {
+            scale = 1.0;
+            offsetX = 0;
+            offsetY = 0;
+            angleX = 0.4;
+            angleY = -0.5;
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            draw();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+        document.addEventListener('keydown', (e) => { if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '0')) e.preventDefault(); });
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.clientX - previousMousePosition.x;
+            const deltaY = e.clientY - previousMousePosition.y;
+            if (is3DMode) {
+                angleY += deltaX * 0.01;
+                angleX += deltaY * 0.01;
+            } else {
+                offsetX += deltaX;
+                offsetY += deltaY;
+            }
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+            draw();
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomFactor = 1.1;
+            if (e.deltaY < 0) { scale *= zoomFactor; } else { scale /= zoomFactor; }
+            draw();
+        }, { passive: false });
+
+        function drawVectorText(text, startX, startY, size) {
+            ctx.save();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            let curX = startX;
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                if (char === '¬' && text[i+1] === '¹') {
+                    ctx.beginPath();
+                    ctx.moveTo(curX, startY - size * 0.4);
+                    ctx.lineTo(curX + size * 0.25, startY - size * 0.4);
+                    ctx.lineTo(curX + size * 0.25, startY - size * 0.1);
+                    ctx.stroke();
+                    ctx.font = `600 ${size * 0.45}px sans-serif`;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText('1', curX + size * 0.05, startY - size * 0.45);
+                    curX += size * 0.35;
+                    i++;
+                    continue;
+                }
+                if (char === '·') {
+                    ctx.beginPath();
+                    ctx.arc(curX + size * 0.2, startY - size * 0.25, size * 0.12, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    curX += size * 0.4;
+                    continue;
+                }
+                if (char === '×') {
+                    ctx.beginPath();
+                    ctx.moveTo(curX + size * 0.05, startY - size * 0.4);
+                    ctx.lineTo(curX + size * 0.35, startY - size * 0.1);
+                    ctx.moveTo(curX + size * 0.35, startY - size * 0.4);
+                    ctx.lineTo(curX + size * 0.05, startY - size * 0.1);
+                    ctx.stroke();
+                    curX += size * 0.4;
+                    continue;
+                }
+                if (char === '≡') {
+                    ctx.beginPath();
+                    let y1 = startY - size * 0.35;
+                    let y2 = startY - size * 0.25;
+                    let y3 = startY - size * 0.15;
+                    ctx.moveTo(curX + size * 0.05, y1); ctx.lineTo(curX + size * 0.4, y1);
+                    ctx.moveTo(curX + size * 0.05, y2); ctx.lineTo(curX + size * 0.4, y2);
+                    ctx.moveTo(curX + size * 0.05, y3); ctx.lineTo(curX + size * 0.4, y3);
+                    ctx.stroke();
+                    curX += size * 0.45;
+                    continue;
+                }
+                ctx.font = `600 ${size * 0.75}px sans-serif`;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(char, curX, startY - size * 0.1);
+                curX += ctx.measureText(char).width + 2;
+            }
+            ctx.restore();
+            return curX - startX;
+        }
+
+        function project(x, y, z, cx, cy) {
+            let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+            let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+            let x1 = x * cosY - z * sinY;
+            let z1 = x * sinY + z * cosY;
+            let y2 = y * cosX - z1 * sinX;
+            let z2 = y * sinX + z1 * cosX;
+            let fov = 400;
+            let dist = 5;
+            let sz = fov / (z2 + dist) * scale;
+            return {
+                x: cx + x1 * sz + offsetX,
+                y: cy + y2 * sz + offsetY,
+                r: sz,
+                depth: z2
+            };
+        }
+
+        function generateSpheres(count) {
+            let list = [];
+            if (!is3DMode) {
+                for (let i = 0; i < count; i++) {
+                    list.push({ x: (i - (count - 1) / 2) * 2, y: 0, z: 0 });
+                }
+            } else {
+                if (count === 4) {
+                    let r = 1.0;
+                    let alt = Math.sqrt(3);
+                    let pyrH = Math.sqrt(6) * 2 / 3;
+                    list.push({ x: 0, y: -pyrH * r / 2, z: -alt * r / 3 });
+                    list.push({ x: -r, y: -pyrH * r / 2, z: alt * r / 6 });
+                    list.push({ x: r, y: -pyrH * r / 2, z: alt * r / 6 });
+                    list.push({ x: 0, y: pyrH * r / 2, z: 0 });
+                } else {
+                    let r = 1.0;
+                    let baseTri = 4;
+                    let alt = Math.sqrt(3);
+                    let pyrH = Math.sqrt(6) * 2 / 3;
+                    list.push({ x: 0, y: -pyrH * r / 2, z: -alt * r / 3 });
+                    list.push({ x: -r, y: -pyrH * r / 2, z: alt * r / 6 });
+                    list.push({ x: r, y: -pyrH * r / 2, z: alt * r / 6 });
+                    list.push({ x: 0, y: pyrH * r / 2, z: 0 });
+                    let rem = count - 4;
+                    let curIdx = 0;
+                    while (rem > 0) {
+                        let pack = Math.min(rem, 4);
+                        let shX = (curIdx + 1) * 2.2;
+                        let shY = 0;
+                        let shZ = 0;
+                        list.push({ x: 0 + shX, y: -pyrH * r / 2 + shY, z: -alt * r / 3 + shZ });
+                        list.push({ x: -r + shX, y: -pyrH * r / 2 + shY, z: alt * r / 6 + shZ });
+                        list.push({ x: r + shX, y: -pyrH * r / 2 + shY, z: alt * r / 6 + shZ });
+                        list.push({ x: 0 + shX, y: pyrH * r / 2 + shY, z: 0 + shZ });
+                        rem -= pack;
+                        curIdx++;
+                    }
+                }
+            }
+            return list;
+        }
+
+        function drawSphere(ctx, sx, sy, radius) {
+            if (radius <= 0) return;
+            ctx.save();
+            let grad = ctx.createRadialGradient(
+                sx - radius * 0.3, sy - radius * 0.3, radius * 0.1,
+                sx, sy, radius
+            );
+            grad.addColorStop(0, '#ff9999');
+            grad.addColorStop(0.2, '#ff0000');
+            grad.addColorStop(0.8, '#990000');
+            grad.addColorStop(1, '#4a0000');
+            ctx.beginPath();
+            ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPlacards() {
+            const currentItem = itemsData[selectedId - 1];
+            if (!currentItem) return;
+
+            let textMode = is3DMode ? "Трехмерное умножение (объемная триада)" : "Двухмерное умножение (малая триада)";
+            ctx.font = "bold 13px sans-serif";
+            let tw1 = ctx.measureText(textMode).width;
+            let padW = 15, padH = 10, rectH = 34;
+            let w1 = tw1 + padW * 2;
+            let x1 = 15, y1 = 15;
+
+            ctx.save();
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.roundRect(x1, y1, w1, rectH, 6);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(textMode, x1 + padW, y1 + rectH / 2);
+            ctx.restore();
+
+            if (is3DMode) {
+                let formulaStr = currentItem.f3d;
+                let size = 30;
+                let tempCanvas = document.createElement('canvas');
+                let tempCtx = tempCanvas.getContext('2d');
+                tempCtx.font = `600 ${size * 0.75}px sans-serif`;
+                let wForm = 130 + (formulaStr.length * 12);
+                let w2 = wForm + padW * 2;
+                let x2 = canvas.width - w2 - 15;
+                let y2 = 15;
+
+                ctx.save();
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.roundRect(x2, y2, w2, rectH, 6);
+                ctx.fill();
+                let fStartX = x2 + padW;
+                let fStartY = y2 + rectH - 6;
+                drawVectorText(formulaStr, fStartX, fStartY, size);
+                ctx.restore();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let cx = canvas.width / 2;
+            let cy = canvas.height / 2;
+            const currentItem = itemsData[selectedId - 1];
+            if (!currentItem) return;
+            let count = is3DMode ? currentItem.mode3d : currentItem.mode2d;
+            let spheres = generateSpheres(count);
+
+            let projected = spheres.map(p => {
+                return { proj: project(p.x, p.y, p.z, cx, cy), raw: p };
+            });
+
+            if (is3DMode) {
+                projected.sort((a, b) => b.proj.depth - a.proj.depth);
+            }
+
+            projected.forEach(item => {
+                drawSphere(ctx, item.proj.x, item.proj.y, item.proj.r);
+            });
+
+            drawPlacards();
+        }
+
+        initTable();
+        setTimeout(() => { resizeCanvas(); }, 50);
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Х`Арийская арифметика — Пядевая Система</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f0f4f8; 
+            margin: 0; 
+            padding: 10px; 
+            height: 100vh; 
+            box-sizing: border-box; 
+            overflow: hidden; 
+        }
+        .container { 
+            max-width: 1400px; 
+            height: calc(100vh - 20px); 
+            margin: 0 auto; 
+            background: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .top-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .top-header h1 {
+            color: #0056b3;
+            margin: 0;
+            font-size: 22px;
+            white-space: nowrap;
+            padding-left: 20px; 
+        }
+        .tabs { 
+            display: flex; 
+            gap: 8px; 
+            margin: 0; 
+            margin-left: auto; 
+            flex-wrap: nowrap;
+        }
+        .tab-btn { 
+            padding: 6px 14px; 
+            font-size: 14px; 
+            border: 2px solid #0056b3; 
+            background: white; 
+            color: #0056b3; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            white-space: nowrap;
+        }
+        .tab-btn.active { background: #0056b3; color: white; }
+        .main-content { 
+            display: grid; 
+            grid-template-columns: 1.25fr 1.75fr; 
+            gap: 20px; 
+            flex: 1; 
+            min-height: 0; 
+        }
+        .left-panel { 
+            background: #eef3f9; 
+            padding: 15px; 
+            border-radius: 6px; 
+            height: 100%; 
+            overflow-y: auto; 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+        }
+        .system-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; margin-bottom: 15px; }
+        .system-table th { background: #0056b3; color: white; padding: 6px 4px; font-size: 13px; text-align: center; position: sticky; top: 0; border-radius: 4px; z-index: 10; }
+        .clickable-cell { background: #ffffff; border: 2px solid #0056b3 !important; padding: 6px 4px; text-align: center; font-size: 12px; color: #0056b3; font-weight: bold; cursor: pointer; border-radius: 6px; white-space: nowrap; overflow: hidden; }
+        .clickable-cell.selected-item { background: #0056b3 !important; color: white !important; }
+        .calc-box { background: #fff; padding: 12px; border-radius: 6px; border: 2px solid #557295; color: #333; margin-top: auto; }
+        .calc-step-btn { background: #f0f4f8; border: 1px solid #0056b3; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 4px 0; width: 100%; text-align: left; font-size: 12px; color: #0056b3; }
+        .visualizer { 
+            flex: 1; 
+            position: relative; 
+            border: 2px solid #557295; 
+            border-radius: 4px; 
+            margin-top: 10px; 
+            background: #223143; 
+            user-select: none; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #canvas3d { display: block; background: #223143; }
+        .bg-image-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+        .bg-image-layer img { width: 100%; height: 100%; object-fit: fill; display: none; }
+        .footer-action { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; color: black; font-size: 13px; }
+        #coord-info { background: #ffeb3b; padding: 10px 14px; font-size: 14px; font-weight: bold; border-radius: 6px; border: 2px solid #ffbb00; color: #000; margin-top: 10px; text-align: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-header">
+        <h1 id="system-title">Пядевая система мер</h1>
+        <div class="tabs">
+            <button class="tab-btn active">Пядевая</button>
+            <button class="tab-btn">Гармоническая</button>
+            <button class="tab-btn">Триадная</button>
+            <button class="tab-btn">Ровная</button>
+            <button class="tab-btn">Пирамидальная</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="left-panel">
+            <table class="system-table">
+                <thead>
+                    <tr><th style="width: 15%;">Знак</th><th style="width: 25%;">Соответств.</th><th style="width: 30%;">Величина</th><th style="width: 30%;">Имя</th></tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+            <div id="coord-info">Подключение изображений из GitHub...</div>
+            <div class="calc-box">
+                <button class="calc-step-btn" id="step-0" onclick="runCalcStep(0)">1. Приведение к Пядям</button>
+                <button class="calc-step-btn" id="step-1" onclick="runCalcStep(1)">2. Объемно-временная форма</button>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div class="visualizer">
+                <div class="bg-image-layer">
+                    <img id="img-hand" src="https://githubusercontent.com" alt="Кисть">
+                    <img id="img-body" src="https://githubusercontent.com" alt="Тело">
+                </div>
+                <canvas id="canvas3d"></canvas>
+            </div>
+            <div class="footer-action">
+                <span>Управление: Зажмите жёлтую точку левой кнопкой мыши для калибровки линий.</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let canvas, ctx;
+    let selectedRowIndex = 0;
+    let isExampleMode = false;
+    let pulseOpacity = 1.0;
+    let pulseDirection = -1;
+    let activePoint = null; 
+
+    // Считывание картинок напрямую из HTML-тегов, без блокировок file://
+    let imgHand, imgBody;
+    window.addEventListener('DOMContentLoaded', () => {
+        imgHand = document.getElementById('img-hand');
+        imgBody = document.getElementById('img-body');
+        imgHand.onload = onImagesLoaded;
+        imgBody.onload = onImagesLoaded;
+    });
+
+    function onImagesLoaded() {
+        onWindowResize();
+        updateSelection(selectedRowIndex);
+    }
+
+    // Ваши жестко зафиксированные пиксельные координаты калибровки
+    const lineCoordinates = {
+        0: { x1: 469, y1: 26, x2: 683, y2: 94 },   // Пядь большая
+        1: { x1: 86, y1: 285, x2: 240, y2: 278 },  // Пядь малая
+        2: { x1: 619, y1: 110, x2: 597, y2: 159 }, // Казённый вершок
+        3: { x1: 597, y1: 279, x2: 629, y2: 281 }, // Народный вершок
+        4: { x1: 618, y1: 215, x2: 618, y2: 252 }, // Ноготь
+        5: { x1: 240, y1: 278, x2: 295, y2: 275 }, // Кувырок
+        6: { x1: 79, y1: 55, x2: 292, y2: 56 },   // Пядь с кувырком
+        7: { x1: 350, y1: 200, x2: 450, y2: 200 }, // Линия
+        8: { x1: 350, y1: 220, x2: 450, y2: 220 }, // Волос
+        9: { x1: 350, y1: 240, x2: 450, y2: 240 }, // Волосок
+        10: { x1: 350, y1: 150, x2: 500, y2: 150 }, // Стопа
+        11: { x1: 350, y1: 170, x2: 500, y2: 170 }, // Локоть
+        12: { x1: 350, y1: 190, x2: 500, y2: 190 }, // Аршин
+        13: { x1: 350, y1: 210, x2: 500, y2: 210 }  // Шаг
+    };
+
+    const pjadTableData = [
+        { group: "Основные малые меры", sign: "ћ б", match: "1 ћ", valText: "17,78 см", name: "Пядь большая", imageType: "hand" },
+        { group: "Основные малые меры", sign: "ћ м", match: "1/2 ћ", valText: "8,89 см", name: "Пядь малая", imageType: "hand" },
+        { group: "Основные малые меры", sign: "В к", match: "1/4 ћ", valText: "4,445 см", name: "Казённый вершок", imageType: "hand" },
+        { group: "Основные малые меры", sign: "В н", match: "1/4 ћ", valText: "4,445 см", name: "Народный вершок", imageType: "hand" },
+        { group: "Основные малые меры", sign: "Н", match: "1/16 ћ", valText: "1,11125 см", name: "Ноготь", imageType: "hand" },
+        { group: "Основные малые меры", sign: "Кв", match: "—", valText: "—", name: "Кувырок", imageType: "hand" },
+        { group: "Основные малые меры", sign: "ћ+К", match: "—", valText: "—", name: "Пядь с кувырком", imageType: "hand" },
+        { group: "Основные малые меры", sign: "Л", match: "1/256 ћ", valText: "0,069453125 см", name: "Линия", imageType: "hand" },
+        { group: "Основные малые меры", sign: "Вл", match: "1/4096 ћ", valText: "~ 4 мкр", name: "Волос", imageType: "hand" },
+        { group: "Основные малые меры", sign: "Влк", match: "1/65536 ћ", valText: "~ 0,25 мкр", name: "Волосок", imageType: "hand" },
+        { group: "Основные средние меры", sign: "Сп", match: "2 ћ", valText: "35,56 см", name: "Стопа", imageType: "body" },
+        { group: "Основные средние меры", sign: "Лк", match: "3 ћ", valText: "53,34 см", name: "Локоть", imageType: "body" },
+        { group: "Основные средние меры", sign: "Ар", match: "4 ћ", valText: "71,12 см", name: "Аршин", imageType: "body" },
+        { group: "Основные средние меры", sign: "Ш", match: "5 ћ", valText: "88,90 см", name: "Шаг", imageType: "body" }
+    ];
+
+    function init() {
+        canvas = document.getElementById('canvas3d');
+        ctx = canvas.getContext('2d');
+        buildTable();
+        setupMouseEvents();
+        setInterval(tickPulse, 16);
+        onWindowResize();
+        updateSelection(0);
+    }
+
+    function buildTable() {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        let currentGroup = '';
+        
+        pjadTableData.forEach((m, i) => {
+            if (m.group !== currentGroup) {
+                currentGroup = m.group;
+                const trG = document.createElement('tr');
+                const thG = document.createElement('td');
+                thG.colSpan = 4;
+                thG.style.background = "#557295";
+                thG.style.color = "white";
+                thG.style.fontWeight = "bold";
+                thG.style.padding = "6px 8px";
+                thG.style.fontSize = "12px";
+                thG.innerHTML = currentGroup;
+                trG.appendChild(thG);
+                tbody.appendChild(trG);
+            }
+
+            const tr = document.createElement('tr');
+            tr.id = `row-${i}`;
+            ["sign", "match", "valText", "name"].forEach(key => {
+                const td = document.createElement('td');
+                td.className = "clickable-cell";
+                td.innerHTML = m[key];
+                td.onclick = function() { isExampleMode = false; updateSelection(i); };
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+    function updateSelection(index) {
+        if (index >= pjadTableData.length) return;
+        selectedRowIndex = index;
+        document.querySelectorAll('.clickable-cell').forEach(cell => cell.classList.remove('selected-item'));
+        
+        const rows = document.getElementById(`row-${index}`);
+        if(rows) {
+            for(let cell of rows.children) cell.classList.add('selected-item');
+        }
+        
+        document.getElementById('system-title').innerHTML = `Пядевая система: ${pjadTableData[index].name}`;
+        
+        onWindowResize();
+        showCoords();
+    }
+
+    function showCoords() {
+        const coords = lineCoordinates[selectedRowIndex];
+        const info = document.getElementById('coord-info');
+        if (coords) {
+            info.innerHTML = `${pjadTableData[selectedRowIndex].name}: { x1: ${Math.round(coords.x1)}, y1: ${Math.round(coords.y1)}, x2: ${Math.round(coords.x2)}, y2: ${Math.round(coords.y2)} }`;
+        }
+    }
+
+    function setupMouseEvents() {
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+            const coords = lineCoordinates[selectedRowIndex];
+            if (!coords) return;
+
+            if (Math.sqrt((mx - coords.x1)**2 + (my - coords.y1)**2) < 35) activePoint = 'p1';
+            else if (Math.sqrt((mx - coords.x2)**2 + (my - coords.y2)**2) < 35) activePoint = 'p2';
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!activePoint) return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+            const coords = lineCoordinates[selectedRowIndex];
+            if (!coords) return;
+
+            if (activePoint === 'p1') { coords.x1 = mx; coords.y1 = my; }
+            else if (activePoint === 'p2') { coords.x2 = mx; coords.y2 = my; }
+            
+            showCoords();
+            renderScene();
+        });
+
+        window.addEventListener('mouseup', () => activePoint = null);
+    }
+
+    function tickPulse() {
+        pulseOpacity += pulseDirection * 0.02;
+        if (pulseOpacity <= 0.4) { pulseOpacity = 0.4; pulseDirection = 1; }
+        if (pulseOpacity >= 1.0) { pulseOpacity = 1.0; pulseDirection = -1; }
+        renderScene();
+    }
+
+    function renderScene() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const currentMeta = pjadTableData[selectedRowIndex];
+        let targetImg = (currentMeta.imageType === 'hand') ? imgHand : imgBody;
+
+        if (targetImg && targetImg.complete) {
+            ctx.drawImage(targetImg, 0, 0, canvas.width, canvas.height);
+        }
+
+        const coords = lineCoordinates[selectedRowIndex];
+        if (!coords) return;
+
+        // 1. Зелёный пунктир ограничений (грани)
+        ctx.save();
+        ctx.strokeStyle = "#28a745";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(coords.x1 - 1, coords.y1 - 40, 2, 80);
+        ctx.strokeRect(coords.x2 - 1, coords.y2 - 40, 2, 80);
+        ctx.restore();
+
+        // 2. Красная сплошная линия самой меры
+        ctx.save();
+        ctx.globalAlpha = pulseOpacity;
+        ctx.strokeStyle = "#d32f2f";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(coords.x1, coords.y1);
+        ctx.lineTo(coords.x2, coords.y2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Жёлтые маркеры для перетаскивания
+        ctx.fillStyle = "#ffbb00";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(coords.x1, coords.y1, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(coords.x2, coords.y2, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+
+    function onWindowResize() {
+        const visualizer = canvas.parentElement;
+        if (!pjadTableData[selectedRowIndex]) return;
+        
+        let targetImg = (pjadTableData[selectedRowIndex].imageType === 'body') ? imgBody : imgHand;
+        
+        if (targetImg && targetImg.complete && targetImg.width > 0) {
+            let pWidth = visualizer.clientWidth || 750;
+            let pHeight = visualizer.clientHeight || 460;
+            let imgRatio = targetImg.width / targetImg.height;
+            let panelRatio = pWidth / pHeight;
+
+            if (imgRatio > panelRatio) {
+                canvas.width = pWidth;
+                canvas.height = pWidth / imgRatio;
+            } else {
+                canvas.height = pHeight;
+                canvas.width = pHeight * imgRatio;
+            }
+        } else {
+            canvas.width = visualizer.clientWidth || 750;
+            canvas.height = visualizer.clientHeight || 460;
+        }
+        renderScene();
+    }
+    window.onload = init;
+</script>
+</body>
+</html>

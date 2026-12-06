@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика — Ровная система умножения</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 0 10px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 15px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; height: 36px; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; height: 36px; display: flex; align-items: center; justify-content: center; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { width: 420px; min-width: 420px; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 0.9; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1.1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 14px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#dynamic-panel-title { font-size: 17px; letter-spacing: 0.3px; white-space: nowrap; }
+#right-panel.hide-title .panel-title { display: none !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; }
+tr { cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #0056b3 !important; color: #ffffff !important; font-weight: bold !important; border: 2px solid #0056b3 !important; }
+td { width: 50%; padding: 4px 2px; text-align: center; font-size: 13px !important; font-weight: bold !important; transition: all 0.15s ease; position: relative; }
+#multiplication-table td {
+  background: #ffffff;
+  border: 2px solid #0056b3;
+  padding: 16px 6px 12px 6px;
+  color: #0056b3;
+  cursor: pointer;
+  border-radius: 6px;
+  box-shadow: 0 3px 6px rgba(0, 86, 179, 0.15);
+}
+#multiplication-table td:hover { background: #e6f0fa; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 86, 179, 0.25); }
+#multiplication-table td.selected-cell { background: #0056b3 !important; color: #ffffff !important; border-color: #0056b3 !important; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+<button class="nav-btn" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 14px; padding: 0; z-index: 10;">Гармоническая с\у</button>
+<button class="nav-btn" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 12px; padding: 0; z-index: 10;">Триадные структуры</button>
+<div style="width: 150px; flex-shrink: 0;"></div>
+<button class="nav-btn">Триадная с\у</button>
+<button id="rovna-btn" class="nav-btn active" onclick="openRovna()">Ровная с\у</button>
+<button class="nav-btn">Пирамидальная с\у</button>
+<button class="nav-btn">Призменная с\у</button>
+<button class="nav-btn">Пядивая система</button>
+<button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru/id9349572" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор программы</a>
+</header>
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%;">
+<div style="flex: 1; text-align: center; border-right: 2px solid #f43f5e;">Малая Ровна</div>
+<div style="flex: 1; text-align: center;">Трёхмерная Ровна</div>
+</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content">
+<p>Выберите пример из левой таблицы.</p>
+</div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title">|4|&sup2; &equiv; |4|&sup1; &perp; |2|&sup1; &equiv; 4</div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← На главную Круголета</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(239, 68, 68, 0.55); color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 0.85;">Остановить</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+const itemsData = [];
+for (let n = 2; n <= 16; n++) {
+  itemsData.push({ id: n - 1, n: n, val2d: n * n, val3d: n * n * n });
+}
+
+const R4 = '4&#772;';
+const R43 = '&#179;4&#772;';
+
+let selectedId = null;
+let selectMode = "NA";
+const canvas = document.getElementById('renderCanvas');
+const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.4, angleY = -0.5;
+let isAnimating = true;
+let frameTick = 0;
+
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    btn.style.background = isAnimating ? 'rgba(239, 68, 68, 0.55)' : 'rgba(37, 99, 235, 0.55)';
+    btn.textContent = isAnimating ? 'Остановить' : 'Движение';
+  }
+}
+
+function updatePlate(){
+  const tp = document.getElementById('dynamic-panel-title');
+  if (!tp) return;
+  const item = itemsData.find(i => i.id === selectedId);
+  if (!item) { tp.textContent = 'Ровная система умножения'; return; }
+  if (selectMode === "NA") {
+    tp.innerHTML = `|4|&sup2; &equiv; |4|&sup1; &perp; |${item.n}|&sup1; &equiv; ${item.val2d}`;
+  } else {
+    tp.innerHTML = `|4|&sup3; &equiv; |4|&sup1; &perp; |${item.n}|&sup1; &perp; |4|&sup1; &equiv; ${item.val3d}`;
+  }
+}
+
+function initTable(){
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  itemsData.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', item.id);
+
+    const supPos = item.n >= 10
+      ? 'font-size:9px;position:absolute;top:-1.35em;left:-4px;line-height:1;'
+      : 'font-size:10px;position:absolute;top:-1.3em;left:2px;line-height:1;';
+    const supPos3 = item.n >= 10
+      ? 'font-size:9px;position:absolute;top:-1.35em;left:1px;line-height:1;'
+      : 'font-size:10px;position:absolute;top:-1.3em;left:4px;line-height:1;';
+
+    const tdL = document.createElement('td');
+    tdL.className = 'td-left';
+    tdL.innerHTML = `
+      <span style="position:relative;display:inline-block;margin-right:4px;vertical-align:baseline;">
+        <span style="${supPos}">${item.n}</span>
+        <span style="font-style:italic;font-weight:bold;position:relative;display:inline-block;">
+          4<span style="position:absolute;top:-7px;left:1px;font-weight:bold;font-size:14px;font-style:normal;line-height:1;">&not;</span>
+        </span>
+      </span>
+      &equiv;
+      <span style="font-style:italic;font-weight:bold;position:relative;display:inline-block;vertical-align:baseline;">
+        4<span style="position:absolute;top:-7px;left:1px;font-weight:bold;font-size:14px;font-style:normal;line-height:1;">&not;</span>
+      </span>
+      &middot; ${item.n} = ${item.val2d}
+    `;
+    const tdR = document.createElement('td');
+    tdR.className = 'td-right';
+    tdR.innerHTML = `
+      <span style="position:relative;display:inline-block;margin-right:4px;vertical-align:baseline;">
+        <span style="font-size:9px;position:absolute;top:-1.4em;left:-3px;line-height:1;">3</span>
+        <span style="${supPos3}">${item.n}</span>
+        <span style="font-style:italic;font-weight:bold;position:relative;display:inline-block;">
+          4<span style="position:absolute;top:-7px;left:1px;font-weight:bold;font-size:14px;font-style:normal;line-height:1;">&not;</span>
+        </span>
+      </span>
+      &equiv;
+      <span style="position:relative;display:inline-block;margin-right:4px;vertical-align:baseline;">
+        <span style="font-size:9px;position:absolute;top:-1.4em;left:-3px;line-height:1;">3</span>
+        <span style="font-style:italic;font-weight:bold;position:relative;display:inline-block;">
+          4<span style="position:absolute;top:-7px;left:1px;font-weight:bold;font-size:14px;font-style:normal;line-height:1;">&not;</span>
+        </span>
+      </span>
+      &middot; ${item.n} = ${item.val3d}
+    `;
+    tr.appendChild(tdL);
+    tr.appendChild(tdR);
+    tdL.addEventListener('click', () => { selectItem(item.id, "NA"); });
+    tdR.addEventListener('click', () => { selectItem(item.id, "ZHDI"); });
+    tbody.appendChild(tr);
+  });
+}
+
+function selectItem(id, mode){
+  selectedId = id;
+  selectMode = mode;
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if (row) {
+    const target = mode === "NA" ? row.querySelector('.td-left') : row.querySelector('.td-right');
+    if (target) target.classList.add('selected-cell');
+  }
+  const item = itemsData.find(i => i.id === id);
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if (item) {
+    if (mode === "NA") {
+      rulesPanel.innerHTML = `
+        <p><b>Ровная система умножения.</b></p>
+        <p>Данная система так называется от понятия «Ровна», т. е. равномерная структура, где количество точек по любым направлениям равно между собой.</p>
+        <p>Существуют следующие виды Ровны:</p>
+        <p>1) <b>Малая Ровна</b> — плоская структура, обозначается знаком ${R4}.</p>
+        <p>2) <b>Трёхмерная Ровна</b> — объёмная структура, обозначается знаком ${R43}.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Умножение Малой Ровны (плоскостное).</b></p>
+        <p>Результат данного умножения определяется суммой точек в малой Ровне, причём второй множитель показывает количество рядов точек в обеих сторонах Ровны.</p>
+        <p>${R4}<sup>2</sup> ≡ ${R4} · 2 = 4 &nbsp;— 2 ряда × 2 ряда, всего 4 точки.</p>
+        <p>${R4}<sup>3</sup> ≡ ${R4} · 3 = 9 &nbsp;— 3 ряда × 3 ряда, всего 9 точек.</p>
+        <p>Явно видно, что результат умножения «ровно на …» получается путём плоского умножения второго множителя на самого себя:</p>
+        <p style="text-align:center;font-size:17px;"><b>${R4}<sup>n</sup> = n · n = n&#178;</b></p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Расчёт для ${R4} · ${item.n}:</b></p>
+        <p>${item.n} × ${item.n} = <b>${item.val2d}</b> точек; ${item.n} рядов в обеих сторонах Ровны.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Знаки х'Арийской арифметики:</b> · — умножение НАЛ (двухмерное, плоскостное); × — умножение ЖДЫ (трёхмерное, объёмное); * — умножение Ю (объёмно-временное); ≡ — соответствие; ⊥/≡ — взаимодействие соответствий; ⊥ — проекция, отображение; |α| — знак ограниченности пространства (грани).</p>`;
+    } else {
+      rulesPanel.innerHTML = `
+        <p><b>Ровная система умножения.</b></p>
+        <p>Данная система так называется от понятия «Ровна», т. е. равномерная структура, где количество точек по любым направлениям равно между собой.</p>
+        <p>Существуют следующие виды Ровны:</p>
+        <p>1) <b>Малая Ровна</b> — плоская структура, обозначается знаком ${R4}.</p>
+        <p>2) <b>Трёхмерная Ровна</b> — объёмная структура, обозначается знаком ${R43}.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Умножение Трёхмерной Ровны (объёмное).</b></p>
+        <p>Результат этого умножения определяется суммой точек в трёхмерной Ровне, причём второй множитель показывает количество рядов точек во всех трёх сторонах Ровны.</p>
+        <p>${R43}<sup>2</sup> ≡ ${R43} · 2 = 8 &nbsp;— 2 ряда, всего 8 точек.</p>
+        <p>${R43}<sup>3</sup> ≡ ${R43} · 3 = 27 &nbsp;— 3 ряда, всего 27 точек.</p>
+        <p>Результат умножения «ровно ЖДЫ …» получается путём умножения второго множителя на самого себя со степенью повторений, равной самому себе:</p>
+        <p style="text-align:center;font-size:17px;"><b>${R43}<sup>n</sup> = n · n · n = n&#179;</b></p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Расчёт для ${R43} · ${item.n}:</b></p>
+        <p>${item.n} × ${item.n} × ${item.n} = <b>${item.val3d}</b> точек; ${item.n} рядов во всех трёх сторонах Ровны.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Знаки х'Арийской арифметики:</b> · — умножение НАЛ (двухмерное, плоскостное); × — умножение ЖДЫ (трёхмерное, объёмное); * — умножение Ю (объёмно-временное); ≡ — соответствие; ⊥/≡ — взаимодействие соответствий; ⊥ — проекция, отображение; |α| — знак ограниченности пространства (грани).</p>`;
+    }
+  }
+  generateRovnaGeometry();
+  computeBaseScale();
+  updatePlate();
+  draw();
+}
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none';
+  document.getElementById('rules-panel').style.display = 'none';
+  document.getElementById('right-panel').classList.add('hide-title');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('time-btn').classList.add('active');
+  document.getElementById('renderCanvas').style.display = 'none';
+  document.getElementById('time-frame').style.display = 'block';
+  document.getElementById('back-to-main-btn').style.display = 'block';
+  document.getElementById('anim-toggle-btn').style.display = 'none';
+  document.getElementById('time-frame').src = "https://krugolet-online.ru";
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('right-panel').classList.remove('hide-title');
+  document.getElementById('time-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.add('active');
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('time-frame').src = "";
+  updatePlate();
+}
+
+function openRovna() {
+  closeTimeSystem();
+  selectItem(1, "NA");
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){
+  if (canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight; computeBaseScale(); draw(); }
+}
+window.addEventListener('resize', resizeCanvas);
+
+canvas.addEventListener('mousedown', (e) => { if (selectedId !== null) { isDragging = true; previousMousePosition = { x: e.clientX, y: e.clientY }; } });
+canvas.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+  if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+  else { angleY -= deltaX * 0.01; angleX += deltaY * 0.01; }
+  previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if (scale < 0.4) scale = 0.4;
+  if (scale > 2.0) scale = 2.0;
+  draw();
+}, { passive: false });
+
+let cachedKey = null;
+let cachedPoints = [];
+
+function generateRovnaGeometry() {
+  const key = selectedId + '|' + selectMode;
+  if (key === cachedKey && cachedPoints.length) return cachedPoints;
+  const item = itemsData.find(i => i.id === selectedId);
+  if (!item) return [];
+  const n = item.n;
+  const step = 30;
+  const points = [];
+  if (selectMode === "NA") {
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++)
+        points.push({ x: c * step, y: r * step, z: 0 });
+  } else {
+    for (let h = 0; h < n; h++)
+      for (let r = 0; r < n; r++)
+        for (let c = 0; c < n; c++)
+          points.push({ x: c * step, y: r * step, z: h * step });
+  }
+  if (points.length === 0) return [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  points.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2, midZ = (minZ + maxZ) / 2;
+  points.forEach(p => { p.x -= midX; p.y -= midY; p.z -= midZ; });
+  cachedKey = key;
+  cachedPoints = points;
+  return points;
+}
+
+let ballSprite = null;
+function getBallSprite() {
+  if (ballSprite) return ballSprite;
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const grad = g.createRadialGradient(r - r * 0.3, r - r * 0.3, r * 0.1, r, r, r);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  ballSprite = c;
+  return ballSprite;
+}
+
+let baseScaleFixed = 1;
+
+function computeBaseScale(){
+  if (!cachedPoints.length) { baseScaleFixed = 1; return; }
+  let maxR = 1;
+  for (let i = 0; i < cachedPoints.length; i++) {
+    const p = cachedPoints[i];
+    const d = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+    if (d > maxR) maxR = d;
+  }
+  const halfW = Math.max(20, canvas.width / 2 - 16);
+  const halfH = Math.max(20, canvas.height / 2 - 16);
+  baseScaleFixed = Math.min(halfW, halfH) / (maxR + 15);
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const points = generateRovnaGeometry();
+  if (!points.length) return;
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const count = points.length;
+
+  const px = new Float32Array(count), py = new Float32Array(count), pz = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
+    px[i] = x1; py[i] = y2; pz[i] = z2;
+  }
+
+  const baseScale = baseScaleFixed * scale;
+  const radius = Math.max(1.0, 15 * baseScale);
+
+  const order = new Array(count);
+  for (let i = 0; i < count; i++) order[i] = i;
+  order.sort((a, b) => pz[a] - pz[b]);
+
+  const sprite = getBallSprite();
+  for (let k = 0; k < count; k++) {
+    const i = order[k];
+    const x = cx + px[i] * baseScale + offsetX;
+    const y = cy - py[i] * baseScale + offsetY;
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+function animate() {
+  if (isAnimating && !isDragging && selectedId !== null) {
+    frameTick++;
+    const heavy = cachedPoints.length > 1200;
+    if (!heavy || (frameTick & 1) === 0) {
+      angleY += heavy ? 0.01 : 0.005;
+      draw();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+initTable();
+setTimeout(() => { resizeCanvas(); selectItem(1, "NA"); animate(); }, 50);
+</script>
+</body>
+</html>

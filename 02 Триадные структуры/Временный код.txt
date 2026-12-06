@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>С…`РђСЂРёР№СЃРєР°СЏ Р°СЂРёС„РјРµС‚РёРєР°</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 0 10px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 15px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; height: 36px; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { width: 420px; min-width: 420px; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 0.9; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1.1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 13px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+tr { border-bottom: 2px solid #334155; cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #2563eb !important; color: #ffffff !important; font-weight: bold !important; }
+td { width: 33.33%; padding: 6px 2px; text-align: center; font-size: 14px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.2s; position: relative; border-right: 2px solid #334155; }
+td:last-child { border-right: none; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Р›РµС‚Рѕ\2026 \7535 \У Р¤Р›Р„</span>
+<h1>С…`РђСЂРёР№СЃРєР°СЏ Р°СЂРёС„РјРµС‚РёРєР°</h1>
+<div class="nav-container" style="position: relative;">
+  <button id="harmonic-btn" class="nav-btn" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 15px; padding: 0; z-index: 10;">Р“Р°СЂРјРѕРЅРёС‡РµСЃРєР°СЏ СЃ/Сѓ</button>
+  <button id="triad-btn" class="nav-btn active" onclick="switchSystem('TRIADIC')" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 15px; padding: 0; z-index: 10;">РўСЂРёР°РґРЅС‹Рµ СЃРёСЃС‚РµРјС‹</button>
+  <div style="width: 150px; flex-shrink: 0;"></div>
+  <button id="triad-calc-btn" class="nav-btn">РўСЂРёР°РґРЅР°СЏ СЃ/Сѓ</button>
+  <button class="nav-btn">Р РѕРІРЅР°СЏ СЃ\Сѓ</button>
+  <button class="nav-btn">РџРёСЂР°РјРёРґР°Р»СЊРЅР°СЏ СЃ\Сѓ</button>
+  <button class="nav-btn">РџСЂРёР·РјРµРЅРЅР°СЏ СЃ\Сѓ</button>
+  <button class="nav-btn">РџСЏРґРёРІР°СЏ СЃРёСЃС‚РµРјР°</button>
+  <button id="time-btn" class="nav-btn" onclick="openTimeSystem()">РЎР»Р°РІСЏРЅСЃРєРѕРµ РІСЂРµРјСЏ</button>
+</div>
+<a id="author-btn" href="https://vk.ru" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">РђРІС‚РѕСЂ РїСЂРѕРіСЂР°РјРјС‹</a>
+</header>
+
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" style="padding: 0 !important; display: flex !important; width: 100%; font-size: 16px; font-weight: bold; align-items: center; justify-content: center;">РўСЂРёР°РґРЅС‹Рµ СЃРёСЃС‚РµРјС‹</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>РџСЂР°РІРёР»Р° С…`РђСЂРёР№СЃРєРѕР№ Р°СЂРёС„РјРµС‚РёРєРё</h3>
+<div id="dynamic-rules-content" class="rules-content"></div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title">РўСЂРёР°РґРЅС‹Рµ СЃС‚СЂСѓРєС‚СѓСЂС‹</div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">в†ђ РќР° РіР»Р°РІРЅСѓСЋ РљСЂСѓРіРѕР»РµС‚Р°</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 15px; z-index: 100; background: #ef4444; color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">РћСЃС‚Р°РЅРѕРІРёС‚СЊ</button>
+<button id="labels-toggle-btn" onclick="togglePointNumbers()" style="position: absolute; bottom: 15px; right: 15px; z-index: 100; background: #ef4444; color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">РќРѕРјРµСЂР° С‚РѕС‡РµРє в€’</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+let currentSystem = "TRIADIC";
+
+const triadicData = [
+  { id: 1, text: "|3|ВІ в‰Ў 3",  dimension: 2, pointsCount: 3,  label: "Р”РІСѓС…РјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РќРђ)" },
+  { id: 2, text: "|3|Ві в‰Ў 4",  dimension: 3, pointsCount: 4,  label: "РўСЂС‘С…РјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (Р–Р”Р«)" },
+  { id: 3, text: "|3|вЃґ в‰Ў 5",  dimension: 4, pointsCount: 5,  label: "Р’СЂРµРјРµРЅРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (Р®)" },
+  { id: 4, text: "|3|вЃµ в‰Ў 9",  dimension: 5, pointsCount: 9,  label: "РџСЏС‚РёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РџСЂРѕРµРєС†РёСЏ)" },
+  { id: 5, text: "|3|вЃ¶ в‰Ў 16", dimension: 6, pointsCount: 16, label: "РЁРµСЃС‚РёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РЎРµС‚РєР°)" },
+  { id: 6, text: "|3|вЃ· в‰Ў 28", dimension: 7, pointsCount: 28, label: "РЎРµРјРёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РЎРµС‚СЊ)" }
+];
+
+let selectedId = null;
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0, angleY = 0;
+let isAnimating = false; let labelsOn = true;
+
+function switchSystem(type) {
+  currentSystem = type;
+  document.getElementById('harmonic-btn').classList.toggle('active', type === 'HARMONIC');
+  document.getElementById('triad-btn').classList.toggle('active', type === 'TRIADIC');
+  const panelTitle = document.getElementById('dynamic-panel-title');
+  panelTitle.textContent = type === 'HARMONIC' ? "Р“Р°СЂРјРѕРЅРёС‡РµСЃРєР°СЏ СЃРёСЃС‚РµРјР° СѓРјРЅРѕР¶РµРЅРёСЏ" : "РўСЂРёР°РґРЅС‹Рµ СЃРёСЃС‚РµРјС‹ ";
+  closeTimeSystem(); initTable(); selectItem(1);
+}
+
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  const btn = document.getElementById('anim-toggle-btn');
+  if (btn) {
+    btn.style.background = isAnimating ? '#ef4444' : '#2563eb';
+    btn.textContent = isAnimating ? 'РћСЃС‚Р°РЅРѕРІРёС‚СЊ' : 'Р”РІРёР¶РµРЅРёРµ';
+  }
+}
+
+function togglePointNumbers() {
+  labelsOn = !labelsOn;
+  const btn = document.getElementById('labels-toggle-btn');
+  if (btn) {
+    btn.textContent = labelsOn ? 'РќРѕРјРµСЂР° С‚РѕС‡РµРє в€’' : 'РќРѕРјРµСЂР° С‚РѕС‡РµРє +';
+    btn.style.background = labelsOn ? '#ef4444' : '#2563eb';
+  }
+  draw();
+}
+
+function initTable(){
+  const tbody = document.getElementById('table-body'); 
+  tbody.innerHTML = '';
+  const data = triadicData;
+  const rowCount = data.length;
+
+  data.forEach(item => {
+    const tr = document.createElement('tr'); 
+    tr.setAttribute('data-id', item.id); 
+    tr.style.height = `${100 / rowCount}%`;
+    
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '3');
+    td.style.width = '100%';
+    td.style.textAlign = 'center';
+    td.className = 'td-mono-cell';
+    
+    const span = document.createElement('span');
+    span.className = 'cell-text';
+    span.innerHTML = `<b>${item.text}</b> вЂ” ${item.label}`;
+    
+    td.appendChild(span);
+    tr.appendChild(td);
+    
+    tr.addEventListener('click', () => { 
+      selectItem(item.id); 
+    });
+    
+    tbody.appendChild(tr);
+  });
+}
+
+function selectItem(id){
+  selectedId = id; 
+  
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if(row) {
+    const td = row.querySelector('td');
+    if(td) td.classList.add('selected-cell');
+  }
+
+  const data = triadicData;
+  const currentItem = data.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+
+  if(currentItem){
+    titlePanel.textContent = `РўСЂРёР°РґРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР°: РџСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅР°СЏ РїСЂРѕРµРєС†РёСЏ ${currentItem.text}`;
+
+    if(id === 1){
+      rulesPanel.innerHTML = `
+        <p><b>Р”РІСѓС…РјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РњРµСЂРЅРѕСЃС‚СЊ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІР° РќРђ) вЂ” |3|ВІ в‰Ў 3</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>РЎС‚СЂСѓРєС‚СѓСЂР°, РІ РѕСЃРЅРѕРІР°РЅРёРё РєРѕС‚РѕСЂРѕР№ Р»РµР¶РёС‚ С‡РёСЃР»Рѕ С‚СЂРё, РёРјРµРµС‚ С‚СЂРё РѕРїРѕСЂРЅС‹Рµ С‚РѕС‡РєРё РІ РґРІСѓС…РјРµСЂРЅРѕРј РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµ Рё СЏРІР»СЏРµС‚СЃСЏ СЂР°РІРЅРѕСЃС‚РѕСЂРѕРЅРЅРёРј С‚СЂРµСѓРіРѕР»СЊРЅРёРєРѕРј.</p>
+        <p>РџР»РѕСЃРєРѕСЃС‚РЅР°СЏ РјРѕРґРµР»СЊ СЃР»СѓР¶РёС‚ Р±Р°Р·РѕРІРѕР№ РЅРµРґРµР»РёРјРѕР№ РјР°С‚СЂРёС†РµР№ СЂР°СЃРїСЂРµРґРµР»РµРЅРёСЏ РІРµРєС‚РѕСЂРѕРІ Рё РїРµСЂРІРѕРєРёСЂРїРёС‡РёРєРѕРј РґР»СЏ РїРѕСЃС‚СЂРѕРµРЅРёСЏ РІСЃРµС… РїРѕСЃР»РµРґСѓСЋС‰РёС… РјРЅРѕРіРѕРјРµСЂРЅС‹С… С‚СЂРёР°РґРЅС‹С… РѕР±СЂР°Р·РѕРІ.</p>`;
+    } else if(id === 2){
+      rulesPanel.innerHTML = `
+        <p><b>РўСЂС‘С…РјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РњРµСЂРЅРѕСЃС‚СЊ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІР° Р–Р”Р«) вЂ” |3|Ві в‰Ў 4</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Р”Р»СЏ РїРѕР»СѓС‡РµРЅРёСЏ С‚СЂРµС…РјРµСЂРЅРѕР№ РїРѕР»СѓС‡РёРІС€РµР№СЃСЏ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅРѕР№ СЃС‚СЂСѓРєС‚СѓСЂС‹ РЅРµРѕР±С…РѕРґРёРјРѕ СЃРїСЂРѕРµС†РёСЂРѕРІР°С‚СЊ РґРІСѓС…РјРµСЂРЅСѓСЋ СЃС‚СЂСѓРєС‚СѓСЂСѓ (С‚СЂРµСѓРіРѕР»СЊРЅРёРє) РїРѕ РІСЃРµРј РµРµ СЃС‚РѕСЂРѕРЅР°Рј СЃСЂР°Р·Сѓ.</p>
+        <p>РљР°Р¶РґР°СЏ РёР· three РІРµСЂС€РёРЅ Р±Р°Р·РѕРІРѕРіРѕ С‚СЂРµСѓРіРѕР»СЊРЅРёРєР° РїСЂРѕРµС†РёСЂСѓРµС‚СЃСЏ РІРѕ РІРЅРµС€РЅРµРµ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРѕ, РѕР±СЂР°Р·СѓСЏ РѕР±СЉРµРјРЅСѓСЋ С„РѕСЂРјСѓ вЂ” РїСЂР°РІРёР»СЊРЅС‹Р№ С‚РµС‚СЂР°СЌРґСЂ (С‚СЂРµСѓРіРѕР»СЊРЅСѓСЋ РїРёСЂР°РјРёРґСѓ), РёРјРµСЋС‰СѓСЋ 4 РѕРїРѕСЂРЅС‹Рµ С‚РѕС‡РєРё.</p>`;
+    } else if(id === 3){
+      rulesPanel.innerHTML = `
+        <p><b>Р§РµС‚С‹СЂС‘С…РјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РћР±СЉРµРјРЅРѕ-РІСЂРµРјРµРЅРЅР°СЏ РјРµСЂРЅРѕСЃС‚СЊ Р®) вЂ” |3|вЃґ в‰Ў 5</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Р§С‚РѕР±С‹ РїРѕР»СѓС‡РёС‚СЊ С‡РµС‚С‹СЂРµС…РјРµСЂРЅСѓСЋ СЃС‚СЂСѓРєС‚СѓСЂСѓ, РЅРµРѕР±С…РѕРґРёРјРѕ Р·Р°СЃС‚Р°РІРёС‚СЊ С‚СЂРµС…РјРµСЂРЅСѓСЋ РѕР±СЉРµРјРЅСѓСЋ С„РѕСЂРјСѓ РІСЂР°С‰Р°С‚СЊСЃСЏ РІРѕ РІСЂРµРјРµРЅРё, С‚.Рµ. РѕСЃСѓС‰РµСЃС‚РІРёС‚СЊ РµРµ РїСЂРѕРµРєС†РёСЋ РїРѕ РІРµРєС‚РѕСЂСѓ РІСЂРµРјРµРЅРё.</p>
+        <p>Р’ СЂРµР·СѓР»СЊС‚Р°С‚Рµ СЌС‚РѕРіРѕ РґРІРёР¶РµРЅРёСЏ РѕР±СЂР°Р·СѓРµС‚СЃСЏ РґРІРѕР№РЅР°СЏ С‚СЂРµСѓРіРѕР»СЊРЅР°СЏ РїРёСЂР°РјРёРґР° (РѕР±СЉРµРјРЅРѕ-РІСЂРµРјРµРЅРЅР°СЏ Р±РёРїРёСЂР°РјРёРґР°). РџРѕР»СѓС‡РёРІС€Р°СЏСЃСЏ С„РёРіСѓСЂР° РёРјРµРµС‚ СЃС‚СЂРѕРіРѕ РїСЏС‚СЊ РѕРїРѕСЂРЅС‹С… С‚РѕС‡РµРє РѕРіСЂР°РЅРёС‡РµРЅРёСЏ.</p>`;
+    } else if(id === 4){
+      rulesPanel.innerHTML = `
+        <p><b>РџСЏС‚РёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РџСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅР°СЏ РїСЂРѕРµРєС†РёСЏ) вЂ” |3|вЃµ в‰Ў 9</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>РџРѕР»СѓС‡РµРЅРёРµ РїСЏС‚РёРјРµСЂРЅРѕР№ СЃС‚СЂСѓРєС‚СѓСЂС‹ РѕСЃСѓС‰РµСЃС‚РІР»СЏРµС‚СЃСЏ С‡РµСЂРµР· РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅСѓСЋ РїСЂРѕРµРєС†РёСЋ С‡РµС‚С‹СЂРµС…РјРµСЂРЅРѕРіРѕ РѕР±СЂР°Р·Р° (РґР»СЏ СѓРґРѕР±СЃС‚РІР° РІРѕСЃРїСЂРёСЏС‚РёСЏ СѓРіР»С‹ РЅР° РёСЃС…РѕРґРЅС‹С… С‡РµСЂС‚РµР¶Р°С… РѕР±РѕР·РЅР°С‡Р°СЋС‚СЃСЏ С†РёС„СЂР°РјРё).</p>
+        <p>РљРѕРЅСЃС‚СЂСѓРєС†РёСЏ С„РѕСЂРјРёСЂСѓРµС‚СЃСЏ РїСѓС‚РµРј СЃРјРµС‰РµРЅРёСЏ РѕР±СЉРµРјРЅРѕ-РІСЂРµРјРµРЅРЅС‹С… Р±РёРїРёСЂР°РјРёРґ, РїСЂРё РєРѕС‚РѕСЂРѕРј С‚РѕС‡РєР° в„–1 СЃС‚Р°РЅРѕРІРёС‚СЃСЏ СЃРІСЏР·СѓСЋС‰РµР№ РѕСЃСЊСЋ (С†РµРЅС‚СЂР°Р»СЊРЅС‹Рј СѓР·Р»РѕРј РїРµСЂРµСЃРµС‡РµРЅРёСЏ) РґР»СЏ РѕР±РµРёС… РїСЂРѕРµРєС†РёР№.</p>
+        <p>РџСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅС‹Р№ РѕР±СЂР°Р· РІРёР·СѓР°Р»РёР·РёСЂСѓРµС‚СЃСЏ РєР°Рє РґРІР° РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕ СЃРѕРµРґРёРЅРµРЅРЅС‹С… СЂРѕРјР±РѕСЌРґСЂР° СЃ РѕР±С‰РёРј С†РµРЅС‚СЂРѕРј, РґР°СЋС‰РёРµ РІ СЃСѓРјРјРµ 9 РѕРїРѕСЂРЅС‹С… С‚РѕС‡РµРє.</p>`;
+    } else if(id === 5){
+      rulesPanel.innerHTML = `
+        <p><b>РЁРµСЃС‚РёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (РџСЂРѕСЃС‚СЂР°РЅСЃС‚РІРµРЅРЅР°СЏ СЃРµС‚РєР°) вЂ” |3|вЃ¶ в‰Ў 16</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>РџРѕР»СѓС‡РµРЅРёРµ СЃС‚СЂСѓРєС‚СѓСЂ РІ СЃР»РµРґСѓСЋС‰РёС… РїРѕ РјРµСЂРЅРѕСЃС‚Рё РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІР°С… РґРѕСЃС‚РёРіР°РµС‚СЃСЏ РїСѓС‚РµРј РїСЂРѕРµРєС†РёРё СЃС‚СЂСѓРєС‚СѓСЂ РїСЂРµРґС‹РґСѓС‰РёС… РјРµСЂРЅРѕСЃС‚РµР№ С‡РµСЂРµР· РѕР±С‰РёРµ С‚РѕС‡РєРё.</p>
+        <p>РЁРµСЃС‚РёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° С„РѕСЂРјРёСЂСѓРµС‚СЃСЏ РєР°Рє РјРѕРЅРѕР»РёС‚РЅР°СЏ С„СЂР°РєС‚Р°Р»СЊРЅР°СЏ СЃРµС‚СЊ РёР· РґРІСѓС… РѕР±СЉРµРґРёРЅРµРЅРЅС‹С… РїСЏС‚РёРјРµСЂРЅС‹С… РѕР±СЂР°Р·РѕРІ. РЎРѕРіР»Р°СЃРЅРѕ Р·Р°РєРѕРЅСѓ РѕР±СЉРµРјРЅРѕ-РІСЂРµРјРµРЅРЅРѕРіРѕ СЃР»РѕР¶РµРЅРёСЏ, РѕРЅРё РІС…РѕРґСЏС‚ РІ Р¶РµСЃС‚РєРѕРµ Р·Р°С†РµРїР»РµРЅРёРµ РґСЂСѓРі СЃ РґСЂСѓРіРѕРј СЃС‚СЂРѕРіРѕ С‡РµСЂРµР· РґРІРµ РѕР±С‰РёРµ С‚РѕС‡РєРё.</p>
+        <p>РС‚РѕРіРѕРІРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ РѕРїРѕСЂРЅС‹С… С‚РѕС‡РµРє СЂР°СЃСЃС‡РёС‚С‹РІР°РµС‚СЃСЏ РїРѕ РєР°РЅРѕРЅРёС‡РЅРѕР№ С„РѕСЂРјСѓР»Рµ:<br><b>|3|вЃ¶ в‰Ў |3|вЃµ вЉҐ |3|вЃµ - 2(РѕР±С‰РёРµ С‚РѕС‡РєРё) в‰Ў 16</b></p>`;
+    } else if(id === 6){
+      rulesPanel.innerHTML = `
+        <p><b>РЎРµРјРёРјРµСЂРЅР°СЏ СЃС‚СЂСѓРєС‚СѓСЂР° (Р¤СЂР°РєС‚Р°Р»СЊРЅР°СЏ С‚СЂРёР°РґРЅР°СЏ СЃРµС‚СЊ) вЂ” |3|вЃ· в‰Ў 28</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Р”Р»СЏ РїРѕР»СѓС‡РµРЅРёСЏ СЃРµРјРёРјРµСЂРЅРѕР№ СЃС‚СЂСѓРєС‚СѓСЂС‹ РЅРµРѕР±С…РѕРґРёРјРѕ Рє С€РµСЃС‚РёРјРµСЂРЅРѕР№ В«РїСЂРёС†РµРїРёС‚СЊВ» С‚РѕС‡РЅРѕ С‚Р°РєСѓСЋ Р¶Рµ С€РµСЃС‚РёРјРµСЂРЅСѓСЋ СЃС‚СЂСѓРєС‚СѓСЂСѓ С‚Р°Рє, С‡С‚РѕР±С‹ РјРµР¶РґСѓ РЅРёРјРё Р±С‹Р»Рё С‡РµС‚С‹СЂРµ РѕР±С‰РёРµ С‚РѕС‡РєРё.</p>
+        <p>Р—Р° СЃС‡РµС‚ РіР»СѓР±РѕРєРѕРіРѕ РІР·Р°РёРјРѕРїСЂРѕРЅРёРєРЅРѕРІРµРЅРёСЏ Рё Р¶РµСЃС‚РєРѕРіРѕ СЃС†РµРїР»РµРЅРёСЏ Р±Р»РѕРєРѕРІ, 4 РІРµСЂС€РёРЅС‹ РёС… СЃСЂРµРґРЅРёС… РїРѕСЏСЃРѕРІ СЃР»РёРІР°СЋС‚СЃСЏ. РљРѕРЅСЃС‚СЂСѓРєС†РёСЏ Р·Р°РјС‹РєР°РµС‚СЃСЏ РІ РµРґРёРЅС‹Р№ РєСЂРёСЃС‚Р°Р»Р», РґР°РІР°СЏ 28 СѓРЅРёРєР°Р»СЊРЅС‹С… РѕРїРѕСЂРЅС‹С… С‚РѕС‡РµРє РѕРіСЂР°РЅРёС‡РµРЅРёСЏ:<br><b>|3|вЃ· в‰Ў |3|вЃ¶ вЉҐ |3|вЃ¶ в‰Ў 16 + 16 - 4(РѕР±С‰РёРµ С‚РѕС‡РєРё) в‰Ў 28</b></p>`;
+    }
+  }
+
+  const labelsBtn = document.getElementById('labels-toggle-btn');
+  if (labelsBtn) labelsBtn.style.display = 'block'; 
+  resetView(); 
+  draw();
+}
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none'; document.getElementById('rules-panel').style.display = 'none'; 
+  document.getElementById('harmonic-btn').classList.remove('active'); document.getElementById('triad-btn').classList.remove('active'); 
+  document.getElementById('time-btn').classList.add('active'); document.getElementById('renderCanvas').style.display = 'none'; 
+  document.getElementById('time-frame').style.display = 'block'; document.getElementById('back-to-main-btn').style.display = 'block'; 
+  document.getElementById('anim-toggle-btn').style.display = 'none'; document.getElementById('labels-toggle-btn').style.display = 'none'; 
+  document.getElementById('time-frame').src = "https://krugolet-online.ru"; document.getElementById('dynamic-panel-title').textContent = "РЎР»Р°РІСЏРЅСЃРєРѕРµ РІСЂРµРјСЏ";
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "none";
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex'; document.getElementById('rules-panel').style.display = 'flex'; 
+  document.getElementById('time-btn').classList.remove('active'); document.getElementById(currentSystem === 'HARMONIC' ? 'harmonic-btn' : 'triad-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'block'; document.getElementById('time-frame').style.display = 'none'; 
+  document.getElementById('back-to-main-btn').style.display = 'none'; document.getElementById('anim-toggle-btn').style.display = 'block'; 
+  document.getElementById('labels-toggle-btn').style.display = 'block'; document.getElementById('time-frame').src = ""; 
+  document.getElementById('dynamic-panel-title').textContent = currentSystem === 'HARMONIC' ? "Р“Р°СЂРјРѕРЅРёС‡РµСЃРєР°СЏ СЃРёСЃС‚РµРјР° СѓРјРЅРѕР¶РµРЅРёСЏ" : "РўСЂРёР°РґРЅС‹Рµ СЃРёСЃС‚РµРјС‹";
+  const plate = document.getElementById("vectorPlate"); if (plate) plate.style.display = "block";
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){ if(canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; 
+canvas.height = canvas.parentElement.clientHeight; draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => {
+  if (selectedId !== null) {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  }});
+
+canvas.addEventListener('mousemove', (e) => {
+  const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+  if (isDragging) {
+    if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+    else { angleY += deltaX * 0.01; angleX += deltaY * 0.01; }
+    previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+  }
+});
+
+window.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault(); scale *= e.deltaY < 0 ? 1.1 : 0.9;
+  if(scale < 0.4) scale = 0.4; if(scale > 2.5) scale = 2.5; draw();
+}, { passive: false });
+
+function resetView() { scale = 1.0; offsetX = 0; offsetY = 0; angleX = 0; angleY = 0; }
+
+function generateGeometry() {
+  const data = triadicData;
+  const item = data.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [] };
+  const points = [], lines = [];
+
+  let r = 1.1;
+  let dx = r * Math.sqrt(3) / 2;
+  let dy = 2.6; 
+
+  if (selectedId === 1) {
+    let r2d = 2 * r / Math.sqrt(3);
+    points.push(
+      { x: -r2d * Math.sqrt(3)/2, y: -r2d/2, z: 0 },  // point 1 вЂ” Р»РµРІС‹Р№ РЅРёР·
+      { x:  r2d * Math.sqrt(3)/2, y: -r2d/2, z: 0 },  // point 2 вЂ” РїСЂР°РІС‹Р№ РЅРёР·
+      { x:  0,                    y:  r2d,   z: 0 }   // point 3 вЂ” РІРµСЂС…
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" },
+      { p1: 1, p2: 2, color: "red" },
+      { p1: 2, p2: 0, color: "red" }
+    );
+  } 
+  else if (selectedId === 2) {
+    points.push(
+      { x: -r / Math.sqrt(3),     y: 0, z: -r },                     // point 1 вЂ” Р»РµРІС‹Р№ РЅРёР· РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x:  2 * r / Math.sqrt(3), y: 0, z:  0 },                     // point 2 вЂ” РїСЂР°РІС‹Р№ РЅРёР· РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x: -r / Math.sqrt(3),     y: 0, z:  r },                     // point 3 вЂ” РІРµСЂС… РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x:  0,                    y:  2 * r * Math.sqrt(2 / 3), z: 0 }  // point 4 вЂ” РІРµСЂС€РёРЅР° (РІРµСЂС…)
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" }
+    );
+  } 
+  else if (selectedId === 3) {
+    points.push(
+      { x: -r / Math.sqrt(3),     y: 0, z: -r },  // point 1 вЂ” Р»РµРІС‹Р№ РЅРёР· РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x:  2 * r / Math.sqrt(3), y: 0, z:  0 },  // point 2 вЂ” РїСЂР°РІС‹Р№ РЅРёР· РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x: -r / Math.sqrt(3),     y: 0, z:  r },  // point 3 вЂ” РІРµСЂС… РѕСЃРЅРѕРІР°РЅРёСЏ
+      { x:  0,                    y:  2 * r * Math.sqrt(2 / 3), z: 0 },  // point 4 вЂ” РІРµСЂС… (РЅР° РЅР°СЃ)
+      { x:  0,                    y: -2 * r * Math.sqrt(2 / 3), z: 0 }   // point 5 вЂ” РЅРёР·
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" }
+    );
+  } 
+  else if (selectedId === 4) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    points.push(
+      { x: 0,          y: 0,     z: 0 },                // point 1 (index 0) вЂ” РѕР±С‰РёР№ С†РµРЅС‚СЂ
+      { x: -2 * r,     y: 0,     z: 0 },                // point 2 (index 1)
+      { x: -r,         y: 0,     z: -r * Math.sqrt(3) },// point 3 (index 2)
+      { x: -r,         y:  h,    z: -r * Math.sqrt(3) / 3 }, // point 4 (index 3) вЂ” РІРµСЂС… Р»РµРІРѕР№
+      { x: -r,         y: -h,    z: -r * Math.sqrt(3) / 3 }, // point 5 (index 4) вЂ” РЅРёР· Р»РµРІРѕР№
+      { x:  2 * r,     y: 0,     z: 0 },                // point 6 (index 5)
+      { x:  r,         y: 0,     z:  r * Math.sqrt(3) },// point 7 (index 6)
+      { x:  r,         y:  h,    z:  r * Math.sqrt(3) / 3 }, // point 8 (index 7) вЂ” РІРµСЂС… РїСЂР°РІРѕР№
+      { x:  r,         y: -h,    z:  r * Math.sqrt(3) / 3 }  // point 9 (index 8) вЂ” РЅРёР· РїСЂР°РІРѕР№
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" }, { p1: 6, p2: 0, color: "blue" },
+      { p1: 0, p2: 7, color: "blue" }, { p1: 5, p2: 7, color: "blue" }, { p1: 6, p2: 7, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" }
+    );
+  } 
+  else if (selectedId === 5) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    points.push(
+      { x: 0,          y: 0,     z: 0 },                // point 1 (index 0) вЂ” РѕР±С‰РёР№ С†РµРЅС‚СЂ РЅРёР¶РЅРµРіРѕ СЏСЂСѓСЃР°
+      { x: -2 * r,     y: 0,     z: 0 },                // point 2 (index 1)
+      { x: -r,         y: 0,     z: -r * Math.sqrt(3) },// point 3 (index 2)
+      { x: -r,         y:  h,    z: -r * Math.sqrt(3) / 3 }, // point 4 (index 3) вЂ” РІРµСЂС… Р»РµРІРѕР№ (РѕР±С‰Р°СЏ)
+      { x: -r,         y: -h,    z: -r * Math.sqrt(3) / 3 }, // point 5 (index 4) вЂ” РЅРёР· Р»РµРІРѕР№
+      { x:  2 * r,     y: 0,     z: 0 },                // point 6 (index 5)
+      { x:  r,         y: 0,     z:  r * Math.sqrt(3) },// point 7 (index 6)
+      { x:  r,         y:  h,    z:  r * Math.sqrt(3) / 3 }, // point 8 (index 7) вЂ” РІРµСЂС… РїСЂР°РІРѕР№ (РѕР±С‰Р°СЏ)
+      { x:  r,         y: -h,    z:  r * Math.sqrt(3) / 3 }, // point 9 (index 8) вЂ” РЅРёР· РїСЂР°РІРѕР№
+      { x: 0,          y: 2 * h, z: 0 },                // point 10 (index 9) вЂ” С†РµРЅС‚СЂ РІРµСЂС…РЅРµРіРѕ СЏСЂСѓСЃР°
+      { x: -2 * r,     y: 2 * h, z: 0 },                // point 11 (index 10)
+      { x: -r,         y: 2 * h, z: -r * Math.sqrt(3) },// point 12 (index 11)
+      { x: -r,         y: 3 * h, z: -r * Math.sqrt(3) / 3 }, // point 13 (index 12) вЂ” РІРµСЂС… Р»РµРІС‹Р№ РІРµСЂС…РЅРёР№
+      { x:  2 * r,     y: 2 * h, z: 0 },                // point 14 (index 13)
+      { x:  r,         y: 2 * h, z:  r * Math.sqrt(3) },// point 15 (index 14)
+      { x:  r,         y: 3 * h, z:  r * Math.sqrt(3) / 3 }  // point 16 (index 15) вЂ” РІРµСЂС… РїСЂР°РІС‹Р№ РІРµСЂС…РЅРёР№
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" }, { p1: 6, p2: 0, color: "blue" },
+      { p1: 0, p2: 7, color: "blue" }, { p1: 5, p2: 7, color: "blue" }, { p1: 6, p2: 7, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" },
+{ p1: 9, p2: 10, color: "blue" }, { p1: 10, p2: 11, color: "blue" }, { p1: 11, p2: 9, color: "blue" },
+      { p1: 9, p2: 7, color: "blue" }, { p1: 10, p2: 7, color: "blue" }, { p1: 11, p2: 7, color: "blue" },
+      { p1: 9, p2: 12, color: "blue" }, { p1: 10, p2: 12, color: "blue" }, { p1: 11, p2: 12, color: "blue" },
+      { p1: 9, p2: 13, color: "red" }, { p1: 13, p2: 14, color: "red" }, { p1: 14, p2: 9, color: "red" },
+      { p1: 9, p2: 3, color: "red" }, { p1: 13, p2: 3, color: "red" }, { p1: 14, p2: 3, color: "red" },
+      { p1: 9, p2:15, color: "red" }, { p1: 13, p2: 15, color: "red" }, { p1: 14, p2: 15, color: "red" }
+    );
+  }
+  else if (selectedId === 6) {
+    let h = 2 * r * Math.sqrt(2 / 3);
+    let s = 3 * r;
+    let dz = r * Math.sqrt(3) / 2;
+    // === 28 С‚РѕС‡РµРє: Р»РµРІР°СЏ РїСЏС‚С‘СЂРєР° (1..16) + РїСЂР°РІР°СЏ Р±РµР· 4 РѕР±С‰РёС… (17..28) ===
+    points.push(
+      // Р›РµРІР°СЏ РїСЏС‚С‘СЂРєР° вЂ” 16 С‚РѕС‡РµРє (РёРЅРґРµРєСЃС‹ 0..15)
+      { x: 0,          y: 0,     z: 0 - dz },                // point 1  (index 0)
+      { x: -2 * r,     y: 0,     z: 0 - dz },                // point 2  (index 1)
+      { x: -r,         y: 0,     z: -r * Math.sqrt(3) - dz },// point 3  (index 2)
+      { x: -r,         y:  h,    z: -r * Math.sqrt(3) / 3 - dz }, // point 4  (index 3)
+      { x: -r,         y: -h,    z: -r * Math.sqrt(3) / 3 - dz }, // point 5  (index 4)
+      { x:  2 * r,     y: 0,     z: 0 - dz },                // point 6  (index 5)  вЂ” РѕР±С‰Р°СЏ СЃ Р±С‹РІС€РµР№ 19
+      { x:  r,         y: 0,     z:  r * Math.sqrt(3) - dz },// point 7  (index 6)  вЂ” РѕР±С‰Р°СЏ СЃ Р±С‹РІС€РµР№ 18
+      { x:  r,         y:  h,    z:  r * Math.sqrt(3) / 3 - dz }, // point 8  (index 7)
+      { x:  r,         y: -h,    z:  r * Math.sqrt(3) / 3 - dz }, // point 9  (index 8)
+      { x: 0,          y: 2 * h, z: 0 - dz },                // point 10 (index 9)
+      { x: -2 * r,     y: 2 * h, z: 0 - dz },                // point 11 (index 10)
+      { x: -r,         y: 2 * h, z: -r * Math.sqrt(3) - dz },// point 12 (index 11)
+      { x: -r,         y: 3 * h, z: -r * Math.sqrt(3) / 3 - dz }, // point 13 (index 12)
+      { x:  2 * r,     y: 2 * h, z: 0 - dz },                // point 14 (index 13) вЂ” РѕР±С‰Р°СЏ СЃ Р±С‹РІС€РµР№ 28
+      { x:  r,         y: 2 * h, z:  r * Math.sqrt(3) - dz },// point 15 (index 14) вЂ” РѕР±С‰Р°СЏ СЃ Р±С‹РІС€РµР№ 27
+      { x:  r,         y: 3 * h, z:  r * Math.sqrt(3) / 3 - dz }, // point 16 (index 15)
+      // РџСЂР°РІР°СЏ РїСЏС‚С‘СЂРєР° Р±РµР· 4 РѕР±С‰РёС… вЂ” 12 РЅРѕРІС‹С… С‚РѕС‡РµРє (РёРЅРґРµРєСЃС‹ 16..27), РЅРѕРјРµСЂР° 17..28
+      { x: 0 + s,      y: 0,     z: 0 + dz },                // point 17 (index 16)
+      { x: -r + s,     y:  h,    z: -r * Math.sqrt(3) / 3 + dz }, // point 18 (index 17)
+      { x: -r + s,     y: -h,    z: -r * Math.sqrt(3) / 3 + dz }, // point 19 (index 18)
+      { x:  2 * r + s, y: 0,     z: 0 + dz },                // point 20 (index 19)
+      { x:  r + s,     y: 0,     z:  r * Math.sqrt(3) + dz },// point 21 (index 20)
+      { x:  r + s,     y:  h,    z:  r * Math.sqrt(3) / 3 + dz }, // point 22 (index 21)
+      { x:  r + s,     y: -h,    z:  r * Math.sqrt(3) / 3 + dz }, // point 23 (index 22)
+      { x: 0 + s,      y: 2 * h, z: 0 + dz },                // point 24 (index 23)
+      { x: -r + s,     y: 3 * h, z: -r * Math.sqrt(3) / 3 + dz }, // point 25 (index 24)
+      { x:  2 * r + s, y: 2 * h, z: 0 + dz },                // point 26 (index 25)
+      { x:  r + s,     y: 2 * h, z:  r * Math.sqrt(3) + dz },// point 27 (index 26)
+      { x:  r + s,     y: 3 * h, z:  r * Math.sqrt(3) / 3 + dz }  // point 28 (index 27)
+    );
+
+    // Р›Р•Р’РђРЇ РїСЏС‚С‘СЂРєР° (РёРЅРґРµРєСЃС‹ 0..15) вЂ” СЃРІСЏР·Рё РєР°Рє РІ РїСЂРёРјРµСЂРµ 5
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 2, p2: 0, color: "red" },
+      { p1: 0, p2: 3, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 2, p2: 3, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 2, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" }, { p1: 6, p2: 0, color: "blue" },
+      { p1: 0, p2: 7, color: "blue" }, { p1: 5, p2: 7, color: "blue" }, { p1: 6, p2: 7, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" },
+      { p1: 9, p2: 10, color: "red" }, { p1: 10, p2: 11, color: "red" }, { p1: 11, p2: 9, color: "red" },
+      { p1: 9, p2: 3, color: "red" }, { p1: 10, p2: 3, color: "red" }, { p1: 11, p2: 3, color: "red" },
+      { p1: 9, p2: 12, color: "red" }, { p1: 10, p2: 12, color: "red" }, { p1: 11, p2: 12, color: "red" },
+      { p1: 9, p2: 13, color: "blue" }, { p1: 13, p2: 14, color: "blue" }, { p1: 14, p2: 9, color: "blue" },
+      { p1: 9, p2: 7, color: "blue" }, { p1: 13, p2: 7, color: "blue" }, { p1: 14, p2: 7, color: "blue" },
+      { p1: 9, p2: 15, color: "blue" }, { p1: 13, p2: 15, color: "blue" }, { p1: 14, p2: 15, color: "blue" }
+    );
+
+    // РџР РђР’РђРЇ С‡Р°СЃС‚СЊ (РёРЅРґРµРєСЃС‹ 16..27) вЂ” СЃРІСЏР·Рё РЅР° РЅРѕРІС‹Рµ РёРЅРґРµРєСЃС‹, РѕР±С‰РёРµ СѓР·Р»С‹ = Р»РµРІС‹Рµ
+    lines.push(
+      { p1: 16, p2: 6, color: "red" }, { p1: 6, p2: 5, color: "red" }, { p1: 5, p2: 16, color: "red" },
+      { p1: 16, p2: 17, color: "red" }, { p1: 6, p2: 17, color: "red" }, { p1: 5, p2: 17, color: "red" },
+      { p1: 16, p2: 18, color: "red" }, { p1: 6, p2: 18, color: "red" }, { p1: 5, p2: 18, color: "red" },
+      { p1: 16, p2: 19, color: "blue" }, { p1: 19, p2: 20, color: "blue" }, { p1: 20, p2: 16, color: "blue" },
+      { p1: 16, p2: 21, color: "blue" }, { p1: 19, p2: 21, color: "blue" }, { p1: 20, p2: 21, color: "blue" },
+      { p1: 16, p2: 22, color: "blue" }, { p1: 19, p2: 22, color: "blue" }, { p1: 20, p2: 22, color: "blue" },
+      { p1: 23, p2: 14, color: "red" }, { p1: 14, p2: 13, color: "red" }, { p1: 13, p2: 23, color: "red" },
+      { p1: 23, p2: 17, color: "red" }, { p1: 14, p2: 17, color: "red" }, { p1: 13, p2: 17, color: "red" },
+      { p1: 23, p2: 24, color: "red" }, { p1: 14, p2: 24, color: "red" }, { p1: 13, p2: 24, color: "red" },
+      { p1: 23, p2: 25, color: "blue" }, { p1: 25, p2: 26, color: "blue" }, { p1: 26, p2: 23, color: "blue" },
+      { p1: 23, p2: 21, color: "blue" }, { p1: 25, p2: 21, color: "blue" }, { p1: 26, p2: 21, color: "blue" },
+      { p1: 23, p2: 27, color: "blue" }, { p1: 25, p2: 27, color: "blue" }, { p1: 26, p2: 27, color: "blue" }
+    );
+  }
+  return { points, lines };
+}
+
+function drawVectorPlate() {
+  let plate = document.getElementById("vectorPlate");
+  if (!plate) {
+    const container = document.getElementById("canvas-container"); if (!container) return;
+    plate = document.createElement("div"); plate.id = "vectorPlate";
+    plate.style.cssText = "position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 10; background: rgba(37, 99, 235, 0.9); color: #fff; padding: 8px 25px; border-radius: 6px; font-weight: bold; font-size: 15px; border: 2px solid #ef4444; box-shadow: 0 4px 6px rgba(0,0,0,0.3); white-space: nowrap;";
+    container.appendChild(plate);
+  }
+  const data = triadicData;
+  const item = data.find(i => i.id === selectedId); if (!item) return;
+  let formulaText = "";
+  
+  if (selectedId === 1) formulaText = "|3|ВІ в‰Ў 3";
+  else if (selectedId === 2) formulaText = "|3|Ві в‰Ў 4";
+  else if (selectedId === 3) formulaText = "|3|вЃґ в‰Ў 5";
+  else if (selectedId === 4) formulaText = "|3|вЃµ в‰Ў 9";
+  else if (selectedId === 5) formulaText = "|3|вЃ¶ в‰Ў 16";
+  else if (selectedId === 6) formulaText = "|3|вЃ· в‰Ў 28";
+  
+  plate.innerText = formulaText;
+}
+
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Р“РѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅР°СЏ РїСѓРЅРєС‚РёСЂРЅР°СЏ Р»РёРЅРёСЏ вЂ” СЂРѕРІРЅРѕ РїРѕ СЃРµСЂРµРґРёРЅРµ РїРѕР»СЏ (РґР»СЏ РІСЃРµС… РїСЂРёРјРµСЂРѕРІ)
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+
+  // Р’РµСЂС‚РёРєР°Р»СЊРЅР°СЏ РїСѓРЅРєС‚РёСЂРЅР°СЏ Р»РёРЅРёСЏ вЂ” СЂРѕРІРЅРѕ РїРѕ С†РµРЅС‚СЂСѓ РїРѕР»СЏ (РґР»СЏ РІСЃРµС… РїСЂРёРјРµСЂРѕРІ)
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const geo = generateGeometry(); if (!geo.points.length) { drawVectorPlate(); return; }
+
+  // 1) Р¦РµРЅС‚СЂ С„РёРіСѓСЂС‹ РІ 3D-РєРѕРѕСЂРґРёРЅР°С‚Р°С… вЂ” С†РµРЅС‚СЂРѕРёРґ (СЃСЂРµРґРЅРµРµ РІСЃРµС… С‚РѕС‡РµРє)
+  let cx3 = 0, cy3 = 0, cz3 = 0;
+  geo.points.forEach(p => { cx3 += p.x; cy3 += p.y; cz3 += p.z; });
+  cx3 /= geo.points.length; cy3 /= geo.points.length; cz3 /= geo.points.length;
+
+  // 2) РЎРґРІРёРіР°РµРј РІСЃРµ С‚РѕС‡РєРё С‚Р°Рє, С‡С‚РѕР±С‹ С†РµРЅС‚СЂ С„РёРіСѓСЂС‹ Р±С‹Р» РІ РЅР°С‡Р°Р»Рµ РєРѕРѕСЂРґРёРЅР°С‚
+  let centered = geo.points.map(p => ({ x: p.x - cx3, y: p.y - cy3, z: p.z - cz3 }));
+
+  // 3) Р’СЂР°С‰РµРЅРёРµ РІРѕРєСЂСѓРі С†РµРЅС‚СЂР° + РїСЂРѕРµРєС†РёСЏ СЃС‚СЂРѕРіРѕ РІ С†РµРЅС‚СЂ РєР°РЅРІР°СЃР°
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+  // РњР°СЃС€С‚Р°Р± РїРѕ РіР°Р±Р°СЂРёС‚Р°Рј С„РёРіСѓСЂС‹ Р”Рћ РІСЂР°С‰РµРЅРёСЏ (СЃС‚Р°Р±РёР»РµРЅ РїСЂРё Р»СЋР±РѕРј СѓРіР»Рµ)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let sizeX = maxX - minX, sizeY = maxY - minY, sizeZ = maxZ - minZ;
+  let size = Math.max(sizeX, sizeY, sizeZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.7) / size, (canvas.height * 0.7) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+
+  let projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - (-p.z) * sinY;
+    let z1 = p.x * sinY + (-p.z) * cosY;
+    let y2 = (-p.y) * cosX - z1 * sinX;
+    let z2 = (-p.y) * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });
+
+  // 4) Р РёСЃСѓРµРј Р»РёРЅРёРё (СЃРѕСЂС‚РёСЂРѕРІРєР° РїРѕ РіР»СѓР±РёРЅРµ РґР»СЏ РєРѕСЂСЂРµРєС‚РЅРѕРіРѕ РїРµСЂРµРєСЂС‹С‚РёСЏ)
+  let lineEntries = geo.lines.map(line => {
+    const pt1 = safeGetPoint(projectedPoints, line.p1); const pt2 = safeGetPoint(projectedPoints, line.p2);
+    if (!pt1 || !pt2) return null;
+    return { line, pt1, pt2, depth: Math.min(pt1.depth, pt2.depth) };
+  }).filter(Boolean);
+  lineEntries.sort((a, b) => a.depth - b.depth);
+
+  ctx.lineWidth = 2.5;
+  lineEntries.forEach(entry => {
+    ctx.beginPath(); ctx.moveTo(entry.pt1.x, entry.pt1.y); ctx.lineTo(entry.pt2.x, entry.pt2.y);
+    ctx.strokeStyle = entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444";
+    ctx.stroke();
+  });
+
+  // 5) РўРѕС‡РєРё СЃ РЅРѕРјРµСЂР°РјРё
+  if (labelsOn) {
+    ctx.save(); ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#1e293b";
+    projectedPoints.forEach((pt, idx) => {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
+      ctx.fillText((idx + 1).toString(), pt.x + 8, pt.y - 6);
+    });
+    ctx.restore();
+  } else {
+    projectedPoints.forEach((pt) => {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
+    });
+  }
+  
+  drawVectorPlate();
+}
+
+function safeGetPoint(arr, idx) { return (idx >= 0 && idx < arr.length) ? arr[idx] : null; }
+
+function animate() { if (isAnimating && !isDragging && selectedId !== null) { angleY += 0.005; draw(); } requestAnimationFrame(animate); }
+
+initTable(); 
+setTimeout(() => { 
+  resizeCanvas(); 
+  selectItem(1); 
+  
+  isAnimating = false; 
+  const allButtons = Array.from(document.querySelectorAll("button"));
+  const targetBtn = allButtons.find(b => b.innerText.trim() === "РћСЃС‚Р°РЅРѕРІРёС‚СЊ");
+  
+  if (targetBtn) {
+    targetBtn.innerText = "Р”РІРёР¶РµРЅРёРµ";
+    targetBtn.style.backgroundColor = "#2563eb";
+    targetBtn.style.background = "#2563eb";
+  }
+  
+  animate(); 
+}, 50);
+</script>
+</body>
+</html>
