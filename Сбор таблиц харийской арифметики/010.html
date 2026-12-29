@@ -2253,7 +2253,8 @@ function generatePrismGeometry() {
     if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
   });
   const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2, midZ = (minZ + maxZ) / 2;
-  points.forEach(p => { p.x -= midX; p.y -= midY; p.z -= midZ; });
+  // Малая Призма: треугольные слои центрированы по центроиду (0, 0), поэтому по Z не сдвигаем.
+  points.forEach(p => { p.x -= midX; p.y -= midY; if (prismSelectMode !== 'NA') p.z -= midZ; });
   prismCachedKey = key;
   prismCachedPoints = points;
   return points;
