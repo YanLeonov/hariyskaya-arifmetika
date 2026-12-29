@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>х`Арийская арифметика</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { background: #cdefb4 !important; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid #f43f5e !important; position: relative; }
+h1 { font-size: 30px !important; color: #f43f5e !important; text-align: center !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: 0.9px !important; text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2) !important; margin: 0 auto !important; display: block !important; width: 100% !important; }
+.nav-container { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; width: 100%; }
+.nav-btn { background: #475569; color: #f8fafc; border: 1.5px solid #ff0000; padding: 0 10px; border-radius: 50px; cursor: pointer; font-weight: bold; white-space: nowrap; font-size: 15px; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); flex: 1; text-align: center; height: 36px; display: flex; align-items: center; justify-content: center; }
+.nav-btn:hover { background: #475569; transform: scale(1.05); }
+.nav-btn.active { background: #2563eb; color: #ffffff; }
+.main-content { flex: 1; display: flex; overflow: hidden; padding: 15px; gap: 15px; background: #fff9c4; }
+#left-panel { flex: 1; min-width: 0; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+#rules-panel { flex: 1; background: #fdfbf7; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; overflow: hidden; height: 100%; border: 2px solid #334155; }
+#right-panel { flex: 1; background: #1e293b; border-radius: 8px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.panel-title { background: #cdefb4 !important; padding: 0 4px !important; font-weight: bold; font-size: 14px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 3px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+#rules-panel h3 { background: #cdefb4 !important; padding: 0 12px !important; font-weight: bold; font-size: 16px; color: #1e293b; text-align: center; height: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #f43f5e !important; border-radius: 4px; box-sizing: border-box !important; margin: 0 !important; }
+.table-container { flex: 1; overflow-y: auto; overflow-x: hidden !important; position: relative; background: #f1f5f9; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; }
+tr { cursor: pointer; transition: background 0.2s; }
+.selected-cell { background: #0056b3 !important; color: #ffffff !important; font-weight: bold !important; border: 2px solid #0056b3 !important; }
+td { padding: 6px 2px; text-align: center; font-size: 13px !important; color: #1e293b !important; font-weight: bold !important; transition: all 0.15s ease; position: relative; }
+#multiplication-table td {
+  background: #ffffff;
+  border: 2px solid #0056b3;
+  padding: 6px 4px;
+  color: #0056b3;
+  cursor: pointer;
+  border-radius: 6px;
+  box-shadow: 0 3px 6px rgba(0, 86, 179, 0.15);
+}
+#multiplication-table td:hover { background: #e6f0fa; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 86, 179, 0.25); }
+#multiplication-table td.selected-cell { background: #0056b3 !important; color: #ffffff !important; border-color: #0056b3 !important; }
+#dynamic-panel-title { font-size: 17px; letter-spacing: 0.3px; white-space: nowrap; gap: 10px; padding: 0 8px !important; }
+#dynamic-panel-title .dim { font-size: 12px; font-weight: bold; color: #475569; white-space: nowrap; }
+#right-panel.hide-title .panel-title { display: none !important; }
+.cell-text { display: block; width: 100%; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-head { flex: 1; min-width: 0; text-align: center; font-weight: bold; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.12; }
+.col-head .col-name { font-size: 14px; }
+.col-head .col-sub { font-size: 10.5px; white-space: nowrap; }
+.rules-content { flex: 1; overflow-y: auto; padding: 15px; font-size: 15px; line-height: 1.6; color: #334155; background: #f1f5f9 !important; }
+.rules-content p { margin-top: 0; margin-bottom: 12px; }
+#canvas-container { flex: 1; position: relative; background: #f1f5f9; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; cursor: move; }
+/* ==== Сбор: раскладка панелей для раздела «Триадные структуры» ==== */
+body.TRIADIC #left-panel { flex: 0 0 420px; width: 420px; min-width: 420px; }
+body.TRIADIC #rules-panel { flex: 0.9; }
+body.TRIADIC #right-panel { flex: 1.1; }
+body.TRIADIC #multiplication-table td { padding: 6px 6px; }
+body.TRIADIC td { width: 33.33%; font-size: 14px !important; }
+/* ==== Сбор: раскладка панелей для раздела «Ровная с/у» ==== */
+.sig { position: relative; display: inline-block; font-style: italic; font-weight: bold; line-height: 1; margin-right: 0.14em; }
+.sig .bar { position: absolute; left: -0.05em; right: -0.13em; top: -0.10em; height: 0.30em; border-top: 0.09em solid currentColor; border-right: 0.09em solid currentColor; font-style: normal; line-height: 0; }
+.psig { display: inline-block; border-top: 0.09em solid currentColor; line-height: 0.95; padding-top: 0.04em; margin-right: 0.08em; font-weight: bold; }
+.tri { display: inline-block; position: relative; line-height: 1; vertical-align: baseline; margin: 0 0.04em; }
+.tri .tb { display: inline-block; font-style: italic; font-weight: bold; line-height: 1; border-top: 0.07em solid currentColor; padding: 0.05em 0.09em 0; }
+.tri .ti { position: absolute; left: 50%; top: -0.66em; transform: translateX(-50%); font-size: 0.5em; font-style: normal; font-weight: normal; line-height: 1; }
+.redbox { border: 1px solid #c00000; color: #c00000; padding: 6px 8px; margin: 10px auto; width: fit-content; max-width: 100%; font-size: 15px; line-height: 1.35; }
+.term { display: inline-block; white-space: nowrap; }
+.term sup { font-size: 0.66em; line-height: 0; position: relative; top: -0.55em; margin-left: 0.04em; }
+sup.l3 { font-size: 0.66em; line-height: 0; vertical-align: baseline; position: relative; top: -1.50em; left: 0.10em; margin-right: -0.05em; }
+body.ROVNA #left-panel { flex: 0 0 420px; width: 420px; min-width: 420px; }
+body.ROVNA #rules-panel { flex: 0.9; }
+body.ROVNA #right-panel { flex: 1.1; }
+body.ROVNA #multiplication-table td { padding: 6px 6px; width: 50%; font-size: 14px !important; }
+/* ==== Сбор: раскладка панелей для раздела «Пирамидальная с/у» ==== */
+body.PYRAMID #left-panel { flex: 0 0 420px; width: 420px; min-width: 420px; }
+body.PYRAMID #rules-panel { flex: 0.9; }
+body.PYRAMID #right-panel { flex: 1.1; }
+body.PYRAMID #multiplication-table td { padding: 6px 6px; width: 100%; font-size: 14px !important; }
+/* ==== Сбор: раскладка панелей для раздела «Призменная с/у» ==== */
+body.PRISM #left-panel { flex: 0 0 420px; width: 420px; min-width: 420px; }
+body.PRISM #rules-panel { flex: 0.9; }
+body.PRISM #right-panel { flex: 1.1; }
+body.PRISM #multiplication-table td { padding: 6px 6px; width: 50%; font-size: 14px !important; }
+body.TRIADIC #dynamic-panel-title { font-size: 14px; gap: 5px; }
+body.TRIADIC #dynamic-panel-title .dim { font-size: 11px; }</style>
+</head>
+<body>
+<header>
+<span style="position: absolute; left: 180px; top: 12px; color: #38bdf8; font-size: 13px; font-weight: bold; z-index: 200;">Лето\2026 \7535 \ӠФЛЄ</span>
+<h1>х`Арийская арифметика</h1>
+<div class="nav-container" style="position: relative;">
+<button id="harmonic-btn" class="nav-btn active" onclick="switchSystem('HARMONIC')" style="position: absolute; left: 0; top: -42px; width: 150px; height: 36px; font-size: 14px; padding: 0; z-index: 10;">Гармоничная</button>
+<button id="triad-btn" class="nav-btn" onclick="switchSystem('TRIADIC')" style="position: absolute; left: 0; bottom: 0; width: 150px; height: 36px; font-size: 12px; padding: 0; z-index: 10;">Триадные структуры</button>
+<div style="width: 150px; flex-shrink: 0;"></div>
+<button id="triad-calc-btn" class="nav-btn" onclick="showTriadCalc()">Триадная с/у</button>
+<button id="rovna-btn" class="nav-btn" onclick="showRovna()">Ровная с\у</button>
+<button id="pyramid-btn" class="nav-btn" onclick="showPyramid()">Пирамидальная с\у</button>
+<button id="prism-btn" class="nav-btn" onclick="showPrism()">Призменная с\у</button>
+<button class="nav-btn">Пядевая система</button>
+<button id="time-btn" class="nav-btn" onclick="openTimeSystem()">Славянское время</button>
+</div>
+<a id="author-btn" href="https://vk.ru/id9349572" target="_blank" style="position: absolute; top: 12px; right: 14px; background: #14532d; color: #f8fafc; border: 1.5px solid #ff0000; padding: 6px 14px; border-radius: 50px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 200;">Автор проекта</a>
+</header>
+<div class="main-content">
+<div id="left-panel">
+<div class="panel-title" id="left-panel-title" style="padding: 0 !important; display: flex !important; width: 100%;">
+<div class="col-head" style="border-right: 2px solid #f43f5e;"><span class="col-name">Двухмерная</span><span class="col-sub">(умножение НА)</span></div>
+<div class="col-head" style="border-right: 2px solid #f43f5e;"><span class="col-name">Трёхмерная</span><span class="col-sub">(умножение ЖДЫ)</span></div>
+<div class="col-head"><span class="col-name">Временная</span><span class="col-sub">(умножение Ю)</span></div>
+</div>
+<div class="table-container">
+<table id="multiplication-table"><tbody id="table-body"></tbody></table>
+</div>
+</div>
+<div id="rules-panel">
+<h3>Правила х`Арийской арифметики</h3>
+<div id="dynamic-rules-content" class="rules-content">
+<p>Выберите любой пример из левой таблицы, чтобы увидеть образное описание х`Арийского счёта.</p>
+</div>
+</div>
+<div id="right-panel">
+<div class="panel-title" id="dynamic-panel-title"></div>
+<div id="canvas-container">
+<canvas id="renderCanvas"></canvas>
+<button id="back-to-main-btn" onclick="resetKrugolet()" style="display: none; position: absolute; top: 15px; left: 15px; z-index: 100; background: #2563eb; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">← На главную Круголета</button>
+<button id="anim-toggle-btn" onclick="toggleAnimation()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(37, 99, 235, 0.55); color: #fff; border: none; padding: 7px 20px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 0.85;">Движение</button>
+<button id="labels-toggle-btn" onclick="togglePointNumbers()" style="display: none; position: absolute; bottom: 52px; right: 15px; z-index: 100; background: rgba(37, 99, 235, 0.75); color: #fff; border: none; padding: 7px 16px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 0.9;">показать №</button>
+<button id="triadic-variant-btn" onclick="toggleTriadicVariant()" title="Показать второй вариант фигур — как в учебнике" aria-label="Второй вариант фигур" style="display: none; position: absolute; bottom: 15px; left: 15px; z-index: 100; width: 48px; height: 48px; border-radius: 50%; background: rgba(37, 99, 235, 0.85); color: #fff; border: 2px solid #fff; font-weight: bold; font-size: 11px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); align-items: center; justify-content: center; padding: 0; line-height: 1.1; text-align: center;">Вид 2</button>
+<iframe id="time-frame" src="" style="display: none; width: 100%; height: 100%; border: none;"></iframe>
+</div>
+</div>
+</div>
+<script>
+const itemsData = [
+{ id: 1, left: "2 · 2 = 4", center: "2 × 2 = 16", right: "2 ✳ 2 = 64", a: 2, b: 2, valNA: 4, valZhdi: 16, valYu: 64 },
+{ id: 2, left: "2 · 3 = 6", center: "2 × 3 = 24", right: "2 ✳ 3 = 96", a: 2, b: 3, valNA: 6, valZhdi: 24, valYu: 96 },
+{ id: 3, left: "2 · 4 = 8", center: "2 × 4 = 32", right: "2 ✳ 4 = 128", a: 2, b: 4, valNA: 8, valZhdi: 32, valYu: 128 },
+{ id: 4, left: "2 · 5 = 10", center: "2 × 5 = 40", right: "2 ✳ 5 = 160", a: 2, b: 5, valNA: 10, valZhdi: 40, valYu: 160 },
+{ id: 5, left: "2 · 6 = 12", center: "2 × 6 = 48", right: "2 ✳ 6 = 192", a: 2, b: 6, valNA: 12, valZhdi: 48, valYu: 192 },
+{ id: 6, left: "2 · 7 = 14", center: "2 × 7 = 56", right: "2 ✳ 7 = 224", a: 2, b: 7, valNA: 14, valZhdi: 56, valYu: 224 },
+{ id: 7, left: "2 · 8 = 16", center: "2 × 8 = 64", right: "2 ✳ 8 = 256", a: 2, b: 8, valNA: 16, valZhdi: 64, valYu: 256 },
+{ id: 8, left: "2 · 9 = 18", center: "2 × 9 = 72", right: "2 ✳ 9 = 288", a: 2, b: 9, valNA: 18, valZhdi: 72, valYu: 288 },
+{ id: 9, left: "2 · 10 = 20", center: "2 × 10 = 80", right: "2 ✳ 10 = 320", a: 2, b: 10, valNA: 20, valZhdi: 80, valYu: 320 },
+{ id: 10, left: "2 · 11 = 22", center: "2 × 11 = 88", right: "2 ✳ 11 = 352", a: 2, b: 11, valNA: 22, valZhdi: 88, valYu: 352 },
+{ id: 11, left: "2 · 12 = 24", center: "2 × 12 = 96", right: "2 ✳ 12 = 384", a: 2, b: 12, valNA: 24, valZhdi: 96, valYu: 384 },
+{ id: 12, left: "2 · 13 = 26", center: "2 × 13 = 104", right: "2 ✳ 13 = 416", a: 2, b: 13, valNA: 26, valZhdi: 104, valYu: 416 },
+{ id: 13, left: "2 · 14 = 28", center: "2 × 14 = 112", right: "2 ✳ 14 = 448", a: 2, b: 14, valNA: 28, valZhdi: 112, valYu: 448 },
+{ id: 14, left: "2 · 15 = 30", center: "2 × 15 = 120", right: "2 ✳ 15 = 480", a: 2, b: 15, valNA: 30, valZhdi: 120, valYu: 480 },
+{ id: 15, left: "2 · 16 = 32", center: "2 × 16 = 128", right: "2 ✳ 16 = 512", a: 2, b: 16, valNA: 32, valZhdi: 128, valYu: 512 }
+];
+let selectedId = null, selectMode = "NA";
+const canvas = document.getElementById('renderCanvas'); const ctx = canvas.getContext('2d');
+let scale = 1.0, offsetX = 0, offsetY = 0, isDragging = false;
+let previousMousePosition = { x: 0, y: 0 }, angleX = 0.4, angleY = -0.5;
+let isAnimating = false;
+let currentSystem = "HARMONIC";
+let labelsOn = false;
+let section = 'STRUCT';
+let rovnaFrameTick = 0;
+let triadMultFitScale = 1;
+function updateAnimButton() {
+  const btn = document.getElementById('anim-toggle-btn');
+  if (!btn) return;
+  btn.style.background = isAnimating ? '#ef4444' : '#2563eb';
+  btn.textContent = isAnimating ? 'Остановить' : 'Движение';
+}
+function updateLabelsButton() {
+  const btn = document.getElementById('labels-toggle-btn');
+  if (!btn) return;
+  btn.textContent = labelsOn ? 'убрать №' : 'показать №';
+  btn.style.background = labelsOn ? 'rgba(239, 68, 68, 0.75)' : 'rgba(37, 99, 235, 0.75)';
+}
+function toggleAnimation() {
+  isAnimating = !isAnimating;
+  updateAnimButton();
+}
+function listWord(n){
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return 'лист';
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'листа';
+  return 'листов';
+}
+function ballWord(n){
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return 'шар';
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'шара';
+  return 'шаров';
+}
+function initTable(){
+const tbody = document.getElementById('table-body'); tbody.innerHTML = ''; const rowCount = itemsData.length;
+itemsData.forEach(item => {
+const tr = document.createElement('tr'); tr.setAttribute('data-id', item.id); tr.style.height = `${100 / rowCount}%`;
+const tdL = document.createElement('td'); tdL.className = 'td-left'; const spanL = document.createElement('span'); spanL.className = 'cell-text'; spanL.textContent = item.left; tdL.appendChild(spanL);
+const tdC = document.createElement('td'); tdC.className = 'td-center'; const spanC = document.createElement('span'); spanC.className = 'cell-text'; spanC.textContent = item.center; tdC.appendChild(spanC);
+const tdR = document.createElement('td'); tdR.className = 'td-right'; const spanR = document.createElement('span'); spanR.className = 'cell-text'; spanR.textContent = item.right; tdR.appendChild(spanR);
+tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdR);
+tdL.addEventListener('click', () => { selectItem(item.id, "NA"); }); tdC.addEventListener('click', () => { selectItem(item.id, "ZHDI"); }); tdR.addEventListener('click', () => { selectItem(item.id, "YU"); });
+tbody.appendChild(tr);
+});
+}
+function selectItem(id, mode){
+  selectedId = id; selectMode = mode; document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  let targetTd = null;
+  if(row){
+    if(mode === "NA") targetTd = row.querySelector('.td-left');
+    else if(mode === "ZHDI") targetTd = row.querySelector('.td-center');
+    else if(mode === "YU") targetTd = row.querySelector('.td-right');
+    if(targetTd) targetTd.classList.add('selected-cell');
+  }
+  const currentItem = itemsData.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if(currentItem){
+    const bVal = currentItem.b;
+    const naPoints = 2 * bVal;
+    const zhdiPoints = 8 * bVal;
+    const yuPoints = 32 * bVal;
+
+    if(mode === "NA"){
+      if(titlePanel) titlePanel.textContent = `Двухмерное умножение НА: ${currentItem.left}`;
+      if(rulesPanel){
+        rulesPanel.innerHTML = `
+          <p><b>Умножение НА (плоскостное, двухмерное):</b></p>
+          <p>Данное умножение двухмерное, плоскостное. Фигура — две опорные точки (отрезок), умноженные на ${bVal}: ${bVal} ${listWord(bVal)} друг над другом.</p>
+          <p><i>Две опорные точки отрезка, умноженные на число повторений в пространстве (${bVal}).</i></p>
+          <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+          <p><b>Гармоничная фигура двухмерного пространства:</b></p>
+          <p>Для получения гармоничной структуры двухмерного пространства необходимо провести перпендикуляр к одномерной фигуре (проекции структуры на одномерное пространство) на длину самой фигуры, т.е. одномерная фигура "двигается" на длину самой себя по вектору являющемся перпендикуляром к ней.</p>
+          <p>Оставленный при движении "след" и будет являться гармоничной фигурой двухмерного пространства — квадратом (|a|² = 4).</p>
+          <p>${bVal} — длина вектора проекции одномерной фигуры (количество повторений отрезка).</p>
+          <p>Получившаяся фигура имеет ${naPoints} опорных точек: 2 · ${bVal} = ${naPoints}${id === 1 ? " — квадрат, гармоничная фигура двухмерного пространства (|a|² = 4)" : ""}</p>
+        `;
+      }
+    } else if(mode === "ZHDI"){
+      if(titlePanel) titlePanel.textContent = `Трёхмерное умножение ЖДЫ: ${currentItem.center}`;
+      if(rulesPanel) rulesPanel.innerHTML = `
+        <p><b>Умножение ЖДЫ (трёхмерное, объёмное):</b></p>
+        <p>Данное умножение объёмное (пространственное), трёхмерное. Фигура — кубическая объёмная форма.</p>
+        <p>При увеличении мерности пространства на единицу гармоничная фигура получается путем проекции гармоничной фигуры предыдущей мерности на её же длину по вектору являющимся перпендикуляром к ней и к векторам измерения предыдущей мерности.</p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p><b>Развёртка трёхмерного пространства:</b></p>
+        <p>Для получения гармоничной фигуры трёхмерного пространства необходимо осуществить проекцию (движение) двухмерной фигуры на длину самой себя по вектору, перпендикулярному к векторам измерения двухмерного пространства.</p>
+        <p>${bVal} — количество повторений двухмерной структуры в объёме.</p>
+        <p>Получившаяся гармоничная фигура трёхмерного пространства — кубическая объёмная форма, имеющая ${zhdiPoints} опорных точек: 8 · ${bVal} = ${zhdiPoints}</p>
+        <p><i>${bVal} кубов, расположенных квадратной расстановкой (${bVal} × 8 = ${zhdiPoints} опорных точек).</i></p>
+      `;
+    } else {
+      if(titlePanel) titlePanel.textContent = `Объёмно-временное умножение Ю: ${currentItem.right}`;
+      if(rulesPanel) rulesPanel.innerHTML = `
+        <p><b>Умножение Ю (объёмно-временное):</b></p>
+        <p>Данное умножение объёмно-временное. Осуществляется проекция трёхмерной фигуры (куба) на длину самой себя по вектору, являющемуся перпендикуляром к векторам измерений трёхмерного пространства.</p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p><b>Гармоничная фигура четырёхмерного пространства:</b></p>
+        <p>Для получения гармоничной фигуры четырёхмерного пространства необходимо осуществить проекцию куба на длину самого куба по вектору, являющемуся перпендикуляром к векторам измерений трёхмерного пространства: 8 квадратов × 4 опорные точки × ${bVal} = ${yuPoints} опорных точек</p>
+        <p>${bVal} — количество повторений четырёхмерной структуры.</p>
+        <p>${bVal} × 4 кубов = ${4 * bVal} кубов → ${yuPoints} опорных точек</p>
+        <p><i>Четырёхмерная фигура видна со всех сторон сразу и изнутри одновременно (${4 * bVal} кубов, соединённых сквозными лучами через центральную точку-инверсию).</i></p>
+      `;
+    }
+  }
+  // Кнопка «Номера точек» удалена
+  resetView(); draw();
+}
+
+function openTimeSystem() {
+  document.getElementById('left-panel').style.display = 'none'; 
+  document.getElementById('rules-panel').style.display = 'none'; 
+  document.getElementById('harmonic-btn').classList.remove('active');
+  document.getElementById('triad-btn').classList.remove('active');
+  document.getElementById('triad-calc-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('prism-btn').classList.remove('active');
+  document.getElementById('labels-toggle-btn').style.display = 'none'; 
+  document.getElementById('time-btn').classList.add('active'); 
+  document.getElementById('renderCanvas').style.display = 'none'; 
+  document.getElementById('time-frame').style.display = 'block'; 
+  document.getElementById('back-to-main-btn').style.display = 'block'; 
+  document.getElementById('anim-toggle-btn').style.display = 'none'; 
+  document.getElementById('time-frame').src = "https://krugolet-online.ru"; 
+  document.getElementById('dynamic-panel-title').textContent = "Славянское время";
+  
+  // ТОЧЕЧНОЕ ИСПРАВЛЕНИЕ: ПРИНУДИТЕЛЬНО СКРЫВАЕМ ПЛАШКУ НА ЭКРАНЕ КАЛЕНДАРЯ
+  const plate = document.getElementById("vectorPlate");
+  if (plate) plate.style.display = "none";
+  updateTriadicVariantButton();
+}
+
+function closeTimeSystem() {
+  document.getElementById('left-panel').style.display = 'flex'; 
+  document.getElementById('rules-panel').style.display = 'flex'; 
+  document.getElementById('time-btn').classList.remove('active'); 
+  if (currentSystem === 'ROVNA') {
+    document.getElementById('rovna-btn').classList.add('active');
+  } else if (currentSystem === 'PYRAMID') {
+    document.getElementById('pyramid-btn').classList.add('active');
+  } else if (currentSystem === 'PRISM') {
+    document.getElementById('prism-btn').classList.add('active');
+  } else {
+    document.getElementById(currentSystem === 'TRIADIC' ? (section === 'MULT' ? 'triad-calc-btn' : 'triad-btn') : 'harmonic-btn').classList.add('active');
+  }
+  document.getElementById('renderCanvas').style.display = 'block'; 
+  document.getElementById('time-frame').style.display = 'none'; 
+  document.getElementById('back-to-main-btn').style.display = 'none'; 
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('labels-toggle-btn').style.display = (currentSystem === 'TRIADIC') ? 'block' : 'none'; 
+  document.getElementById('time-frame').src = ""; 
+  if (currentSystem === 'TRIADIC' && section === 'MULT') { selectMultItem(selectedId || 1, selectMode || 'NA'); } else if (currentSystem === 'TRIADIC') { selectTriadicItem(selectedId || 1); } else if (currentSystem === 'ROVNA') { updateRovnaPlate(); computeRovnaBaseScale(); draw(); } else if (currentSystem === 'PYRAMID') { updatePyramidPlate(); computePyramidBaseScale(); draw(); } else if (currentSystem === 'PRISM') { updatePrismPlate(); computePrismBaseScale(); draw(); } else { document.getElementById('dynamic-panel-title').textContent = "Гармоничная"; }
+  
+  // ТОЧЕЧНОЕ ИСПРАВЛЕНИЕ: ВОЗВРАЩАЕМ ПЛАШКУ ПРИ ПЕРЕХОДЕ К ГЕОМЕТРИИ
+  const plate = document.getElementById("vectorPlate");
+  if (plate) plate.style.display = "block";
+  updateTriadicVariantButton();
+}
+
+function resetKrugolet() { document.getElementById('time-frame').src = "https://krugolet-online.ru"; }
+
+function resizeCanvas(){ if(canvas.parentElement) { canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight; if (currentSystem === 'ROVNA') computeRovnaBaseScale(); else if (currentSystem === 'PYRAMID') computePyramidBaseScale(); else if (currentSystem === 'PRISM') computePrismBaseScale(); else if (currentSystem === 'TRIADIC' && section === 'MULT') { const k = triadMultFitScale ? scale / triadMultFitScale : 1; const fit = computeTriadMultFitScale(); if (isFinite(fit) && fit > 0) { triadMultFitScale = fit; scale = fit * k; } } draw(); } }
+window.addEventListener('resize', resizeCanvas);
+canvas.addEventListener('mousedown', (e) => { if(selectedId !== null || currentSystem === 'PYRAMID' || currentSystem === 'PRISM') { isDragging = true; previousMousePosition = { x: e.clientX, y: e.clientY }; } });
+canvas.addEventListener('mousemove', (e) => {
+const deltaX = e.clientX - previousMousePosition.x, deltaY = e.clientY - previousMousePosition.y;
+if (isDragging) {
+if (e.shiftKey) { offsetX += deltaX; offsetY += deltaY; }
+else { angleY += deltaX * 0.01; angleX += deltaY * 0.01; }
+previousMousePosition = { x: e.clientX, y: e.clientY }; draw();
+}
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const zF = e.deltaY < 0 ? 1.1 : 0.9;
+  if (currentSystem === 'TRIADIC' && section === 'MULT') {
+    const item = triadMult.find(x => x.id === selectedId);
+    const layers = item ? item.n : 2;
+    const baseScale = triadMultFitScale || 3.3 / (layers + 2.0);
+    const nextScale = scale * zF;
+    if (nextScale >= baseScale * 0.4 && nextScale <= baseScale * 2.0) { scale = nextScale; draw(); }
+    return;
+  }
+  if (currentSystem === 'ROVNA' || currentSystem === 'PYRAMID' || currentSystem === 'PRISM') {
+    scale *= zF;
+    if (scale < 0.4) scale = 0.4;
+    if (scale > 2.0) scale = 2.0;
+    draw();
+    return;
+  }
+  scale *= zF;
+  if(scale < 0.4) scale = 0.4;
+  if(scale > 2.0) scale = 2.0;
+  draw();
+}, { passive: false });
+
+function computeTriadMultFitScale() {
+  const item = triadMult.find(x => x.id === selectedId);
+  const fallback = 3.3 / (((item ? item.n : 2) + 2.0));
+  const spheres = generateSpheres();
+  if (!spheres.length || !canvas.width || !canvas.height) return fallback;
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const R = 0.42;
+  for (let i = 0; i < spheres.length; i++) {
+    const p = spheres[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    if (x1 - R < minX) minX = x1 - R;
+    if (x1 + R > maxX) maxX = x1 + R;
+    if (y2 - R < minY) minY = y2 - R;
+    if (y2 + R > maxY) maxY = y2 + R;
+  }
+  const w = Math.max(maxX - minX, 1e-6), h = Math.max(maxY - minY, 1e-6);
+  const baseSize = Math.min(canvas.width * 0.60 / w, canvas.height * 0.60 / h);
+  return (isFinite(baseSize) && baseSize > 0) ? baseSize / 65 : fallback;
+}
+function resetView() {
+  isAnimating = false;
+  labelsOn = false;
+  updateAnimButton();
+  updateLabelsButton();
+  offsetX = 0; offsetY = 0;
+  if (currentSystem === 'TRIADIC' && section === 'MULT') {
+    angleX = 0.4; angleY = -0.5;
+    const fit = computeTriadMultFitScale();
+    triadMultFitScale = (isFinite(fit) && fit > 0) ? fit : 3.3 / ((((triadMult.find(x => x.id === selectedId) || {}).n) || 2) + 2.0);
+    scale = triadMultFitScale;
+    return;
+  }
+  scale = 1.0; angleX = 0.4; angleY = -0.5;
+}
+
+function project(x, y, z, cx, cy, baseUnit){
+let cosY = Math.cos(angleY), sinY = Math.sin(angleY), cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+let x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+let y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+let baseSize = baseUnit * scale;
+return { x: cx + x1 * baseSize + offsetX, y: cy + y2 * baseSize + offsetY, depth: z2 };
+}
+
+function generateGeometry() {
+  const item = itemsData.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [] };
+  const points = [], lines = [], sizeA = item.a, sizeB = item.b;
+  const hA = sizeA / 2;
+
+  if (selectMode === "NA") {
+    const layersCount = item.id + 1;
+    const step = sizeA;                           // шаг между линиями = длине линии → промежутки квадратные
+    const hTot = (layersCount - 1) * step / 2;
+    for (let i = 0; i < layersCount; i++) {
+      const currentY = -hTot + i * step;
+      points.push({ x: -hA, y: currentY, z: 0 });
+      points.push({ x: hA, y: currentY, z: 0 });
+      lines.push({ p1: i * 2, p2: i * 2 + 1, type: "base" });
+    }
+  } else if (selectMode === "ZHDI") {
+    // ЖДЫ: b кубов в квадратной расстановке + центр + лучи
+    const cubeCount = item.b;
+    const cols = Math.ceil(Math.sqrt(cubeCount));
+    const rows = Math.ceil(cubeCount / cols);
+    const halfSize = hA * 0.5;
+    const gap = halfSize * 4; // центр-центр: зазор = размер одного куба
+    const halfW = (cols - 1) * gap / 2;
+    const halfH = (rows - 1) * gap / 2;
+    const lV = [
+      {x:-halfSize,y:-halfSize,z:-halfSize},{x:halfSize,y:-halfSize,z:-halfSize},
+      {x:halfSize,y:halfSize,z:-halfSize},{x:-halfSize,y:halfSize,z:-halfSize},
+      {x:-halfSize,y:-halfSize,z:halfSize},{x:halfSize,y:-halfSize,z:halfSize},
+      {x:halfSize,y:halfSize,z:halfSize},{x:-halfSize,y:halfSize,z:halfSize}
+    ];
+    points.push({ x: 0, y: 0, z: 0 }); // центр
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r * cols + c) >= cubeCount) break;
+        const cx = -halfW + c * gap;
+        const cy = -halfH + r * gap;
+        const start = points.length;
+        lV.forEach(v => { points.push({ x: cx + v.x, y: cy + v.y, z: v.z }); });
+        const edges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+        for (let e = 0; e < edges.length; e += 2) {
+          lines.push({ p1: start + edges[e], p2: start + edges[e + 1], type: e % 4 === 0 ? "base" : "vector" });
+        }
+      }
+    }
+    // Лучи из центра ко всем вершинам всех кубов
+    for (let i = 1; i < points.length; i++) {
+      lines.push({ p1: 0, p2: i, type: "4d-ray" });
+    }
+  } else {
+    // Ю: 4*b кубов в 3D-сетке + центр + лучи
+    const cubeCount = item.b * 4;
+    const dim = Math.ceil(Math.cbrt(cubeCount));
+    const halfSize = hA * 0.3;
+    const gap = halfSize * 4;
+    const halfDim = (dim - 1) * gap / 2;
+    const lV = [
+      {x:-halfSize,y:-halfSize,z:-halfSize},{x:halfSize,y:-halfSize,z:-halfSize},
+      {x:halfSize,y:halfSize,z:-halfSize},{x:-halfSize,y:halfSize,z:-halfSize},
+      {x:-halfSize,y:-halfSize,z:halfSize},{x:halfSize,y:-halfSize,z:halfSize},
+      {x:halfSize,y:halfSize,z:halfSize},{x:-halfSize,y:halfSize,z:halfSize}
+    ];
+    points.push({ x: 0, y: 0, z: 0 }); // центр
+    for (let iz = 0; iz < dim; iz++) {
+      for (let iy = 0; iy < dim; iy++) {
+        for (let ix = 0; ix < dim; ix++) {
+          const idx = iz * dim * dim + iy * dim + ix;
+          if (idx >= cubeCount) break;
+          const cx = -halfDim + ix * gap;
+          const cy = -halfDim + iy * gap;
+          const cz = -halfDim + iz * gap;
+          const start = points.length;
+          lV.forEach(v => { points.push({ x: cx + v.x, y: cy + v.y, z: cz + v.z }); });
+          const edges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+          for (let e = 0; e < edges.length; e += 2) {
+            lines.push({ p1: start + edges[e], p2: start + edges[e + 1], type: e % 4 === 0 ? "base" : "vector" });
+          }
+        }
+        if ((iz * dim * dim + iy * dim + 0) >= cubeCount) break;
+      }
+      if ((iz * dim * dim) >= cubeCount) break;
+    }
+    // Лучи из центра ко всем вершинам
+    for (let i = 1; i < points.length; i++) {
+      lines.push({ p1: 0, p2: i, type: "4d-ray" });
+    }
+  }
+  return { points, lines };
+}
+
+function drawVectorPlate() {
+}
+
+function drawHarmonic(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Пунктирный перекрёст по центру канваса (для центровки любой фигуры)
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+  const item = itemsData.find(i => i.id === selectedId);
+  const geo = generateGeometry();
+  if (!geo.points.length) { drawVectorPlate(); return; }
+  
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY), cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  
+  // Центр фигуры — центральная точка (0,0,0) геометрии: у ЖДЫ и Ю это точка-инверсия, у НА — середина фигуры.
+  // Вращаем вокруг неё, поэтому центральная точка всегда в перекрестии (для всех примеров, и с неполной сеткой кубов тоже).
+  let centered = geo.points.map(p => ({ x: p.x, y: p.y, z: p.z }));
+  
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let size = Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.60) / size, (canvas.height * 0.60) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+  
+  const projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - p.z * sinY;
+    let z1 = p.x * sinY + p.z * cosY;
+    let y2 = p.y * cosX - z1 * sinX;
+    let z2 = p.y * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });  
+  
+  geo.lines.forEach(line => {
+    if (line.p1 >= projectedPoints.length || line.p2 >= projectedPoints.length) return;
+    const pt1 = projectedPoints[ line.p1 ], pt2 = projectedPoints[ line.p2 ];
+    if (!pt1 || !pt2) return;    
+    ctx.beginPath(); 
+    ctx.moveTo(pt1.x, pt1.y); 
+    ctx.lineTo(pt2.x, pt2.y);    
+    if (line.type === "base") { 
+      ctx.strokeStyle = "#ef4444"; 
+      ctx.lineWidth = 2.5; 
+    } else if (line.type === "4d-ray") { 
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; 
+      ctx.lineWidth = 1; 
+    } else { 
+      ctx.strokeStyle = "#3b82f6"; 
+      ctx.lineWidth = 2; 
+    }    
+    ctx.stroke();
+    // Синие вектора — простые линии, без наконечников (стрелок)
+  });
+
+  // ==================== УНИВЕРСАЛЬНЫЙ АВТОМАТИЧЕСКИЙ БЛОК ДЛЯ ВСЕЙ КОЛОНКИ НА ====================
+  if (selectMode === "NA" && projectedPoints.length >= 4) {
+    ctx.save();
+    ctx.font = "italic bold 16px sans-serif";
+    
+    const currentBValue = selectedId + 1; 
+    const totalPoints = projectedPoints.length;
+
+    // Из-за перевернутого геометрического канона низ всегда в конце массива, а верх в начале
+    const ptBottom0 = projectedPoints[totalPoints - 2]; 
+    const ptBottom1 = projectedPoints[totalPoints - 1];
+    const ptTop0 = projectedPoints[0]; 
+    const ptTop1 = projectedPoints[1];
+
+    if (ptBottom0 && ptBottom1) { ctx.fillStyle = "#ef4444"; ctx.textAlign = "center"; ctx.fillText("2¹", (ptBottom0.x + ptBottom1.x) / 2, Math.max(ptBottom0.y, ptBottom1.y) + 20); }
+    if (ptTop0 && ptTop1) { ctx.fillStyle = "#ef4444"; ctx.textAlign = "center"; ctx.fillText("2¹", (ptTop0.x + ptTop1.x) / 2, Math.min(ptTop0.y, ptTop1.y) - 12); }
+
+    // Синий вектор шага вращается строго вместе с левой синей вертикалью фигуры
+    if (ptBottom0 && ptTop0) { ctx.fillStyle = "#3b82f6"; ctx.textAlign = "right"; ctx.fillText(`${currentBValue}¹`, (ptBottom0.x + ptTop0.x) / 2 - 15, (ptBottom0.y + ptTop0.y) / 2); }
+
+    // Боковые стрелки границ пространства на экране
+    const midCanvasX = canvas.width / 2; const midCanvasY = canvas.height / 2;
+    const arrowLength = 8; const angle = -Math.PI / 2;
+    const leftX = midCanvasX - 120, rightX = midCanvasX + 120; const startY = midCanvasY + 90, endY = midCanvasY - 90;
+    
+    ctx.strokeStyle = "#4b5563"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(leftX, startY); ctx.lineTo(leftX, endY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(leftX, endY); ctx.lineTo(leftX - arrowLength * Math.cos(angle - Math.PI / 6), endY - arrowLength * Math.sin(angle - Math.PI / 6)); ctx.moveTo(leftX, endY); ctx.lineTo(leftX - arrowLength * Math.cos(angle + Math.PI / 6), endY - arrowLength * Math.sin(angle + Math.PI / 6)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rightX, startY); ctx.lineTo(rightX, endY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rightX, endY); ctx.lineTo(rightX - arrowLength * Math.cos(angle - Math.PI / 6), endY - arrowLength * Math.sin(angle - Math.PI / 6)); ctx.moveTo(rightX, endY); ctx.lineTo(rightX - arrowLength * Math.cos(angle + Math.PI / 6), endY - arrowLength * Math.sin(angle + Math.PI / 6)); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ==================== ОПОРНЫЕ ТОЧКИ ====================
+  // Подписи вершин: НА — рисует спец-блок выше; Ю — отключены (слишком много точек); ЖДЫ — отдельный блок ниже.
+  const showLabels = selectMode === "ZHDI";
+  let maxCircles = projectedPoints.length;
+  if (selectMode === "ZHDI") maxCircles = Math.min(8 * item.b + 1, projectedPoints.length);
+
+  // Точки уменьшены до размера чуть толще линий (линии 1–2.5px). 
+  // Базовая — самая малая. Крупная (ЖДЫ/Ю) немного больше, красная — на 10% меньше крупной.
+  const baseRadius = 1.8;
+  const bigRadius = selectMode === "ZHDI" || selectMode === "YU" ? baseRadius * 1.25 : baseRadius;
+  const centerRadius = bigRadius * 0.9;
+
+  for (let i = 0; i < Math.min(maxCircles, projectedPoints.length); i++) {
+    const pt = projectedPoints[i];
+    if (!pt) continue;
+
+    const isCenter = (selectMode === "ZHDI" || selectMode === "YU") && i === 0;
+    const r = isCenter ? centerRadius : bigRadius;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = isCenter ? "#f43f5e" : "#000000";
+    ctx.fill();
+  }
+
+  // Нумерация вершин ЖДЫ удалена вместе с кнопкой «Номера точек»
+  drawVectorPlate();
+}
+
+
+let triadicVariant = 'corrected';
+function updateTriadicVariantButton() {
+  const btn = document.getElementById('triadic-variant-btn');
+  if (!btn) return;
+  const visible = currentSystem === 'TRIADIC' && section === 'STRUCT' && document.getElementById('time-frame').style.display !== 'block';
+  btn.style.display = visible ? 'flex' : 'none';
+  if (visible) {
+    btn.textContent = triadicVariant === 'corrected' ? 'Вид 2' : 'Вид 1';
+    btn.title = triadicVariant === 'corrected'
+      ? 'Показать второй вариант фигур — как в учебнике'
+      : 'Показать исправленный вариант фигур';
+    btn.setAttribute('aria-label', btn.title);
+  }
+}
+function toggleTriadicVariant() {
+  triadicVariant = (triadicVariant === 'corrected') ? 'legacy' : 'corrected';
+  updateTriadicVariantButton();
+  draw();
+}
+
+const triadicData = [
+  { id: 1, text: "|3|² = 3",  dimension: 2, pointsCount: 3,  label: "Двухмерная НА: равносторонний треугольник" },
+  { id: 2, text: "|3|³ = 4",  dimension: 3, pointsCount: 4,  label: "Трёхмерная (ЖДЫ) · правильный тетраэдр" },
+  { id: 3, text: "|3|⁴ = 5",  dimension: 4, pointsCount: 5,  label: "Четырёхмерная (Ю) · бипирамида" },
+  { id: 4, text: "|3|⁵ = 9",  dimension: 5, pointsCount: 9,  label: "Пятимерная · бипирамиды с общей вершиной" },
+  { id: 5, text: "|3|⁶ ≡ 16", dimension: 6, pointsCount: 16, label: "Шестимерная · сеть двух блоков бипирамид" },
+  { id: 6, text: "|3|⁷ ≡ 28", dimension: 7, pointsCount: 28, label: "Семимерная · два шестимерных блока" }
+];
+
+// ===== Раздел «Триадная с/у»: таблица триадного умножения =====
+// По учебнику («Триадные системы умножения») в таблице ДВЕ колонки:
+//   Двухмерное умножение (на…) — основа малая триада;
+//   Трёхмерное умножение (жды…) — основа трёхмерная триада.
+// Колонки «Гармоническая триада» (3 ✳ n) в учебнике НЕТ — она убрана.
+// Примеры оставлены до 16 (n = 2…16); до 65 не продлеваем.
+const triadMult = [
+  { id: 1,  n: 2,  left: "3 · 2 ≡ 3",   right: "3 × 2 ≡ 4" },
+  { id: 2,  n: 3,  left: "3 · 3 ≡ 6",   right: "3 × 3 ≡ 10" },
+  { id: 3,  n: 4,  left: "3 · 4 ≡ 10",  right: "3 × 4 ≡ 20" },
+  { id: 4,  n: 5,  left: "3 · 5 ≡ 15",  right: "3 × 5 ≡ 35" },
+  { id: 5,  n: 6,  left: "3 · 6 ≡ 21",  right: "3 × 6 ≡ 56" },
+  { id: 6,  n: 7,  left: "3 · 7 ≡ 28",  right: "3 × 7 ≡ 84" },
+  { id: 7,  n: 8,  left: "3 · 8 ≡ 36",  right: "3 × 8 ≡ 120" },
+  { id: 8,  n: 9,  left: "3 · 9 ≡ 45",  right: "3 × 9 ≡ 165" },
+  { id: 9,  n: 10, left: "3 · 10 ≡ 55", right: "3 × 10 ≡ 220" },
+  { id: 10, n: 11, left: "3 · 11 ≡ 66", right: "3 × 11 ≡ 286" },
+  { id: 11, n: 12, left: "3 · 12 ≡ 78", right: "3 × 12 ≡ 364" },
+  { id: 12, n: 13, left: "3 · 13 ≡ 91", right: "3 × 13 ≡ 455" },
+  { id: 13, n: 14, left: "3 · 14 ≡ 105", right: "3 × 14 ≡ 560" },
+  { id: 14, n: 15, left: "3 · 15 ≡ 120", right: "3 × 15 ≡ 680" },
+  { id: 15, n: 16, left: "3 · 16 ≡ 136", right: "3 × 16 ≡ 816" }
+];
+
+function showTriadCalc() {
+  if (document.getElementById('time-frame').style.display === 'block') { closeTimeSystem(); }
+  section = 'MULT';
+  currentSystem = 'TRIADIC';
+  updateTriadicVariantButton();
+  document.body.classList.remove('ROVNA');
+  document.body.classList.remove('PYRAMID');
+  document.body.classList.remove('PRISM');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('prism-btn').classList.remove('active');
+  document.body.classList.add('TRIADIC');
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('labels-toggle-btn').style.display = 'block';
+  document.getElementById('time-frame').src = '';
+  document.getElementById('right-panel').classList.remove('hide-title');
+  document.getElementById('harmonic-btn').classList.remove('active');
+  document.getElementById('triad-btn').classList.remove('active');
+  document.getElementById('triad-calc-btn').classList.add('active');
+  document.getElementById('time-btn').classList.remove('active');
+
+  // Шапка таблицы — две колонки, как в учебнике («Триадные системы умножения»)
+  document.getElementById('left-panel-title').innerHTML =
+    '<div style="flex:1;text-align:center;border-right:3px solid #f43f5e;padding:0 4px;line-height:1.2;font-size:13px;">Двухмерное умножение (НА)<span style="display:block;font-size:11px;font-weight:bold;color:#475569;">основа — малая триада</span></div>' +
+    '<div style="flex:1;text-align:center;padding:0 4px;line-height:1.2;font-size:13px;">Трёхмерное умножение (ЖДЫ)<span style="display:block;font-size:11px;font-weight:bold;color:#475569;">основа — трёхмерная триада</span></div>';
+
+  initMultTable(document.getElementById('table-body'));
+  resizeCanvas();
+  selectMultItem(1, 'NA');
+}
+
+function initMultTable(tbody) {
+  tbody.innerHTML = '';
+  const rowCount = triadMult.length;
+  triadMult.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', item.id);
+    tr.style.height = `${100 / rowCount}%`;
+
+    const tdL = document.createElement('td');
+    tdL.className = 'td-left';
+    tdL.style.width = '50%';
+    tdL.style.padding = '6px 4px';
+    const spanL = document.createElement('span');
+    spanL.className = 'cell-text';
+    spanL.textContent = item.left;
+    tdL.appendChild(spanL);
+    tdL.addEventListener('click', () => { selectMultItem(item.id, 'NA'); });
+
+    const tdR = document.createElement('td');
+    tdR.className = 'td-right';
+    tdR.style.width = '50%';
+    tdR.style.padding = '6px 4px';
+    const spanR = document.createElement('span');
+    spanR.className = 'cell-text';
+    spanR.textContent = item.right;
+    tdR.appendChild(spanR);
+    tdR.addEventListener('click', () => { selectMultItem(item.id, 'ZHDI'); });
+
+    tr.appendChild(tdL);
+    tr.appendChild(tdR);
+    tbody.appendChild(tr);
+  });
+}
+
+function selectMultItem(id, mode) {
+  selectedId = id;
+  selectMode = mode;
+
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if (row) {
+    const td = row.querySelector(mode === 'NA' ? '.td-left' : '.td-right');
+    if (td) td.classList.add('selected-cell');
+  }
+
+  const item = triadMult.find(x => x.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if (item && titlePanel) {
+    titlePanel.style.fontSize = '15px';
+    titlePanel.style.whiteSpace = 'normal';
+    titlePanel.style.lineHeight = '1.15';
+    if (mode === 'NA') titlePanel.textContent = `Двухмерное триадное умножение НА: ${item.left}`;
+    else titlePanel.textContent = `Трёхмерное триадное умножение ЖДЫ: ${item.right}`;
+  }
+
+  if (item && rulesPanel) {
+    const rows = item.n;
+    let rowsHtml = '';
+    let sumHtml = '';
+    let currentSum = 0;
+    if (mode === 'NA') {
+      for (let i = 1; i <= rows; i++) {
+        currentSum += i;
+        if (i === 1) { rowsHtml += `<li>Ряд №1 (самый верхний): <b>1</b> шар</li>`; sumHtml += `1`; }
+        else if (i === rows) { rowsHtml += `<li>Ряд №${i} (основание): <b>${i}</b> ${ballWord(i)}</li>`; sumHtml += ` + ${i}`; }
+        else { rowsHtml += `<li>Ряд №${i}: <b>${i}</b> ${ballWord(i)}</li>`; sumHtml += ` + ${i}`; }
+      }
+      rulesPanel.innerHTML = `
+        <h3 style="background: none !important; border: none !important; color: #2563eb; text-align: left !important; height: auto !important; margin-bottom: 12px !important; justify-content: flex-start !important; padding: 0 !important;">⚫ Двухмерное триадное умножение (НА)</h3>
+        <p><b>Правило учебника:</b> Малая триада при данном умножении указывает на структуру, построение формы которой используется при вычислении.</p>
+        <p>При двухмерных триадных вычислениях в качестве первого множителя используется знак двухмерной триады (малая триада, основание — 3). Второй множитель указывает на количество рядов в триаде. Результатом является количество точек в получившейся триаде.</p>
+        <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+        <p style="margin-bottom: 6px;"><b>Разбор примера: ${item.left}</b> <i>(${rows}-рядовая малая триада)</i></p>
+        <ul style="margin-top: 0; margin-bottom: 12px; padding-left: 20px; list-style-type: square; color: #1e293b;">${rowsHtml}</ul>
+        <p><b>Итог:</b> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${sumHtml} = ${currentSum}</span> ${ballWord(currentSum)} в получившейся триаде.</p>
+        <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+        <p><b>Зная результат предыдущего умножения, следующий результат вычисляется по формуле:</b></p>
+        <p style="text-align:center;font-size:17px;"><b>¹3<sup>n</sup> = ¹3<sup>n−1</sup> + n</b></p>
+        <p>Например: ¹3<sup>5</sup> = ¹3<sup>4</sup> + 5 = 10 + 5 = 15; ¹3<sup>6</sup> = ¹3<sup>5</sup> + 6 = 15 + 6 = 21; ¹3<sup>7</sup> = ¹3<sup>6</sup> + 7 = 21 + 7 = 28.</p>
+        <p>Или можно сказать, что разница между результатами соседних умножений увеличивается на единицу при каждом шаге и равна численному значению второго множителя (количество рядов в малой триаде): ¹3<sup>3</sup> − ¹3<sup>2</sup> = 3; ¹3<sup>4</sup> − ¹3<sup>3</sup> = 4; ¹3<sup>5</sup> − ¹3<sup>4</sup> = 5.</p>
+      `;
+    } else {
+      for (let i = 1; i <= rows; i++) {
+        const ballsInLayer = (i * (i + 1)) / 2;
+        currentSum += ballsInLayer;
+        if (i === 1) { rowsHtml += `<li>Ряд №1 (самый верхний): <b>1</b> шар</li>`; sumHtml += `1`; }
+        else if (i === rows) { rowsHtml += `<li>Ряд №${i} (основание): малая плоская триада ¹3<sup>${i}</sup> = <b>${ballsInLayer}</b> ${ballWord(ballsInLayer)}</li>`; sumHtml += ` + ${ballsInLayer}`; }
+        else { rowsHtml += `<li>Ряд №${i}: малая плоская триада ¹3<sup>${i}</sup> = <b>${ballsInLayer}</b> ${ballWord(ballsInLayer)}</li>`; sumHtml += ` + ${ballsInLayer}`; }
+      }
+      const lastLayerBalls = (rows * (rows + 1)) / 2;
+      const prevRowsSum = currentSum - lastLayerBalls;
+      rulesPanel.innerHTML = `
+        <h3 style="background: none !important; border: none !important; color: #f43f5e; text-align: left !important; height: auto !important; margin-bottom: 12px !important; justify-content: flex-start !important; padding: 0 !important;">▲ Трёхмерное триадное умножение (ЖДЫ)</h3>
+        <p><b>Правило учебника:</b> При трёхмерных триадных вычислениях в качестве первого множителя используется знак объёмной триады. Трёхмерное умножение задаётся знаком ЖДЫ (×). Второй множитель указывает на количество рядов в триаде. Результатом является количество точек в получившейся триаде.</p>
+        <p>Трёхмерная триада состоит из соединённых между собой плоскостями малых триад, у которых длины сторон увеличиваются на единицу по порядку возрастания номеров рядов в трёхмерной триаде (если рядом №1 считать самый верхний ряд).</p>
+        <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+        <p style="margin-bottom: 6px;"><b>Разбор примера: ${item.right}</b> <i>(${rows}-рядовая объёмная триада)</i></p>
+        <ul style="margin-top: 0; margin-bottom: 12px; padding-left: 20px; list-style-type: square; color: #1e293b;">${rowsHtml}</ul>
+        <p><b>Итог:</b> <span style="font-family: monospace; font-size: 16px; font-weight: bold;">${sumHtml} = ${currentSum}</span> ${ballWord(currentSum)} в получившейся триаде.</p>
+        ${rows === 4 ? '<p>Триадно жды четыре получается путём «добавления снизу» ещё одной малой триады, длина стороны которой уже равна четырём.</p>' : ''}
+        <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+        <p><b>В трёхмерных триадных умножениях существует формула, по которой можно вычислить значение любого умножения, зная результат предыдущего вычисления:</b></p>
+        <p style="text-align:center;font-size:17px;"><b>³3<sup>n</sup> ≡ ³3<sup>n−1</sup> + ¹3<sup>n</sup></b></p>
+        <p>Для выбранного примера: ³3<sup>${rows}</sup> ≡ ³3<sup>${rows - 1}</sup> + ¹3<sup>${rows}</sup> = ${prevRowsSum} + ${lastLayerBalls} = ${currentSum}.</p>
+        <p><b>Согласно данным расчётам можно вывести ещё одну формулу:</b></p>
+        <p style="text-align:center;font-size:17px;"><b>³3<sup>n</sup> ≡ ¹3<sup>n</sup> + ¹3<sup>n−1</sup> + ¹3<sup>n−2</sup> + … + 1</b></p>
+        <p>Например: ³3<sup>3</sup> = 1 + ¹3<sup>2</sup> + ¹3<sup>3</sup> = 1 + 3 + 6 = 10.</p>
+        <p><b>Если при вычислении таблиц трёхмерного триадного умножения не брать в расчёт таблицы двухмерного умножения, то путём нехитрых вычислений можно получить ещё одну формулу:</b></p>
+        <p style="text-align:center;font-size:17px;"><b>³3<sup>n</sup> ≡ ³3<sup>n−1</sup> − ³3<sup>n−2</sup> + ³3<sup>n−1</sup> + n</b></p>
+        <p>Например: ³3<sup>5</sup> ≡ ³3<sup>4</sup> − ³3<sup>3</sup> + ³3<sup>4</sup> + 5 = 20 − 10 + 20 + 5 = 35.</p>
+      `;
+    }
+  }
+
+  resetView();
+  draw();
+}
+
+function generateSpheres() {
+  const list = [];
+  if (selectedId === null) return list;
+  const currentItem = triadMult.find(x => x.id === selectedId);
+  if (!currentItem) return list;
+  const dist = 0.84;
+  let num = 0;
+  if (selectMode === 'NA') {
+    const limitRows = currentItem.n;
+    // От вершины (1 шар) вниз к основанию (n шаров) — номера шаров идут по рядам, как в правилах
+    for (let row = limitRows; row >= 1; row--) {
+      const currentCount = limitRows - row + 1;
+      const y = (row - 1) * dist * Math.sqrt(3) / 2;
+      const startX = -(currentCount - 1) * dist / 2;
+      for (let col = 0; col < currentCount; col++) {
+        const x = startX + col * dist;
+        list.push({ x: x, y: -y + limitRows * dist * 0.25, z: 0, num: ++num });
+      }
+    }
+  } else {
+    const limitLayers = currentItem.n;
+    const h_row = dist * Math.sqrt(3) / 2;
+    const h_layer = dist * Math.sqrt(6) / 3;
+    const totalHeight = (limitLayers - 1) * h_layer;
+    const halfHeight = totalHeight / 2;
+    for (let layer = 1; layer <= limitLayers; layer++) {
+      const y = (layer - 1) * h_layer;
+      const localCentroidZ = -(layer - 1) * h_row / 3;
+      for (let row = 1; row <= layer; row++) {
+        const currentRowCount = layer - row + 1;
+        const z = -(row - 1) * h_row;
+        const startX = -(currentRowCount - 1) * dist / 2;
+        for (let col = 0; col < currentRowCount; col++) {
+          const x = startX + col * dist;
+          list.push({ x: x, y: y - halfHeight, z: z - localCentroidZ, num: ++num });
+        }
+      }
+    }
+  }
+  return list;
+}
+
+function projectMult(x, y, z, cx, cy) {
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const x1 = x * cosY - z * sinY;
+  const z1 = x * sinY + z * cosY;
+  const y2 = y * cosX - z1 * sinX;
+  const z2 = y * sinX + z1 * cosX;
+  const baseSize = 65 * scale;
+  return { x: cx + x1 * baseSize + offsetX, y: cy + y2 * baseSize + offsetY, r: baseSize * 0.42, depth: z2 };
+}
+
+function drawSphereMult(c, sx, sy, radius) {
+  if (radius <= 0) return;
+  c.save();
+  const grad = c.createRadialGradient(sx - radius * 0.45, sy - radius * 0.45, radius * 0.19, sx, sy, radius);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  c.beginPath(); c.arc(sx, sy, radius, 0, Math.PI * 2); c.fillStyle = grad; c.fill();
+  c.restore();
+}
+
+function drawMult() {
+  // Перекрестие пунктиром — по центру поля (как в 116)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  if (selectedId === null) return;
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const spheres = generateSpheres();
+  const projected = spheres.map(p => ({ proj: projectMult(p.x, p.y, p.z, cx, cy), raw: p }));
+  projected.sort((a, b) => b.proj.depth - a.proj.depth);
+  projected.forEach(it => {
+    drawSphereMult(ctx, it.proj.x, it.proj.y, it.proj.r);
+    if (labelsOn && it.proj.r > 0) drawBallNumber(it.proj.x, it.proj.y, it.proj.r, it.raw.num);
+  });
+}
+
+function drawBallNumber(sx, sy, radius, num) {
+  const digits = String(num).length;
+  const fit = radius * (digits >= 3 ? 1.05 : digits === 2 ? 1.25 : 1.4);
+  const fs = Math.max(4.5, Math.min(15, fit));
+  ctx.save();
+  ctx.font = 'bold ' + fs.toFixed(1) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillText(String(num), sx, sy);
+  ctx.restore();
+}
+
+
+function togglePointNumbers() {
+  labelsOn = !labelsOn;
+  updateLabelsButton();
+  draw();
+}
+
+
+function initTriadicTable(){
+  const tbody = document.getElementById('table-body'); 
+  tbody.innerHTML = '';
+  const data = triadicData;
+  const rowCount = data.length;
+
+  data.forEach(item => {
+    const tr = document.createElement('tr'); 
+    tr.setAttribute('data-id', item.id); 
+    tr.style.height = `${100 / rowCount}%`;
+    
+    const td = document.createElement('td');
+    td.setAttribute('colspan', '3');
+    td.style.width = '100%';
+    td.style.textAlign = 'center';
+    td.className = 'td-mono-cell';
+    
+    const span = document.createElement('span');
+    span.className = 'cell-text';
+    span.innerHTML = `<b>${item.text}</b> — ${item.label}`;
+    
+    td.appendChild(span);
+    tr.appendChild(td);
+    
+    tr.addEventListener('click', () => { 
+      selectTriadicItem(item.id); 
+    });
+    
+    tbody.appendChild(tr);
+  });
+}
+
+
+const DIM_WORDS = { 2: 'вторая', 3: 'третья', 4: 'четвёртая', 5: 'пятая', 6: 'шестая', 7: 'седьмая', 8: 'восьмая', 9: 'девятая', 10: 'десятая', 11: 'одиннадцатая', 12: 'двенадцатая' };
+function triadicPointsWord(n) {
+  const d = n % 10, dd = n % 100;
+  return (d >= 2 && d <= 4 && !(dd >= 12 && dd <= 14)) ? 'опорные точки' : 'опорных точек';
+}
+let lastFormula = "";
+
+function selectTriadicItem(id){
+  selectedId = id; 
+  
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if(row) {
+    const td = row.querySelector('td');
+    if(td) td.classList.add('selected-cell');
+  }
+
+  const data = triadicData;
+  const currentItem = data.find(item => item.id === id);
+  const titlePanel = document.getElementById('dynamic-panel-title');
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+
+  if(currentItem){
+    titlePanel.innerHTML = `<span>${currentItem.text}</span><span class="dim">${DIM_WORDS[currentItem.dimension] || (currentItem.dimension + '-я')} мерность · ${currentItem.pointsCount} ${triadicPointsWord(currentItem.pointsCount)}</span>`;
+
+    if(id === 1){
+      rulesPanel.innerHTML = `
+        <p><b>Двухмерная структура (НА) — |3|² = 3</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Структура, в основании которой лежит число три, имеет три опорные точки в двухмерном пространстве и является равносторонним треугольником.</p>
+        <p>Пример: Умножение НА — 3 · 7 = 21 — треугольник (три опорные точки, умноженные на семь).</p>`;
+    } else if(id === 2){
+      rulesPanel.innerHTML = `
+        <p><b>Трёхмерная структура (ЖДЫ) — |3|³ = 4</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения трёхмерной структуры необходимо спроецировать двухмерную структуру (треугольник) по всем её сторонам.</p>
+        <p>В результате получается правильный тетраэдр (трёхмерная пирамида с треугольным основанием), имеющий 4 опорные точки.</p>
+        <p>Пример: Умножение ЖДЫ — 3 × 7 = 28 — тетраэдр (четыре опорные точки, умноженные на семь).</p>`;
+    } else if(id === 3){
+      rulesPanel.innerHTML = `
+        <p><b>Четырёхмерная структура (Ю) — |3|⁴ = 5</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Чтобы получить четырёхмерную структуру, необходимо заставить трёхмерную структуру вращаться во времени, т.е. осуществить её проекцию во времени.</p>
+        <p>Получившаяся фигура — двойная треугольная пирамида (бипирамида), полученная путём зеркального отражения тетраэдра по плоскости основания. Как видно, она имеет пять опорных точек, следовательно: |3|⁴ = 5.</p>
+        <p>Пример: Умножение Ю — 3 ✳ 7 = 35 — пирамида (пять опорных точек, умноженные на семь).</p>`;
+    } else if(id === 4){
+      rulesPanel.innerHTML = `
+        <p><b>Пятимерная структура (пространственная проекция) — |3|⁵ = 9</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение пятимерной структуры осуществляется через проекцию четырёхмерной в пространстве (для удобства восприятия углы обозначены цифрами).</p>
+        <p>Получаются две соединённые вершинами бипирамиды: точка №1 является общей для обоих проекций — в сумме 9 опорных точек.</p>`;
+    } else if(id === 5){
+      rulesPanel.innerHTML = `
+        <p><b>Шестимерная структура — |3|⁶ ≡ 16</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Получение структур в следующих по мерности пространствах достигается путём проекции структур предыдущих мерностей через общие точки, например — шестимерная структура.</p>
+        <p>Шестимерная структура — сложная пространственная геометрическая сеть, состоящая из двух связанных блоков пятимерных структур (бипирамид), соприкасающихся через две общие вершины, лежащие на горизонтальной оси симметрии.</p>
+        <p>Количество опорных точек рассчитывается по формуле:<br><b>|3|⁶ ≡ |3|⁵ ⊥ |3|⁵ - 2(общие точки) ≡ 16</b></p>`;
+    } else if(id === 6){
+      rulesPanel.innerHTML = `
+        <p><b>Семимерная структура — |3|⁷ ≡ 28</b></p>
+        <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+        <p>Для получения семимерной структуры необходимо к шестимерной «прицепить» точно такую же шестимерную структуру так, чтобы между ними были четыре общие точки.</p>
+        <p>Схема объединения двух больших шестимерных блоков: на стыке соединения образуются четыре общие опорные точки, связывающие всю кристаллическую решётку в единый семимерный кластер:<br><b>|3|⁷ ≡ |3|⁶ ⊥ |3|⁶ ≡ 16 + 16 - 4(общие точки) ≡ 28</b></p>`;
+    }
+  }
+  resetView(); 
+  draw();
+}
+
+
+const beltSizeRef = [0, 0, 2, 3, 1, 2, 4, 8, 16, 32, 64, 128];
+function genTriadRec(d) {
+  const cache = [];
+  function rec(dd) {
+    if (cache[dd]) return cache[dd];
+    if (dd === 2) {
+      const r = 1.0;
+      const pts = [
+        { x: -r, y: 0, z: 0 },
+        { x:  r, y: 0, z: 0 },
+        { x: 0, y: r * Math.sqrt(3), z: 0 }
+      ];
+      const lines = [
+        { p1: 0, p2: 1, color: "red" },
+        { p1: 1, p2: 2, color: "red" },
+        { p1: 2, p2: 0, color: "blue" }
+      ];
+      const K = beltSizeRef[2];
+      const belt = [];
+      for (let i = pts.length - K; i < pts.length; i++) belt.push(i);
+      cache[dd] = { pts, lines, belt };
+      return cache[dd];
+    }
+    const A = rec(dd - 1);
+    const K = beltSizeRef[dd - 1];          // общих точек при срастании двух (dd-1)
+    const Ab = A.pts;
+    // Срастание двух копий:
+    //  - если родитель плоский, выйти из плоскости можно только сворачиванием (как тетраэдр из треугольника);
+    //  - если родитель объёмный, вторая копия — ЗЕРКАЛЬНАЯ, как на чертежах книги.
+    const nA = Ab.length;
+    const bIndexMap = new Array(nA);
+    A.belt.forEach(i2 => bIndexMap[i2] = i2);
+    const beltPts = A.belt.map(i2 => Ab[i2]);
+    const numB = beltPts.length;
+    const othersIdx = [];
+    for (let i2 = 0; i2 < nA; i2++) if (A.belt.indexOf(i2) < 0) othersIdx.push(i2);
+
+    // центроиды и оценка «плоскости» родителя
+    let cAx = 0, cAy = 0, cAz = 0;
+    for (let i2 = 0; i2 < nA; i2++) { cAx += Ab[i2].x; cAy += Ab[i2].y; cAz += Ab[i2].z; }
+    cAx /= nA; cAy /= nA; cAz /= nA;
+    let nx = 0, ny = 0, nz = 0, r2max = 1e-9;
+    for (let i2 = 0; i2 < nA; i2++) {
+      const a = Ab[i2], b = Ab[(i2 + 1) % nA];
+      const ax = a.x - cAx, ay = a.y - cAy, az = a.z - cAz;
+      const bx = b.x - cAx, by = b.y - cAy, bz = b.z - cAz;
+      nx += ay * bz - az * by; ny += az * bx - ax * bz; nz += ax * by - ay * bx;
+      const rr = ax * ax + ay * ay + az * az;
+      if (rr > r2max) r2max = rr;
+    }
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    const size = Math.sqrt(r2max);
+    const flatParent = nl < 1e-4 * nA * size * size;
+
+    let cBx = 0, cBy = 0, cBz = 0;
+    A.belt.forEach(i2 => { cBx += Ab[i2].x; cBy += Ab[i2].y; cBz += Ab[i2].z; });
+    cBx /= K; cBy /= K; cBz /= K;
+
+    let bPoints = [], bCount = 0;
+    const addPoint = (i2, x, y, z) => { bIndexMap[i2] = nA + bCount; bPoints.push({ x, y, z }); bCount++; };
+
+    if (flatParent) {
+      // выводим копию из плоскости: поворот на 90° вокруг оси срастания
+      const p0 = beltPts[0];
+      const p1 = numB > 1 ? beltPts[1] : { x: p0.x + 1, y: p0.y, z: p0.z };
+      let axx = p1.x - p0.x, axy = p1.y - p0.y, axz = p1.z - p0.z;
+      const axl = Math.sqrt(axx * axx + axy * axy + axz * axz) || 1;
+      axx /= axl; axy /= axl; axz /= axl;
+      const ca = Math.cos(Math.PI / 2), sa = Math.sin(Math.PI / 2);
+      othersIdx.forEach(i2 => {
+        const p = Ab[i2];
+        const vx = p.x - p0.x, vy = p.y - p0.y, vz = p.z - p0.z;
+        const vd = vx * axx + vy * axy + vz * axz;
+        const crx = axy * vz - axz * vy, cry = axz * vx - axx * vz, crz = axx * vy - axy * vx;
+        addPoint(i2,
+          p0.x + vx * ca + crx * sa + axx * vd * (1 - ca),
+          p0.y + vy * ca + cry * sa + axy * vd * (1 - ca),
+          p0.z + vz * ca + crz * sa + axz * vd * (1 - ca));
+      });
+    } else {
+      // зеркало: плоскость через пояс
+      let mx = 0, my = 0, mz = 0;
+      if (numB >= 3) {
+        const q0 = beltPts[0], q1 = beltPts[1], q2 = beltPts[2];
+        const ux = q1.x - q0.x, uy = q1.y - q0.y, uz = q1.z - q0.z;
+        const vx = q2.x - q0.x, vy = q2.y - q0.y, vz = q2.z - q0.z;
+        mx = uy * vz - uz * vy; my = uz * vx - ux * vz; mz = ux * vy - uy * vx;
+      } else {
+        let ccx = 0, ccy = 0, ccz = 0;
+        othersIdx.forEach(i2 => { ccx += Ab[i2].x; ccy += Ab[i2].y; ccz += Ab[i2].z; });
+        ccx /= othersIdx.length; ccy /= othersIdx.length; ccz /= othersIdx.length;
+        mx = ccx - cBx; my = ccy - cBy; mz = ccz - cBz;
+        if (numB === 2) {
+          let ux = beltPts[1].x - beltPts[0].x, uy = beltPts[1].y - beltPts[0].y, uz = beltPts[1].z - beltPts[0].z;
+          const ul = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1;
+          ux /= ul; uy /= ul; uz /= ul;
+          const d1 = mx * ux + my * uy + mz * uz;
+          mx -= d1 * ux; my -= d1 * uy; mz -= d1 * uz;
+        }
+      }
+      let ml = Math.sqrt(mx * mx + my * my + mz * mz);
+      if (ml < 1e-9) { mx = 0; my = 0; mz = 1; ml = 1; }
+      mx /= ml; my /= ml; mz /= ml;
+      othersIdx.forEach(i2 => {
+        const p = Ab[i2];
+        const d = (p.x - cBx) * mx + (p.y - cBy) * my + (p.z - cBz) * mz;
+        addPoint(i2, p.x - 2 * d * mx, p.y - 2 * d * my, p.z - 2 * d * mz);
+      });
+    }
+
+    const pts = Ab.concat(bPoints);
+    const lines = A.lines.map(l => ({ p1: l.p1, p2: l.p2, color: l.color }));
+    const colB = (dd % 2 === 0) ? "blue" : "red";
+    A.lines.forEach(l => {
+      const p1i = bIndexMap[l.p1], p2i = bIndexMap[l.p2];
+      if (p1i === undefined || p2i === undefined) return;
+      lines.push({ p1: p1i, p2: p2i, color: colB });
+    });
+    // пояс для следующего срастания — крайние beltSizeRef[dd] точек
+    const Nb = beltSizeRef[dd] || 0;
+    const belt = [];
+    for (let i = Math.max(0, pts.length - Nb); i < pts.length; i++) belt.push(i);
+    cache[dd] = { pts, lines, belt };
+    return cache[dd];
+  }
+  return rec(d);
+}
+
+
+function generateTriadicGeometry() {
+  const points = [], lines = [], faces = [];
+  const lineKeys = new Set();
+  const R = 1;
+  const H = Math.sqrt(2); // высота правильного тетраэдра при радиусе описанной окружности основания R
+  const z0 = R * Math.sqrt(3) / 2;
+  const addPoint = (x, y, z) => { points.push({ x, y, z }); return points.length - 1; };
+  const pushBip = (bip, remap, colorOverride) => {
+    const m = remap || (i => i);
+    const eq = bip.eq.map(m);
+    const top = m(bip.top), bottom = m(bip.bottom);
+    const col = colorOverride || bip.color;
+    const pairs = [
+      [eq[0], eq[1]], [eq[1], eq[2]], [eq[2], eq[0]],
+      [top, eq[0]], [top, eq[1]], [top, eq[2]],
+      [bottom, eq[0]], [bottom, eq[1]], [bottom, eq[2]]
+    ];
+    pairs.forEach(([p1, p2]) => {
+      const key = p1 < p2 ? p1 + '-' + p2 : p2 + '-' + p1;
+      if (lineKeys.has(key)) return;
+      lineKeys.add(key);
+      lines.push({ p1, p2, color: col });
+    });
+    [top, bottom].forEach(ap => {
+      faces.push({ v: [ap, eq[0], eq[1]], color: col });
+      faces.push({ v: [ap, eq[1], eq[2]], color: col });
+      faces.push({ v: [ap, eq[2], eq[0]], color: col });
+    });
+  };
+  const add5D = () => {
+    const shared = addPoint(0, 0, 0);
+    const l1 = addPoint(-1.5 * R, 0, z0);
+    const l2 = addPoint(-1.5 * R, 0, -z0);
+    const lTop = addPoint(-R, H, 0);
+    const lBottom = addPoint(-R, -H, 0);
+    const r1 = addPoint(1.5 * R, 0, z0);
+    const r2 = addPoint(1.5 * R, 0, -z0);
+    const rTop = addPoint(R, H, 0);
+    const rBottom = addPoint(R, -H, 0);
+    pushBip({ eq: [shared, l1, l2], top: lTop, bottom: lBottom, color: 'red' });
+    pushBip({ eq: [shared, r1, r2], top: rTop, bottom: rBottom, color: 'blue' });
+    return { lTop, rTop };
+  };
+
+  if (selectedId === 1) {
+    points.push(
+      { x: R * Math.sqrt(3) / 2, y: -R / 2, z: 0 },
+      { x: -R * Math.sqrt(3) / 2, y: -R / 2, z: 0 },
+      { x: 0, y: R, z: 0 }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: 'red' },
+      { p1: 1, p2: 2, color: 'red' },
+      { p1: 2, p2: 0, color: 'red' }
+    );
+  } else if (selectedId === 2) {
+    points.push(
+      { x: R, y: 0, z: 0 },
+      { x: -R / 2, y: 0, z: z0 },
+      { x: -R / 2, y: 0, z: -z0 },
+      { x: 0, y: H, z: 0 }
+    );
+    const edges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+    edges.forEach(([p1, p2]) => lines.push({ p1, p2, color: 'red' }));
+    faces.push(
+      { v: [0,1,2], color: 'blue' },
+      { v: [0,1,3], color: 'red' },
+      { v: [1,2,3], color: 'red' },
+      { v: [2,0,3], color: 'red' }
+    );
+  } else if (selectedId === 3) {
+    const e0 = addPoint(R, 0, 0);
+    const e1 = addPoint(-R / 2, 0, z0);
+    const e2 = addPoint(-R / 2, 0, -z0);
+    const top = addPoint(0, H, 0);
+    const bottom = addPoint(0, -H, 0);
+    pushBip({ eq: [e0, e1, e2], top, bottom, color: 'red' });
+  } else if (selectedId === 4) {
+    add5D();
+  } else if (selectedId === 5) {
+    const a = add5D();
+    const sharedB = addPoint(0, 2 * H, 0);
+    const bl1 = addPoint(-1.5 * R, 2 * H, z0);
+    const bl2 = addPoint(-1.5 * R, 2 * H, -z0);
+    const blTop = addPoint(-R, 3 * H, 0);
+    const br1 = addPoint(1.5 * R, 2 * H, z0);
+    const br2 = addPoint(1.5 * R, 2 * H, -z0);
+    const brTop = addPoint(R, 3 * H, 0);
+    pushBip({ eq: [sharedB, bl1, bl2], top: blTop, bottom: a.lTop, color: 'blue' });
+    pushBip({ eq: [sharedB, br1, br2], top: brTop, bottom: a.rTop, color: 'red' });
+  } else if (selectedId === 6) {
+    // |3|⁷ ≡ 28 по учебнику: |3|⁶ ⊥ |3|⁶ ≡ 16 + 16 − 4(общие точки) ≡ 28.
+    // Фигура перенесена из «Триадные структуры триада 118 3d.html»:
+    // две шестимерные структуры соединены через 4 общие точки 2, 6, 11, 13.
+    const S3 = Math.sqrt(3), S23 = Math.sqrt(2 / 3);
+    const r = 1.1;
+    const D = 2 * r / S3;
+    const by = 2 * r * S23;
+    const xe = -r * S3;
+    const xr = r * S3;
+    points.push(
+      { x: 0, y: 0, z: 0 }, // 0
+      { x: xe, y: 0, z: r }, // 1
+      { x: xe, y: 0, z: -r }, // 2 — ОБЩАЯ
+      { x: -D, y: by, z: 0 }, // 3
+      { x: -D, y: -by, z: 0 }, // 4
+      { x: D, y: by, z: 0 }, // 5
+      { x: xr, y: 0, z: -r }, // 6 — ОБЩАЯ
+      { x: D, y: -by, z: 0 }, // 7
+      { x: xr, y: 0, z: r }, // 8
+      { x: 0, y: 2 * by, z: 0 }, // 9
+      { x: xe, y: 2 * by, z: r }, // 10
+      { x: xe, y: 2 * by, z: -r }, // 11 — ОБЩАЯ
+      { x: -D, y: 3 * by, z: 0 }, // 12
+      { x: xr, y: 2 * by, z: -r }, // 13 — ОБЩАЯ
+      { x: xr, y: 2 * by, z: r }, // 14
+      { x: D, y: 3 * by, z: 0 }, // 15
+      { x: 0, y: 0, z: -2 * r }, // 16 — зеркало 0
+      { x: xe, y: 0, z: -3 * r }, // 17 — зеркало 1
+      { x: -D, y: by, z: -2 * r }, // 18 — зеркало 3
+      { x: -D, y: -by, z: -2 * r }, // 19 — зеркало 4
+      { x: D, y: by, z: -2 * r }, // 20 — зеркало 5
+      { x: D, y: -by, z: -2 * r }, // 21 — зеркало 7
+      { x: xr, y: 0, z: -3 * r }, // 22 — зеркало 8
+      { x: 0, y: 2 * by, z: -2 * r }, // 23 — зеркало 9
+      { x: xe, y: 2 * by, z: -3 * r }, // 24 — зеркало 10
+      { x: -D, y: 3 * by, z: -2 * r }, // 25 — зеркало 12
+      { x: xr, y: 2 * by, z: -3 * r }, // 26 — зеркало 14
+      { x: D, y: 3 * by, z: -2 * r } // 27 — зеркало 15
+    );
+    const e6 = [
+      [0,1,"red"],[1,2,"red"],[2,0,"red"],[0,3,"red"],[1,3,"red"],[2,3,"red"],[0,4,"red"],[1,4,"red"],[2,4,"red"],
+      [0,6,"blue"],[6,8,"blue"],[8,0,"blue"],[0,5,"blue"],[6,5,"blue"],[8,5,"blue"],[0,7,"blue"],[6,7,"blue"],[8,7,"blue"],
+      [9,10,"blue"],[10,11,"blue"],[11,9,"blue"],[9,3,"blue"],[10,3,"blue"],[11,3,"blue"],[9,12,"blue"],[10,12,"blue"],[11,12,"blue"],
+      [9,13,"red"],[13,14,"red"],[14,9,"red"],[9,5,"red"],[13,5,"red"],[14,5,"red"],[9,15,"red"],[13,15,"red"],[14,15,"red"]
+    ];
+    const f6 = [
+      [0,1,2,"red"],[0,1,3,"red"],[1,2,3,"red"],[2,0,3,"red"],[0,1,4,"red"],[1,2,4,"red"],[2,0,4,"red"],
+      [0,6,8,"blue"],[0,6,5,"blue"],[6,8,5,"blue"],[8,0,5,"blue"],[0,6,7,"blue"],[6,8,7,"blue"],[8,0,7,"blue"],
+      [9,10,11,"blue"],[9,10,3,"blue"],[10,11,3,"blue"],[11,9,3,"blue"],[9,10,12,"blue"],[10,11,12,"blue"],[11,9,12,"blue"],
+      [9,13,14,"red"],[9,13,5,"red"],[13,14,5,"red"],[14,9,5,"red"],[9,13,15,"red"],[13,14,15,"red"],[14,9,15,"red"]
+    ];
+    const m6 = [16,17,2,18,19,20,6,21,22,23,24,11,25,13,26,27];
+    e6.forEach(e => {
+      lines.push({ p1: e[0], p2: e[1], color: e[2] });
+      lines.push({ p1: m6[e[0]], p2: m6[e[1]], color: e[2] });
+    });
+    f6.forEach(f => {
+      faces.push({ v: [f[0], f[1], f[2]], color: f[3] });
+      faces.push({ v: [m6[f[0]], m6[f[1]], m6[f[2]]], color: f[3] });
+    });
+  } else {
+    return { points: [], lines: [], faces: [] };
+  }
+  return { points, lines, faces };
+}
+
+function generateTriadicGeometryLegacy() {
+  const data = triadicData;
+  const item = data.find(i => i.id === selectedId);
+  if (!item) return { points: [], lines: [], faces: [] };
+  const points = [], lines = [], faces = [];
+
+  let r = 1.1;
+  let dx = r * Math.sqrt(3) / 2;
+  let dy = 2.6; 
+
+  if (selectedId === 1) {
+    let r2d = 1.0;
+    points.push(
+      { x:  r2d * Math.sqrt(3)/2, y: -r2d/2, z: 0 },
+      { x: -r2d * Math.sqrt(3)/2, y: -r2d/2, z: 0 },
+      { x:  0,                    y:  r2d,   z: 0 }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" },
+      { p1: 1, p2: 2, color: "red" },
+      { p1: 2, p2: 0, color: "red" }
+    );
+  } 
+  else if (selectedId === 2) {
+    points.push(
+      { x:  dx,         y: 0,    z: 0 },
+      { x: -dx,         y: 0,    z: 0 },
+      { x:  0,          y:  1.3, z: 0 },
+      { x:  0,          y: 0,    z: -r }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 3, p2: 2, color: "red" }
+    );
+
+    faces.push(
+      { v: [0, 1, 3], color: "blue" },
+      { v: [0, 1, 2], color: "red" }, { v: [1, 3, 2], color: "red" }, { v: [3, 0, 2], color: "red" }
+    );  }
+  else if (selectedId === 3) {
+    points.push(
+      { x:  r * Math.sqrt(3)/2, y: 0, z: 0 },
+      { x: -r * Math.sqrt(3)/2, y: 0, z: 0 },
+      { x:  0,                  y:  1.3, z: 0 },
+      { x:  0,                  y: 0, z: -r },
+      { x:  0,                  y: -1.3, z: 0 }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 3, p2: 2, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 3, p2: 4, color: "red" }
+    );
+
+    faces.push(
+      { v: [0, 1, 2], color: "red" }, { v: [1, 3, 2], color: "red" }, { v: [3, 0, 2], color: "red" },
+      { v: [0, 1, 4], color: "red" }, { v: [1, 3, 4], color: "red" }, { v: [3, 0, 4], color: "red" }
+    );  } 
+  else if (selectedId === 4) {
+    points.push(
+      { x:  dx,         y: 0,    z: 0 },
+      { x: -dx,         y: 0,    z: 0 },
+      { x:  0,          y:  1.3, z: 0 },
+      { x:  0,          y: 0,    z: r },
+      { x:  0,          y: -1.3, z: 0 },
+      { x:  2 * dx,     y:  1.3, z: 0 },
+      { x:  3 * dx,     y: 0,    z: 0 },
+      { x:  2 * dx,     y: -1.3, z: 0 },
+      { x:  2 * dx,     y: 0,    z: -r }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 3, p2: 2, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 3, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 5, p2: 6, color: "blue" }, { p1: 7, p2: 0, color: "blue" },
+      { p1: 8, p2: 7, color: "blue" }, { p1: 6, p2: 0, color: "blue" }, { p1: 6, p2: 7, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" }
+    );
+
+    faces.push(
+      { v: [0, 1, 3], color: "red" }, { v: [0, 1, 2], color: "red" }, { v: [1, 3, 2], color: "red" }, { v: [3, 0, 2], color: "red" },
+      { v: [0, 1, 4], color: "red" }, { v: [1, 3, 4], color: "red" }, { v: [3, 0, 4], color: "red" },
+      { v: [0, 6, 8], color: "blue" }, { v: [0, 6, 5], color: "blue" }, { v: [6, 8, 5], color: "blue" }, { v: [8, 0, 5], color: "blue" },
+      { v: [0, 6, 7], color: "blue" }, { v: [6, 8, 7], color: "blue" }, { v: [8, 0, 7], color: "blue" }
+    );  } 
+  else if (selectedId === 5) {
+    points.push(
+      { x:  dx,         y: 0,    z: 0 },
+      { x: -dx,         y: 0,    z: 0 },
+      { x:  0,          y:  1.3, z: 0 },
+      { x:  0,          y: 0,    z: r },
+      { x:  0,          y: -1.3, z: 0 },
+      { x:  2 * dx,     y:  1.3, z: 0 },
+      { x:  3 * dx,     y: 0,    z: 0 },
+      { x:  2 * dx,     y: -1.3, z: 0 },
+      { x:  2 * dx,     y: 0,    z: -r },
+      { x:  dx,         y: dy,   z: 0 },
+      { x: -dx,         y: dy,   z: 0 },
+      { x:  0,          y: dy,   z: -r },
+      { x:  0,          y: dy + 1.3, z: 0 },
+      { x:  3 * dx,     y: dy,   z: 0 },
+      { x:  2 * dx,     y: dy,   z: r },
+      { x:  2 * dx,     y: dy + 1.3, z: 0 }
+    );
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 3, p2: 2, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 3, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 8, p2: 7, color: "blue" }, { p1: 7, p2: 0, color: "blue" },
+      { p1: 0, p2: 6, color: "blue" }, { p1: 6, p2: 7, color: "blue" }, { p1: 5, p2: 6, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" },
+      { p1: 9, p2: 10, color: "blue" }, { p1: 10, p2: 11, color: "blue" }, { p1: 11, p2: 9, color: "blue" },
+      { p1: 9, p2: 2, color: "blue" }, { p1: 10, p2: 2, color: "blue" }, { p1: 11, p2: 2, color: "blue" },
+      { p1: 9, p2: 12, color: "blue" }, { p1: 10, p2: 12, color: "blue" }, { p1: 11, p2: 12, color: "blue" },
+      { p1: 9, p2: 13, color: "red" }, { p1: 13, p2: 14, color: "red" }, { p1: 14, p2: 9, color: "red" },
+      { p1: 9, p2: 5, color: "red" }, { p1: 13, p2: 5, color: "red" }, { p1: 14, p2: 5, color: "red" },
+      { p1: 9, p2: 15, color: "red" }, { p1: 13, p2: 15, color: "red" }, { p1: 14, p2: 15, color: "red" }
+    );
+
+    faces.push(
+      { v: [0, 1, 3], color: "red" }, { v: [0, 1, 2], color: "red" }, { v: [1, 3, 2], color: "red" }, { v: [3, 0, 2], color: "red" },
+      { v: [0, 1, 4], color: "red" }, { v: [1, 3, 4], color: "red" }, { v: [3, 0, 4], color: "red" },
+      { v: [0, 6, 8], color: "blue" }, { v: [0, 6, 5], color: "blue" }, { v: [6, 8, 5], color: "blue" }, { v: [8, 0, 5], color: "blue" },
+      { v: [0, 6, 7], color: "blue" }, { v: [6, 8, 7], color: "blue" }, { v: [8, 0, 7], color: "blue" },
+      { v: [9, 10, 11], color: "blue" }, { v: [9, 10, 2], color: "blue" }, { v: [10, 11, 2], color: "blue" }, { v: [11, 9, 2], color: "blue" },
+      { v: [9, 10, 12], color: "blue" }, { v: [10, 11, 12], color: "blue" }, { v: [11, 9, 12], color: "blue" },
+      { v: [9, 13, 14], color: "red" }, { v: [9, 13, 5], color: "red" }, { v: [13, 14, 5], color: "red" }, { v: [14, 9, 5], color: "red" },
+      { v: [9, 13, 15], color: "red" }, { v: [13, 14, 15], color: "red" }, { v: [14, 9, 15], color: "red" }
+    );  }
+  else if (selectedId === 6) {
+    let r = 1.1;
+    let dx = r * Math.sqrt(3) / 2;
+    let dy = 2.6; 
+    const SHX = 6 * dx, SHY = 0.65;
+
+    points.push(
+      { x:  dx,         y: 0,    z: 0 },
+      { x: -dx,         y: 0,    z: 0 },
+      { x:  0,          y:  1.3, z: 0 },
+      { x:  0,          y: 0,    z: r },
+      { x:  0,          y: -1.3, z: 0 },
+      { x:  2 * dx,     y:  1.3, z: 0 },
+      { x:  3 * dx,     y: 0,    z: 0 },
+      { x:  2 * dx,     y: -1.3, z: 0 },
+      { x:  2 * dx,     y: 0,    z: -r },
+      { x:  dx,         y: dy,   z: 0 },
+      { x: -dx,         y: dy,   z: 0 },
+      { x:  0,          y: dy,   z: -r },
+      { x:  0,          y: dy + 1.3, z: 0 },
+      { x:  3 * dx,     y: dy,   z: 0 },
+      { x:  2 * dx,     y: dy,   z: r },
+      { x:  2 * dx,     y: dy + 1.3, z: 0 },
+      { x:  dx + SHX,     y: SHY,            z: 0 },
+      { x: -dx + SHX,     y: SHY,            z: 0 },
+      { x:  0 + SHX,      y: 1.3 + SHY,      z: 0 },
+      { x:  0 + SHX,      y: SHY,            z: r },
+      { x:  0 + SHX,      y: -1.3 + SHY,     z: 0 },
+      { x:  2 * dx + SHX, y: 1.3 + SHY,      z: 0 },
+      { x:  3 * dx + SHX, y: SHY,            z: 0 },
+      { x:  2 * dx + SHX, y: -1.3 + SHY,     z: 0 },
+      { x:  2 * dx + SHX, y: SHY,            z: -r },
+      { x:  dx + SHX,     y: dy + SHY,       z: 0 },
+      { x: -dx + SHX,     y: dy + SHY,       z: 0 },
+      { x:  0 + SHX,      y: dy + SHY,       z: -r },
+      { x:  0 + SHX,      y: dy + 1.3 + SHY, z: 0 },
+      { x:  3 * dx + SHX, y: dy + SHY,       z: 0 },
+      { x:  2 * dx + SHX, y: dy + SHY,       z: r },
+      { x:  2 * dx + SHX, y: dy + 1.3 + SHY, z: 0 }
+    );
+
+    lines.push(
+      { p1: 0, p2: 1, color: "red" }, { p1: 1, p2: 3, color: "red" }, { p1: 3, p2: 0, color: "red" },
+      { p1: 0, p2: 2, color: "red" }, { p1: 1, p2: 2, color: "red" }, { p1: 3, p2: 2, color: "red" },
+      { p1: 0, p2: 4, color: "red" }, { p1: 1, p2: 4, color: "red" }, { p1: 3, p2: 4, color: "red" },
+      { p1: 0, p2: 5, color: "blue" }, { p1: 8, p2: 7, color: "blue" }, { p1: 7, p2: 0, color: "blue" },
+      { p1: 0, p2: 6, color: "blue" }, { p1: 6, p2: 7, color: "blue" }, { p1: 5, p2: 6, color: "blue" },
+      { p1: 0, p2: 8, color: "blue" }, { p1: 5, p2: 8, color: "blue" }, { p1: 6, p2: 8, color: "blue" },
+      { p1: 9, p2: 10, color: "blue" }, { p1: 10, p2: 11, color: "blue" }, { p1: 11, p2: 9, color: "blue" },
+      { p1: 9, p2: 2, color: "blue" }, { p1: 10, p2: 2, color: "blue" }, { p1: 11, p2: 2, color: "blue" },
+      { p1: 9, p2: 12, color: "blue" }, { p1: 10, p2: 12, color: "blue" }, { p1: 11, p2: 12, color: "blue" },
+      { p1: 9, p2: 13, color: "red" }, { p1: 13, p2: 14, color: "red" }, { p1: 14, p2: 9, color: "red" },
+      { p1: 9, p2: 5, color: "red" }, { p1: 13, p2: 5, color: "red" }, { p1: 14, p2: 5, color: "red" },
+      { p1: 9, p2: 15, color: "red" }, { p1: 13, p2: 15, color: "red" }, { p1: 14, p2: 15, color: "red" },
+      { p1: 16, p2: 17, color: "red" }, { p1: 17, p2: 19, color: "red" }, { p1: 19, p2: 16, color: "red" },
+      { p1: 16, p2: 18, color: "red" }, { p1: 17, p2: 18, color: "red" }, { p1: 19, p2: 18, color: "red" },
+      { p1: 16, p2: 20, color: "red" }, { p1: 17, p2: 20, color: "red" }, { p1: 19, p2: 20, color: "red" },
+      { p1: 16, p2: 21, color: "blue" }, { p1: 24, p2: 23, color: "blue" }, { p1: 23, p2: 16, color: "blue" },
+      { p1: 16, p2: 22, color: "blue" }, { p1: 22, p2: 23, color: "blue" }, { p1: 21, p2: 22, color: "blue" },
+      { p1: 16, p2: 24, color: "blue" }, { p1: 21, p2: 24, color: "blue" }, { p1: 22, p2: 24, color: "blue" },
+      { p1: 25, p2: 26, color: "blue" }, { p1: 26, p2: 27, color: "blue" }, { p1: 27, p2: 25, color: "blue" },
+      { p1: 25, p2: 18, color: "blue" }, { p1: 26, p2: 18, color: "blue" }, { p1: 27, p2: 18, color: "blue" },
+      { p1: 25, p2: 28, color: "blue" }, { p1: 26, p2: 28, color: "blue" }, { p1: 27, p2: 28, color: "blue" },
+      { p1: 25, p2: 29, color: "red" }, { p1: 29, p2: 30, color: "red" }, { p1: 30, p2: 25, color: "red" },
+      { p1: 25, p2: 21, color: "red" }, { p1: 29, p2: 21, color: "red" }, { p1: 30, p2: 21, color: "red" },
+      { p1: 25, p2: 31, color: "red" }, { p1: 29, p2: 31, color: "red" }, { p1: 30, p2: 31, color: "red" }
+    );
+
+    const f6a = [
+      [0,1,3],[0,1,2],[1,3,2],[3,0,2],[0,1,4],[1,3,4],[3,0,4],
+      [0,6,8],[0,6,5],[6,8,5],[8,0,5],[0,6,7],[6,8,7],[8,0,7],
+      [9,10,11],[9,10,2],[10,11,2],[11,9,2],[9,10,12],[10,11,12],[11,9,12],
+      [9,13,14],[9,13,5],[13,14,5],[14,9,5],[9,13,15],[13,14,15],[14,9,15]
+    ];
+    f6a.forEach(t => faces.push({ v: [t[0], t[1], t[2]], color: "red" }));
+    f6a.forEach(t => faces.push({ v: [t[0]+16, t[1]+16, t[2]+16], color: "red" }));
+    // Выравнивание: левая фигура чуть ниже, правая чуть выше — точки 14 и 19 на одной горизонтали
+    for (let i = 0; i < 16; i++) points[i].y -= 0.572;
+    for (let i = 16; i < 32; i++) points[i].y += 0;  }
+  return { points, lines, faces };
+}
+
+
+function drawTriadic(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Горизонтальная пунктирная линия — ровно по середине поля (для всех примеров)
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+
+  // Вертикальная пунктирная линия — ровно по центру поля (для всех примеров)
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const legacyVariant = (triadicVariant === 'legacy');
+  const geo = legacyVariant ? generateTriadicGeometryLegacy() : generateTriadicGeometry();
+  if (!geo.points.length) { drawVectorPlate(); return; }
+
+  // 1) Центр фигуры в 3D-координатах — центроид (среднее всех точек)
+  let cx3 = 0, cy3 = 0, cz3 = 0;
+  geo.points.forEach(p => { cx3 += p.x; cy3 += p.y; cz3 += p.z; });
+  cx3 /= geo.points.length; cy3 /= geo.points.length; cz3 /= geo.points.length;
+
+  // 2) Сдвигаем все точки так, чтобы центр фигуры был в начале координат
+  let centered = geo.points.map(p => ({ x: p.x - cx3, y: p.y - cy3, z: p.z - cz3 }));
+
+  // 3) Вращение вокруг центра + проекция строго в центр канваса
+  let cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+
+  // Масштаб по габаритам фигуры ДО вращения (стабилен при любом угле)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  centered.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  let sizeX = maxX - minX, sizeY = maxY - minY, sizeZ = maxZ - minZ;
+  let size = Math.max(sizeX, sizeY, sizeZ, 1e-6);
+  let baseUnit = Math.min((canvas.width * 0.60) / size, (canvas.height * 0.60) / size);
+  let cx = canvas.width / 2, cy = canvas.height / 2;
+
+  let projectedPoints = centered.map(p => {
+    let x1 = p.x * cosY - (-p.z) * sinY;
+    let z1 = p.x * sinY + (-p.z) * cosY;
+    let y2 = (-p.y) * cosX - z1 * sinX;
+    let z2 = (-p.y) * sinX + z1 * cosX;
+    return { x: cx + x1 * baseUnit * scale, y: cy + y2 * baseUnit * scale, depth: z2 };
+  });
+
+  // 4) Рисуем линии (сортировка по глубине для корректного перекрытия)
+  let lineEntries = geo.lines.map((line, idx) => {
+    const pt1 = safeGetPoint(projectedPoints, line.p1); const pt2 = safeGetPoint(projectedPoints, line.p2);
+    if (!pt1 || !pt2) return null;
+    return { line, pt1, pt2, idx, depth: Math.min(pt1.depth, pt2.depth) };
+  }).filter(Boolean);
+  lineEntries.sort((a, b) => a.depth - b.depth);
+
+  if (geo.faces && geo.faces.length) {
+    // Книжный способ: грань, смотрящая на зрителя, рисуется сплошной и перекрывает дальние.
+    // Дальние (обратные) грани идут пунктиром и оказываются скрыты там, где их закрывают ближние.
+    const items = geo.faces.map(f => {
+      const ps = f.v.map(k => projectedPoints[k]);
+      if (ps.length < 3 || ps.some(x => !x)) return null;
+      const s = (ps[1].x - ps[0].x) * (ps[2].y - ps[0].y) - (ps[2].x - ps[0].x) * (ps[1].y - ps[0].y);
+      const depth = (ps[0].depth + ps[1].depth + ps[2].depth) / 3;
+      return { f, ps, s, depth, front: s < 0 };
+    }).filter(Boolean);
+
+    // грани только заливаем: рёбра рисует отдельный проход ниже,
+    // иначе сплошная обводка грани перекрывает пунктир скрытых рёбер
+    const drawFace = (it, fill) => {
+      ctx.beginPath();
+      ctx.moveTo(it.ps[0].x, it.ps[0].y);
+      for (let k = 1; k < it.ps.length; k++) ctx.lineTo(it.ps[k].x, it.ps[k].y);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+
+    // заливаем грани от дальней к ближней: ближняя перекрывает дальнюю
+    const ordered = items.slice().sort((a, b) => a.depth - b.depth);
+    ordered.forEach(it => drawFace(it, "#f1f5f9"));
+
+    // Скрытые рёбра: пунктиром идёт ребро целиком, если хотя бы один его конец
+    // уходит за передние грани (скрытая вершина). Так на чертежах дают скрытую грань.
+    const frontTris = items.map(it => ({ a: it.ps[0], b: it.ps[1], c: it.ps[2], depth: it.depth }));
+    const inTri = (px, py, a, b, c) => {
+      const d1 = (px - b.x) * (a.y - b.y) - (a.x - b.x) * (py - b.y);
+      const d2 = (px - c.x) * (b.y - c.y) - (b.x - c.x) * (py - c.y);
+      const d3 = (px - a.x) * (c.y - a.y) - (c.x - a.x) * (py - a.y);
+      const neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(neg && pos);
+    };
+    const pointHidden = (pt, eps) => {
+      for (const tri of frontTris) {
+        if (pt.depth > tri.depth + (eps || 1e-6) && inTri(pt.x, pt.y, tri.a, tri.b, tri.c)) return true;
+      }
+      return false;
+    };
+    // самая дальняя вершина: все рёбра, сходящиеся в ней, — скрытые (пунктир)
+    // Ребро рисуется по участкам. Участок скрыт, если он лежит ВНУТРИ проекции
+    // передней грани и глубже её поверхности (глубина интерполируется по грани).
+    const SEGMENTS = 24;
+    const triDepthAt = (tri, px, py) => {
+      const a = tri.a, b = tri.b, c = tri.c;
+      const d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+      if (Math.abs(d) < 1e-9) return null;
+      const w1 = ((b.y - c.y) * (px - c.x) + (c.x - b.x) * (py - c.y)) / d;
+      const w2 = ((c.y - a.y) * (px - c.x) + (a.x - c.x) * (py - c.y)) / d;
+      const w3 = 1 - w1 - w2;
+      if (w1 < -0.001 || w2 < -0.001 || w3 < -0.001) return null;   // вне треугольника
+      return w1 * a.depth + w2 * b.depth + w3 * c.depth;
+    };
+    // Ребро рисуется целыми прогонами: одинаковые по видимости участки склеиваются,
+    // иначе штриховка начинается заново на каждом микро-отрезке и слипается в сплошную линию.
+    // Сначала считаем видимость всех рёбер, ничего не рисуя:
+    // иначе копию нельзя начертить по образцу (у развёрнутой копии свои скрытые рёбра).
+    const flagSets = new Map();
+    lineEntries.forEach(entry => {
+      const p1 = entry.pt1, p2 = entry.pt2;
+      if (!p1 || !p2) return;
+      const flags = [];
+      for (let s = 0; s < SEGMENTS; s++) {
+        const tm = (s + 0.5) / SEGMENTS;
+        const mx = p1.x + (p2.x - p1.x) * tm;
+        const my = p1.y + (p2.y - p1.y) * tm;
+        const md = p1.depth + (p2.depth - p1.depth) * tm;
+        let hid = !!entry.line.hidden;
+        if (!hid) {
+          for (const tri of frontTris) {
+            const fd = triDepthAt(tri, mx, my);
+            if (fd !== null && md > fd + 1e-6) { hid = true; break; }
+          }
+        }
+        flags.push(hid);
+      }
+      flagSets.set(entry, flags);
+    });
+    // Каждая копия считает видимость своих рёбер сама: переносить пометки с красной
+    // на синюю нельзя — при прямом ракурсе видимые рёбра синей половины уходили в штрих.
+    lineEntries.forEach(entry => {
+      if (!flagSets.has(entry)) return;
+      const p1 = entry.pt1, p2 = entry.pt2;
+      const flags = flagSets.get(entry);
+      let s0 = 0;
+      while (s0 < SEGMENTS) {
+        const state = flags[s0];
+        let s1 = s0;
+        while (s1 + 1 < SEGMENTS && flags[s1 + 1] === state) s1++;
+        const t0 = s0 / SEGMENTS, t1 = (s1 + 1) / SEGMENTS;
+        ctx.setLineDash(state ? [7, 5] : []);
+        ctx.lineWidth = state ? 1.5 : 2.0;
+        ctx.strokeStyle = state
+          ? "#64748b"
+          : (entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444");
+        ctx.beginPath();
+        ctx.moveTo(p1.x + (p2.x - p1.x) * t0, p1.y + (p2.y - p1.y) * t0);
+        ctx.lineTo(p1.x + (p2.x - p1.x) * t1, p1.y + (p2.y - p1.y) * t1);
+        ctx.stroke();
+        s0 = s1 + 1;
+      }
+    });
+    ctx.setLineDash([]);
+  } else {
+    ctx.lineWidth = 2.5;
+    lineEntries.forEach(entry => {
+      ctx.beginPath(); ctx.moveTo(entry.pt1.x, entry.pt1.y); ctx.lineTo(entry.pt2.x, entry.pt2.y);
+      ctx.strokeStyle = entry.line.color === "blue" || entry.line.type === "pyramid2" ? "#3b82f6" : "#ef4444";
+      ctx.stroke();
+    });
+  }
+
+  // 5) Точки
+  projectedPoints.forEach((pt) => {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.4, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
+  });
+
+  // 5.1) Номера точек (сквозная нумерация из 120: все примеры, № = индекс + 1)
+  if (labelsOn) {
+    ctx.save();
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillStyle = "#1e293b";
+    projectedPoints.forEach((pt, idx) => {
+      ctx.fillText((idx + 1).toString(), pt.x + 8, pt.y - 4);
+    });
+    ctx.restore();
+  }
+
+  // Второй вариант фигур: подпись под каждой фигурой и старая надпись в 7-м примере
+  if (legacyVariant) {
+    let maxFigY = -Infinity;
+    projectedPoints.forEach(pt => { if (pt.y > maxFigY) maxFigY = pt.y; });
+    const captionY = Math.min(canvas.height - 64, maxFigY + 28);
+    ctx.save();
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#1e293b";
+    ctx.fillText("как в учебнике", canvas.width / 2, captionY);
+    ctx.restore();
+  }
+  if (legacyVariant && selectedId === 6) {
+    ctx.save();
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#1e293b";
+    const noteText = "Кто знает как соединить эти фигуры по 4 точкам пишите автору проекта";
+    const maxW = canvas.width - 24;
+    const words = noteText.split(" ");
+    const noteLines = [];
+    let curLine = "";
+    words.forEach(w => {
+      const test = curLine ? curLine + " " + w : w;
+      if (curLine && ctx.measureText(test).width > maxW) { noteLines.push(curLine); curLine = w; }
+      else curLine = test;
+    });
+    if (curLine) noteLines.push(curLine);
+    const lh = 18;
+    noteLines.forEach((ln, i) => ctx.fillText(ln, canvas.width / 2, 12 + lh / 2 + i * lh));
+    ctx.restore();
+  }
+
+  drawVectorPlate();
+}
+
+
+function safeGetPoint(arr, idx) { return (idx >= 0 && idx < arr.length) ? arr[idx] : null; }
+
+
+// ======================= РОВНАЯ СИСТЕМА УМНОЖЕНИЯ =======================
+const rovnaItems = [];
+for (let n = 2; n <= 16; n++) {
+  rovnaItems.push({ id: n - 1, n: n, val2d: n * n, val3d: n * n * n });
+}
+
+const ROV_SIG4 = '<span class="sig">4<i class="bar"></i></span>';
+const ROV_R4 = ROV_SIG4;
+const ROV_R43 = `<span class="term"><sup class="l3">3</sup>${ROV_SIG4}</span>`;
+const rovnaPow = (s, n) => `<span class="term">${s}<sup>${n}</sup></span>`;
+
+let rovnaCachedKey = null;
+let rovnaCachedPoints = [];
+let rovnaBallSprite = null;
+let rovnaBaseScale = 1;
+
+function updateRovnaPlate() {
+  const tp = document.getElementById('dynamic-panel-title');
+  if (!tp) return;
+  const item = rovnaItems.find(i => i.id === selectedId);
+  if (!item) { tp.textContent = 'Ровная система умножения'; return; }
+  if (selectMode === "NA") {
+    tp.innerHTML = `${ROV_R4} &middot; ${item.n} &equiv; ${rovnaPow(ROV_R4, item.n)} = ${item.val2d}`;
+  } else {
+    tp.innerHTML = `${ROV_R43} &times; ${item.n} &equiv; ${rovnaPow(ROV_R43, item.n)} = ${item.val3d}`;
+  }
+}
+
+function initRovnaTable() {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  rovnaItems.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', item.id);
+
+    const tdL = document.createElement('td');
+    tdL.className = 'td-left';
+    tdL.innerHTML = `${ROV_R4} &middot; ${item.n} &equiv; ${rovnaPow(ROV_R4, item.n)} = ${item.val2d}`;
+    const tdR = document.createElement('td');
+    tdR.className = 'td-right';
+    tdR.innerHTML = `${ROV_R43} &times; ${item.n} &equiv; ${rovnaPow(ROV_R43, item.n)} = ${item.val3d}`;
+    tr.appendChild(tdL);
+    tr.appendChild(tdR);
+    tdL.addEventListener('click', () => { selectRovnaItem(item.id, "NA"); });
+    tdR.addEventListener('click', () => { selectRovnaItem(item.id, "ZHDI"); });
+    tbody.appendChild(tr);
+  });
+}
+
+function selectRovnaItem(id, mode) {
+  selectedId = id;
+  selectMode = mode;
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if (row) {
+    const target = mode === "NA" ? row.querySelector('.td-left') : row.querySelector('.td-right');
+    if (target) target.classList.add('selected-cell');
+  }
+  const item = rovnaItems.find(i => i.id === id);
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if (item) {
+    if (mode === "NA") {
+      rulesPanel.innerHTML = `
+        <p><b>Малая Ровна.</b></p>
+        <p>Данная система так называется от понятия «Ровна», т. е. равномерная структура, где количество точек по любым направлениям равно между собой.</p>
+        <p>Малая Ровна — двухмерная структура. Для обозначения малой Ровны используется знак ${ROV_R4}.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Умножение Малой Ровны.</b></p>
+        <p>Результат данного умножения определяется суммой точек в малой Ровне, причём второй множитель показывает количество рядов точек в обеих сторонах Ровны.</p>
+        <p>Явно видно, что результат умножения «ровно на …» получается путём плоскостного умножения второго множителя на самого себя, т. е.:</p>
+        <p style="text-align:center;font-size:17px;"><b>${rovnaPow(ROV_R4, 'n')} = n · n</b></p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Выбранный пример:</b> n = ${item.n}; количество рядов точек в обеих сторонах Ровны — ${item.n}.</p>
+        <p>${item.n} · ${item.n} = <b>${item.val2d}</b>. Всего точек в получившейся Ровне: <b>${item.val2d}</b>.</p>
+`;
+    } else {
+      rulesPanel.innerHTML = `
+        <p><b>Трёхмерная Ровна.</b></p>
+        <p>Данная система так называется от понятия «Ровна», т. е. равномерная структура, где количество точек по любым направлениям равно между собой.</p>
+        <p>Трёхмерная Ровна — объёмная структура. Для обозначения трёхмерной Ровны используется знак ${ROV_R43}.</p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Умножение Трёхмерной Ровны.</b></p>
+        <p>Результат этого умножения определяется суммой точек в трёхмерной Ровне. Второй множитель показывает количество рядов точек во всех трёх сторонах Ровны.</p>
+        <p>Результат умножения «ровно ЖДЫ …» получается путём плоскостного умножения второго множителя на самого себя со степенью повторений умножения, равного самому себе, т. е.:</p>
+        <p style="text-align:center;font-size:17px;"><b>${rovnaPow(ROV_R43, 'n')} = n × n × n = n&#179;</b></p>
+        <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+        <p><b>Выбранный пример:</b> n = ${item.n}; количество рядов точек во всех трёх сторонах Ровны — ${item.n}.</p>
+        <p>${item.n} × ${item.n} × ${item.n} = <b>${item.val3d}</b>. Всего точек в получившейся Ровне: <b>${item.val3d}</b>.</p>
+`;
+    }
+  }
+  resetView();
+  generateRovnaGeometry();
+  computeRovnaBaseScale();
+  updateRovnaPlate();
+  draw();
+}
+
+function showRovna() {
+  if (document.getElementById('time-frame').style.display === 'block') { closeTimeSystem(); }
+  currentSystem = 'ROVNA';
+  section = 'MULT';
+  updateTriadicVariantButton();
+  document.body.classList.remove('TRIADIC');
+  document.body.classList.remove('PYRAMID');
+  document.body.classList.remove('PRISM');
+  document.body.classList.add('ROVNA');
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('labels-toggle-btn').style.display = 'none';
+  document.getElementById('time-frame').src = '';
+  document.getElementById('right-panel').classList.remove('hide-title');
+  document.getElementById('harmonic-btn').classList.remove('active');
+  document.getElementById('triad-btn').classList.remove('active');
+  document.getElementById('triad-calc-btn').classList.remove('active');
+  document.getElementById('time-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.add('active');
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('prism-btn').classList.remove('active');
+  const titleEl = document.getElementById('dynamic-panel-title');
+  if (titleEl) { titleEl.style.fontSize = ''; titleEl.style.whiteSpace = ''; titleEl.style.lineHeight = ''; }
+  document.getElementById('left-panel-title').innerHTML =
+    '<div style="flex: 1; text-align: center; border-right: 3px solid #f43f5e; padding: 0 4px; line-height: 1.2; font-size: 13px;">Малая Ровна</div>' +
+    '<div style="flex: 1; text-align: center; padding: 0 4px; line-height: 1.2; font-size: 13px;">Трёхмерная Ровна</div>';
+  selectedId = null;
+  selectMode = 'NA';
+  initRovnaTable();
+  resizeCanvas();
+  selectRovnaItem(1, 'NA');
+}
+
+function generateRovnaGeometry() {
+  const key = selectedId + '|' + selectMode;
+  if (key === rovnaCachedKey && rovnaCachedPoints.length) return rovnaCachedPoints;
+  const item = rovnaItems.find(i => i.id === selectedId);
+  if (!item) return [];
+  const n = item.n;
+  const step = 30;
+  const points = [];
+  if (selectMode === "NA") {
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++)
+        points.push({ x: c * step, y: r * step, z: 0 });
+  } else {
+    for (let h = 0; h < n; h++)
+      for (let r = 0; r < n; r++)
+        for (let c = 0; c < n; c++)
+          points.push({ x: c * step, y: r * step, z: h * step });
+  }
+  if (points.length === 0) return [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  points.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2, midZ = (minZ + maxZ) / 2;
+  points.forEach(p => { p.x -= midX; p.y -= midY; p.z -= midZ; });
+  rovnaCachedKey = key;
+  rovnaCachedPoints = points;
+  return points;
+}
+
+function getRovnaBallSprite() {
+  if (rovnaBallSprite) return rovnaBallSprite;
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const grad = g.createRadialGradient(r - r * 0.3, r - r * 0.3, r * 0.1, r, r, r);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  rovnaBallSprite = c;
+  return rovnaBallSprite;
+}
+
+function computeRovnaBaseScale(){
+  const item = rovnaItems.find(i => i.id === selectedId);
+  if (!item) { rovnaBaseScale = 1; return; }
+  const points = generateRovnaGeometry();
+  if (!points.length || !canvas.width || !canvas.height) { rovnaBaseScale = 6.006 / (item.n + 2); return; }
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    if (x1 < minX) minX = x1;
+    if (x1 > maxX) maxX = x1;
+    if (y2 < minY) minY = y2;
+    if (y2 > maxY) maxY = y2;
+  }
+  const w = Math.max(maxX - minX, 1e-6) + 30;
+  const h = Math.max(maxY - minY, 1e-6) + 30;
+  const fit = Math.min(canvas.width * 0.60 / w, canvas.height * 0.60 / h);
+  rovnaBaseScale = (isFinite(fit) && fit > 0) ? fit : 6.006 / (item.n + 2);
+}
+
+function drawRovna() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const points = generateRovnaGeometry();
+  if (!points.length) return;
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const count = points.length;
+
+  const px = new Float32Array(count), py = new Float32Array(count), pz = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
+    px[i] = x1; py[i] = y2; pz[i] = z2;
+  }
+
+  const baseScale = rovnaBaseScale * scale;
+  const radius = Math.max(1.0, 15 * baseScale);
+
+  const order = new Array(count);
+  for (let i = 0; i < count; i++) order[i] = i;
+  order.sort((a, b) => pz[b] - pz[a]);
+
+  const sprite = getRovnaBallSprite();
+  for (let k = 0; k < count; k++) {
+    const i = order[k];
+    const x = cx + px[i] * baseScale + offsetX;
+    const y = cy + py[i] * baseScale + offsetY;
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+
+// ======================= СБОР: ТРИАДНЫЕ СТРУКТУРЫ =======================
+
+// ======================= ПИРАМИДАЛЬНАЯ СИСТЕМА УМНОЖЕНИЯ =======================
+const PYR_SIG = '<span class="psig">П</span>';
+const PYR_R4 = '<span class="sig">4<i class="bar"></i></span>';
+const pyrPow = (s, n) => `<span class="term">${s}<sup>${n}</sup></span>`;
+
+const pyramidData = [];
+{
+  let acc = 1;
+  for (let n = 2; n <= 16; n++) {
+    acc += n * n;
+    pyramidData.push({ n: n, val: acc });
+  }
+}
+
+let pyramidSelectedIndex = 0;
+let pyramidCachedKey = null;
+let pyramidCachedPoints = [];
+let pyramidBallSprite = null;
+let pyramidBaseScale = 1;
+let pyrFrameTick = 0;
+
+function pyrSquareSumText(n) {
+  const parts = [];
+  for (let i = 1; i <= n; i++) parts.push(i + '²');
+  if (n <= 5) return parts.join(' + ');
+  return parts.slice(0, 3).join(' + ') + ' + … + ' + n + '²';
+}
+
+function updatePyramidPlate() {
+  const tp = document.getElementById('dynamic-panel-title');
+  if (!tp) return;
+  const d = pyramidData[pyramidSelectedIndex];
+  if (!d) { tp.textContent = 'Пирамидальная система умножения'; return; }
+  tp.innerHTML = `${PYR_SIG} &times; ${d.n} &equiv; ${pyrPow(PYR_SIG, d.n)} = ${d.val}`;
+}
+
+function initPyramidTable() {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  pyramidData.forEach((d, i) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', i);
+    const td = document.createElement('td');
+    td.className = 'td-center';
+    const span = document.createElement('span');
+    span.className = 'cell-text';
+    span.innerHTML = `${PYR_SIG} &times; ${d.n} &equiv; ${pyrPow(PYR_SIG, d.n)} = ${d.val}`;
+    td.appendChild(span);
+    td.addEventListener('click', () => { selectPyramidItem(i); });
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  });
+}
+
+function renderPyramidRules(d, index) {
+  const prevVal = index > 0 ? pyramidData[index - 1].val : 1;
+  return `
+      <p><b>Система Пирамидального Умножения.</b></p>
+      <p>Пирамидальная система умножения изначально охватывает трёхмерные производные (длина, ширина, высота), соответственно двухмерного (плоскостного) умножения не содержит.</p>
+      <p>При пирамидальном умножении множитель указывает на количество мерных точек (количество рядов) по всем трём направлениям в пирамидальной структуре.</p>
+      <p>Изначальной структурой данного умножения является Малая Пирамида (в основании — квадрат 2×2, сверху — 1 сфера). Знак пирамидального умножения — ${PYR_SIG}.</p>
+      <p>Данная система умножения используется для вычисления количественных объёмов. В древние времена её использовали при строительстве пирамид, храмов, зиккуратов и капищ.</p>
+      <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+      <p><b>Пример: ${PYR_SIG} &times; ${d.n} &equiv; ${pyrPow(PYR_SIG, d.n)} = ${d.val}</b></p>
+      <p>Формула Пирамидального умножения выводится через умножение «Ровно на»:</p>
+      <p style="text-align:center;font-size:17px;"><b>${pyrPow(PYR_SIG, 'n')} = ${pyrPow(PYR_R4, 'n')} + ${pyrPow(PYR_R4, 'n−1')} + … + ${pyrPow(PYR_R4, '1')}</b></p>
+      <p>где ${pyrPow(PYR_R4, '1')} = 1.</p>
+      <p>Или, если известен результат предыдущего пирамидального умножения (для n ≥ 3):</p>
+      <p style="text-align:center;font-size:17px;"><b>${pyrPow(PYR_SIG, 'n')} = ${pyrPow(PYR_SIG, 'n−1')} + ${pyrPow(PYR_R4, 'n')}</b></p>
+      ${d.n === 2
+        ? `<p>Для выбранного примера (Малая Пирамида): ${pyrPow(PYR_SIG, d.n)} = ${pyrPow(PYR_R4, d.n)} + ${pyrPow(PYR_R4, 1)} = ${d.n}² + 1 = <b>${d.val}</b>.</p>`
+        : `<p>Для выбранного примера: ${pyrPow(PYR_SIG, d.n)} = ${pyrPow(PYR_SIG, d.n - 1)} + ${pyrPow(PYR_R4, d.n)} = ${prevVal} + ${d.n}² = <b>${d.val}</b>.</p>`}
+      <p>Через сумму Ровен: ${pyrSquareSumText(d.n)} = <b>${d.val}</b>.</p>
+      <p>Всего ${d.val} точек; рядов по всем трём направлениям — ${d.n}.</p>
+      <hr style="border: 0; border-top: 1px dashed #334155; margin: 12px 0;">
+      <p><i>При подсчёте количества точек в пирамидах следует учесть тот факт, что их «горизонтальные ряды» есть не что иное, как Ровны.</i></p>
+`;
+}
+
+function selectPyramidItem(index) {
+  if (index < 0 || index >= pyramidData.length) index = 0;
+  pyramidSelectedIndex = index;
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${index}"]`);
+  if (row) {
+    const td = row.querySelector('td');
+    if (td) td.classList.add('selected-cell');
+  }
+  const d = pyramidData[index];
+  resetView();
+  if (!d) { draw(); return; }
+  pyramidCachedKey = null;
+  generatePyramidGeometry(d.n);
+  computePyramidBaseScale();
+  updatePyramidPlate();
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if (rulesPanel) rulesPanel.innerHTML = renderPyramidRules(d, index);
+  draw();
+}
+
+function generatePyramidGeometry(rows) {
+  const key = 'PYRAMID|' + rows;
+  if (key === pyramidCachedKey && pyramidCachedPoints.length) return pyramidCachedPoints;
+  const points = [];
+  const step = 30;
+  for (let h = 0; h < rows; h++) {
+    const sideCount = h + 1;
+    const yPos = h * step * (1 / Math.sqrt(2));
+    const startOffset = -(sideCount - 1) * step * 0.5;
+    for (let r = 0; r < sideCount; r++) {
+      for (let c = 0; c < sideCount; c++) {
+        points.push({ x: startOffset + c * step, y: yPos, z: startOffset + r * step });
+      }
+    }
+  }
+  if (!points.length) return [];
+  let minY = points[0].y, maxY = points[0].y;
+  points.forEach(p => {
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  });
+  const midY = (minY + maxY) / 2;
+  // Верхние (малые) слои получают отрицательный y, основание — положительный:
+  // при экранной проекции cy + y2 * scale верх пирамиды оказывается сверху.
+  points.forEach(p => { p.y = p.y - midY; });
+  pyramidCachedKey = key;
+  pyramidCachedPoints = points;
+  return points;
+}
+
+function getPyramidBallSprite() {
+  if (pyramidBallSprite) return pyramidBallSprite;
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const grad = g.createRadialGradient(r - r * 0.3, r - r * 0.3, r * 0.1, r, r, r);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  pyramidBallSprite = c;
+  return pyramidBallSprite;
+}
+
+function computePyramidBaseScale() {
+  const points = pyramidCachedPoints;
+  if (!points.length || !canvas.width || !canvas.height) { pyramidBaseScale = 1; return; }
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    if (x1 < minX) minX = x1;
+    if (x1 > maxX) maxX = x1;
+    if (y2 < minY) minY = y2;
+    if (y2 > maxY) maxY = y2;
+  }
+  const w = Math.max(maxX - minX, 1e-6) + 30;
+  const h = Math.max(maxY - minY, 1e-6) + 30;
+  const fit = Math.min(canvas.width * 0.60 / w, canvas.height * 0.60 / h);
+  pyramidBaseScale = (isFinite(fit) && fit > 0) ? fit : 1;
+}
+
+function drawPyramid() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const points = pyramidCachedPoints;
+  if (!points.length) return;
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const count = points.length;
+  const px = new Float32Array(count), py = new Float32Array(count), pz = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
+    px[i] = x1; py[i] = y2; pz[i] = z2;
+  }
+
+  const baseScale = pyramidBaseScale * scale;
+  const radius = Math.max(1.0, 15 * baseScale);
+  const order = new Array(count);
+  for (let i = 0; i < count; i++) order[i] = i;
+  order.sort((a, b) => pz[b] - pz[a]);
+
+  const sprite = getPyramidBallSprite();
+  for (let k = 0; k < count; k++) {
+    const i = order[k];
+    const x = cx + px[i] * baseScale + offsetX;
+    const y = cy + py[i] * baseScale + offsetY;
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+function showPyramid() {
+  if (document.getElementById('time-frame').style.display === 'block') { closeTimeSystem(); }
+  currentSystem = 'PYRAMID';
+  section = 'MULT';
+  updateTriadicVariantButton();
+  document.body.classList.remove('TRIADIC');
+  document.body.classList.remove('ROVNA');
+  document.body.classList.remove('PRISM');
+  document.body.classList.add('PYRAMID');
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('labels-toggle-btn').style.display = 'none';
+  document.getElementById('time-frame').src = '';
+  document.getElementById('right-panel').classList.remove('hide-title');
+  document.getElementById('harmonic-btn').classList.remove('active');
+  document.getElementById('triad-btn').classList.remove('active');
+  document.getElementById('triad-calc-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('time-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.add('active');
+  document.getElementById('prism-btn').classList.remove('active');
+  const titleEl = document.getElementById('dynamic-panel-title');
+  if (titleEl) { titleEl.style.fontSize = ''; titleEl.style.whiteSpace = ''; titleEl.style.lineHeight = ''; }
+  const lp = document.getElementById('left-panel-title');
+  lp.innerHTML = '<div style="flex: 1; text-align: center; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center;">Пирамидальная система умножения</div>';
+  pyramidSelectedIndex = 0;
+  pyramidCachedKey = null;
+  pyramidCachedPoints = [];
+  initPyramidTable();
+  resizeCanvas();
+  selectPyramidItem(0);
+}
+
+// ======================= ПРИЗМЕННАЯ СИСТЕМА УМНОЖЕНИЯ =======================
+const PRISM_P = '<span class="sig">P<i class="bar"></i></span>';
+const PRISM_R = '<span class="sig">R<i class="bar"></i></span>';
+const PRISM_T1 = '<span class="tri"><span class="tb">3</span><span class="ti">1</span></span>';
+const PRISM_T3 = '<span class="tri"><span class="tb">3</span><span class="ti">3</span></span>';
+const PRISM_S4 = '<span class="sig">4<i class="bar"></i></span>';
+const PRISM_SP = '<span class="psig">П</span>';
+const prismPow = (s, n) => `<span class="term">${s}<sup>${n}</sup></span>`;
+const prismTriadRowVal = (n) => n * (n + 1) / 2;
+const prismTriad3DVal = (n) => n * (n + 1) * (n + 2) / 6;
+
+const prismItems = [];
+{
+  let acc = 1;
+  for (let n = 2; n <= 16; n++) {
+    const prev = acc;
+    acc += n * n;
+    prismItems.push({
+      id: n - 1,
+      n: n,
+      mult: n * 2 - 1,
+      malaya: acc,
+      prev: prev,
+      rovnaya: n * n + 2 * prev
+    });
+  }
+}
+
+let prismSelectedId = null;
+let prismSelectMode = 'NA';
+let prismCachedKey = null;
+let prismCachedPoints = [];
+let prismBallSprite = null;
+let prismBaseScale = 1;
+let prismFrameTick = 0;
+
+function updatePrismPlate() {
+  const tp = document.getElementById('dynamic-panel-title');
+  if (!tp) return;
+  const item = prismItems.find(i => i.id === prismSelectedId);
+  if (!item) { tp.textContent = 'Призменная система умножения'; return; }
+  if (prismSelectMode === 'NA') {
+    tp.innerHTML = `${prismPow(PRISM_P, item.n)} &equiv; ${PRISM_P} &times; ${item.mult} = ${item.malaya}`;
+  } else {
+    tp.innerHTML = `${prismPow(PRISM_R, item.n)} &equiv; ${PRISM_R} &times; ${item.mult} = ${item.rovnaya}`;
+  }
+}
+
+function initPrismTable() {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  prismItems.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', item.id);
+    const tdL = document.createElement('td');
+    tdL.className = 'td-left';
+    tdL.innerHTML = `${prismPow(PRISM_P, item.n)} &equiv; ${PRISM_P} &times; ${item.mult} = ${item.malaya}`;
+    const tdR = document.createElement('td');
+    tdR.className = 'td-right';
+    tdR.innerHTML = `${prismPow(PRISM_R, item.n)} &equiv; ${PRISM_R} &times; ${item.mult} = ${item.rovnaya}`;
+    tr.appendChild(tdL);
+    tr.appendChild(tdR);
+    tdL.addEventListener('click', () => { selectPrismItem(item.id, 'NA'); });
+    tdR.addEventListener('click', () => { selectPrismItem(item.id, 'ZHDI'); });
+    tbody.appendChild(tr);
+  });
+}
+
+function buildPrismMalayaRules(item) {
+  const tri = prismTriadRowVal(item.n);
+  const t3 = prismTriad3DVal(item.n - 1);
+  const twoT3 = 2 * t3;
+  return `
+    <p><b>Малая Призма.</b></p>
+    <p>Призменная система умножения, так же как и Пирамидальная, изначально является трёхмерной. Существуют две системы Призменного умножения, построенные на применении следующих структур.</p>
+    <p>Малая Призма обозначается знаком ${PRISM_P}. В основании — Малая Триада.</p>
+    <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+    <p><b>Умножение Малой Призмы.</b></p>
+    <p>При вычислении Малой Призмы следует учесть, что <i>полной развёрткой</i> указывается количество рядов в Призме, и данное число всегда нечётное; <i>сокращённой развёрткой</i> указывается количество визуальных основ.</p>
+    <p>При умножении Малой Призмы результат есть сумма Малой Триады в основании и двух Трёхмерных Триад.</p>
+    <p class="redbox"><b>${prismPow(PRISM_P, 'n')} &equiv; ${PRISM_P} &times; (n·2 − 1) = ${prismPow(PRISM_T1, 'n')} + ${prismPow(PRISM_T3, 'n−1')} + ${prismPow(PRISM_T3, 'n−1')}</b></p>
+    <p style="text-align:center;font-style:italic;font-size:14px;margin:6px 0;">или (зная результат предыдущей Малой призмы жды):</p>
+    <p class="redbox"><b>${prismPow(PRISM_P, 'n')} &equiv; ${PRISM_P} &times; (n·2 − 1) = ${prismPow(PRISM_P, 'n−1')} + ${prismPow(PRISM_T1, 'n')} + ${prismPow(PRISM_T1, 'n−1')}</b></p>
+    <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+    <p><b>Расчёт для ${prismPow(PRISM_P, item.n)}:</b></p>
+    <p>Рядов в Призме: ${item.n}·2 − 1 = <b>${item.mult}</b> (число нечётное).</p>
+    <p>Визуальных основ: <b>${item.n}</b>.</p>
+    <p>Малая Триада в основании: ${prismPow(PRISM_T1, item.n)} = ${tri}.</p>
+    <p>Две Трёхмерные Триады: 2 · ${prismPow(PRISM_T3, item.n - 1)} = 2 · ${t3} = ${twoT3}.</p>
+    <p>${tri} + ${twoT3} = <b>${item.malaya}</b> точек.</p>
+    <p>Ряд значений: ${prismPow(PRISM_P, 2)} = 5, ${prismPow(PRISM_P, 3)} = 14, ${prismPow(PRISM_P, 4)} = 30 … ${prismPow(PRISM_P, 16)} = 1496.</p>`;
+}
+
+function buildPrismRovnayaRules(item) {
+  const n2 = item.n * item.n;
+  const twoP = 2 * item.prev;
+  return `
+    <p><b>Ровная Призма.</b></p>
+    <p>Призменная система умножения, так же как и Пирамидальная, изначально является трёхмерной. Существуют две системы Призменного умножения, построенные на применении следующих структур.</p>
+    <p>Ровная Призма обозначается знаком ${PRISM_R}. В основании — Малая Ровна.</p>
+    <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+    <p><b>Умножение Ровной Призмы.</b></p>
+    <p>При вычислении Ровной Призмы, так же как и при Малой: <i>полной развёрткой</i> указывается количество рядов в Призме, и данное число всегда нечётное; <i>сокращённой развёрткой</i> указывается количество визуальных основ.</p>
+    <p>При Ровно Призменном умножении малая (двухмерная) Ровна суммируется с двумя Пирамидами, имеющими множители на единицу меньше.</p>
+    <p class="redbox"><b>${prismPow(PRISM_R, 'n')} &equiv; ${PRISM_R} &times; (n·2 − 1) = ${prismPow(PRISM_S4, 'n')} + ${prismPow(PRISM_SP, 'n−1')} + ${prismPow(PRISM_SP, 'n−1')}</b></p>
+    <p style="text-align:center;font-style:italic;font-size:14px;margin:6px 0;">или (опять же зная результат предыдущей Ровной призмы жды):</p>
+    <p class="redbox"><b>${prismPow(PRISM_R, 'n')} &equiv; ${PRISM_R} &times; (n·2 − 1) = ${prismPow(PRISM_R, 'n−1')} + ${prismPow(PRISM_S4, 'n')} + ${prismPow(PRISM_S4, 'n−1')}</b></p>
+    <hr style="border:0;border-top:1px dashed #334155;margin:12px 0;">
+    <p><b>Расчёт для ${prismPow(PRISM_R, item.n)}:</b></p>
+    <p>Рядов в Призме: ${item.n}·2 − 1 = <b>${item.mult}</b> (число нечётное).</p>
+    <p>Визуальных основ: <b>${item.n}</b>.</p>
+    <p>Малая Ровна в основании: ${prismPow(PRISM_S4, item.n)} = ${item.n}² = ${n2}.</p>
+    <p>Две Пирамиды: 2 · ${prismPow(PRISM_SP, item.n - 1)} = 2 · ${item.prev} = ${twoP}.</p>
+    <p>${n2} + ${twoP} = <b>${item.rovnaya}</b> точек.</p>
+    <p>Ряд значений: ${prismPow(PRISM_R, 2)} = 6, ${prismPow(PRISM_R, 3)} = 19, ${prismPow(PRISM_R, 4)} = 44 … ${prismPow(PRISM_R, 16)} = 2736.</p>`;
+}
+
+function selectPrismItem(id, mode) {
+  if (!prismItems.some(i => i.id === id)) id = 1;
+  prismSelectedId = id;
+  prismSelectMode = mode;
+  document.querySelectorAll('#table-body tr td').forEach(td => td.classList.remove('selected-cell'));
+  const row = document.querySelector(`#table-body tr[data-id="${id}"]`);
+  if (row) {
+    const target = mode === 'NA' ? row.querySelector('.td-left') : row.querySelector('.td-right');
+    if (target) target.classList.add('selected-cell');
+  }
+  const item = prismItems.find(i => i.id === id);
+  const rulesPanel = document.getElementById('dynamic-rules-content');
+  if (item) {
+    rulesPanel.innerHTML = mode === 'NA' ? buildPrismMalayaRules(item) : buildPrismRovnayaRules(item);
+  }
+  resetView();
+  prismCachedKey = null;
+  generatePrismGeometry();
+  computePrismBaseScale();
+  updatePrismPlate();
+  draw();
+}
+
+function generatePrismGeometry() {
+  const key = prismSelectedId + '|' + prismSelectMode;
+  if (key === prismCachedKey && prismCachedPoints.length) return prismCachedPoints;
+  const item = prismItems.find(i => i.id === prismSelectedId);
+  if (!item) return [];
+  const rows = item.n;
+  const step = 20;
+  const hStep = step * (1 / Math.sqrt(2));
+  const points = [];
+
+  if (prismSelectMode === 'NA') {
+    const triH = step * Math.sqrt(2 / 3);
+    const addTriLayer = (layerRows, yPos) => {
+      for (let r = 0; r < layerRows; r++) {
+        const zPos = r * step * Math.sqrt(3) / 2 - (layerRows - 1) * step * Math.sqrt(3) / 3;
+        for (let c = 0; c <= r; c++) {
+          points.push({ x: (c - r / 2) * step, y: yPos, z: zPos });
+        }
+      }
+    };
+    addTriLayer(rows, 0);
+    for (let h = 1; h < rows; h++) {
+      addTriLayer(rows - h, h * triH);
+      addTriLayer(rows - h, -h * triH);
+    }
+  } else {
+    const addSquareLayer = (side, hIndex, dir) => {
+      const yPos = dir * hIndex * hStep;
+      const off = -(side - 1) * step * 0.5;
+      for (let r = 0; r < side; r++)
+        for (let c = 0; c < side; c++)
+          points.push({ x: off + c * step, y: yPos, z: off + r * step });
+    };
+    addSquareLayer(rows, 0, 1);
+    for (let h = 1; h < rows; h++) {
+      addSquareLayer(rows - h, h, 1);
+      addSquareLayer(rows - h, h, -1);
+    }
+  }
+
+  if (!points.length) return [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  points.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  });
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2, midZ = (minZ + maxZ) / 2;
+  // Малая Призма: треугольные слои центрированы по центроиду (0, 0), поэтому по Z не сдвигаем.
+  points.forEach(p => { p.x -= midX; p.y -= midY; if (prismSelectMode !== 'NA') p.z -= midZ; });
+  prismCachedKey = key;
+  prismCachedPoints = points;
+  return points;
+}
+
+function getPrismBallSprite() {
+  if (prismBallSprite) return prismBallSprite;
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const grad = g.createRadialGradient(r - r * 0.3, r - r * 0.3, r * 0.1, r, r, r);
+  grad.addColorStop(0, '#fbf5f5');
+  grad.addColorStop(0.2, '#ffe4e1');
+  grad.addColorStop(0.65, '#ff8a80');
+  grad.addColorStop(1, '#c62828');
+  g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  prismBallSprite = c;
+  return prismBallSprite;
+}
+
+function computePrismBaseScale() {
+  if (!prismCachedPoints.length || !canvas.width || !canvas.height) { prismBaseScale = 1; return; }
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < prismCachedPoints.length; i++) {
+    const p = prismCachedPoints[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    if (x1 < minX) minX = x1;
+    if (x1 > maxX) maxX = x1;
+    if (y2 < minY) minY = y2;
+    if (y2 > maxY) maxY = y2;
+  }
+  const w = Math.max(maxX - minX, 1e-6) + 20;
+  const h = Math.max(maxY - minY, 1e-6) + 20;
+  const fit = Math.min(canvas.width * 0.60 / w, canvas.height * 0.60 / h);
+  prismBaseScale = (isFinite(fit) && fit > 0) ? fit : 1;
+}
+
+function drawPrism() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const points = prismCachedPoints;
+  if (!points.length) return;
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+  const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+  const count = points.length;
+  const px = new Float32Array(count), py = new Float32Array(count), pz = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = points[i];
+    const x1 = p.x * cosY - p.z * sinY;
+    const z1 = p.x * sinY + p.z * cosY;
+    const y2 = p.y * cosX - z1 * sinX;
+    const z2 = p.y * sinX + z1 * cosX;
+    px[i] = x1; py[i] = y2; pz[i] = z2;
+  }
+
+  const baseScale = prismBaseScale * scale;
+  const radius = Math.max(1.0, 10 * baseScale);
+  const order = new Array(count);
+  for (let i = 0; i < count; i++) order[i] = i;
+  order.sort((a, b) => pz[b] - pz[a]);
+
+  const sprite = getPrismBallSprite();
+  for (let k = 0; k < count; k++) {
+    const i = order[k];
+    const x = cx + px[i] * baseScale + offsetX;
+    const y = cy + py[i] * baseScale + offsetY;
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+function showPrism() {
+  if (document.getElementById('time-frame').style.display === 'block') { closeTimeSystem(); }
+  currentSystem = 'PRISM';
+  section = 'MULT';
+  updateTriadicVariantButton();
+  document.body.classList.remove('TRIADIC');
+  document.body.classList.remove('ROVNA');
+  document.body.classList.remove('PYRAMID');
+  document.body.classList.add('PRISM');
+  document.getElementById('left-panel').style.display = 'flex';
+  document.getElementById('rules-panel').style.display = 'flex';
+  document.getElementById('renderCanvas').style.display = 'block';
+  document.getElementById('time-frame').style.display = 'none';
+  document.getElementById('back-to-main-btn').style.display = 'none';
+  document.getElementById('anim-toggle-btn').style.display = 'block';
+  document.getElementById('labels-toggle-btn').style.display = 'none';
+  document.getElementById('time-frame').src = '';
+  document.getElementById('right-panel').classList.remove('hide-title');
+  document.getElementById('harmonic-btn').classList.remove('active');
+  document.getElementById('triad-btn').classList.remove('active');
+  document.getElementById('triad-calc-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('time-btn').classList.remove('active');
+  document.getElementById('prism-btn').classList.add('active');
+  const titleEl = document.getElementById('dynamic-panel-title');
+  if (titleEl) { titleEl.style.fontSize = ''; titleEl.style.whiteSpace = ''; titleEl.style.lineHeight = ''; }
+  document.getElementById('left-panel-title').innerHTML =
+    '<div style="flex: 1; text-align: center; border-right: 3px solid #f43f5e; padding: 0 4px; line-height: 1.2; font-size: 13px;">Малая Призма<br>(в основании Триада)</div>' +
+    '<div style="flex: 1; text-align: center; padding: 0 4px; line-height: 1.2; font-size: 13px;">Ровная Призма<br>(в основании Ровна)</div>';
+  prismSelectedId = 1;
+  prismSelectMode = 'NA';
+  prismCachedKey = null;
+  prismCachedPoints = [];
+  initPrismTable();
+  resizeCanvas();
+  selectPrismItem(1, 'NA');
+}
+
+function draw(){ ctx.clearRect(0, 0, canvas.width, canvas.height); if (currentSystem === 'TRIADIC') { if (section === 'MULT') { drawMult(); } else { drawTriadic(); } } else if (currentSystem === 'ROVNA') { drawRovna(); } else if (currentSystem === 'PYRAMID') { drawPyramid(); } else if (currentSystem === 'PRISM') { drawPrism(); } else { drawHarmonic(); } }
+
+const lpTitleEl = document.getElementById('left-panel-title');
+const harmonicTitleHTML = lpTitleEl.innerHTML;
+const harmonicTitleStyle = lpTitleEl.getAttribute('style');
+
+function switchSystem(type){
+  // Если открыто «Славянское время» — сначала выходим из него
+  if (document.getElementById('time-frame').style.display === 'block') { closeTimeSystem(); }
+  currentSystem = type;
+  section = 'STRUCT';
+  document.getElementById('triad-calc-btn').classList.remove('active');
+  document.getElementById('rovna-btn').classList.remove('active');
+  document.getElementById('pyramid-btn').classList.remove('active');
+  document.getElementById('prism-btn').classList.remove('active');
+  document.body.classList.remove('ROVNA');
+  document.body.classList.remove('PYRAMID');
+  document.body.classList.remove('PRISM');
+  const _titleReset = document.getElementById('dynamic-panel-title');
+  if (_titleReset) { _titleReset.style.fontSize = ''; _titleReset.style.whiteSpace = ''; _titleReset.style.lineHeight = ''; }
+  if (type === 'TRIADIC') {
+    document.getElementById('harmonic-btn').classList.remove('active');
+    document.getElementById('triad-btn').classList.add('active');
+    lpTitleEl.innerHTML = 'Триадные системы';
+    lpTitleEl.setAttribute('style', 'padding: 0 !important; display: flex !important; width: 100%; font-size: 16px; font-weight: bold; align-items: center; justify-content: center;');
+    document.getElementById('labels-toggle-btn').style.display = 'block';
+    document.body.classList.add('TRIADIC');
+    triadicVariant = 'corrected';
+    initTriadicTable();
+    selectTriadicItem(1);
+  } else {
+    document.getElementById('triad-btn').classList.remove('active');
+    document.getElementById('harmonic-btn').classList.add('active');
+    lpTitleEl.innerHTML = harmonicTitleHTML;
+    lpTitleEl.setAttribute('style', harmonicTitleStyle);
+    document.getElementById('labels-toggle-btn').style.display = 'none';
+    document.body.classList.remove('TRIADIC');
+    initTable();
+    selectItem(1, 'NA');
+  }
+  updateTriadicVariantButton();
+  resetView();
+  draw();
+}
+function animate() {
+  if (isAnimating && !isDragging && selectedId !== null) {
+    if (currentSystem === 'ROVNA' || currentSystem === 'PYRAMID' || currentSystem === 'PRISM') {
+      let heavy, tick;
+      if (currentSystem === 'ROVNA') { rovnaFrameTick++; heavy = rovnaCachedPoints.length > 1200; tick = rovnaFrameTick; }
+      else if (currentSystem === 'PYRAMID') { pyrFrameTick++; heavy = pyramidCachedPoints.length > 1200; tick = pyrFrameTick; }
+      else { prismFrameTick++; heavy = prismCachedPoints.length > 1200; tick = prismFrameTick; }
+      if (!heavy || (tick & 1) === 0) {
+        angleY += heavy ? 0.004 : 0.002;
+        draw();
+      }
+    } else {
+      angleY += 0.002;
+      draw();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+initTable(); setTimeout(() => { resizeCanvas(); selectItem(1, "NA"); animate(); }, 50);
+</script>
+</body>
+</html>
